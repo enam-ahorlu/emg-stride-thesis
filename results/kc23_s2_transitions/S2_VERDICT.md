@@ -27,6 +27,13 @@ So: the five-window vote cuts steady-state error and adds under 250 ms median de
 
 A buffer taken from the start of a real continuous session does not work as a normalization reference: SVM: steady-state error 0.166 transductive, 0.336 causal-100; RESNET_SE_CD: steady-state error 0.258 transductive, 0.769 causal-100; soft: steady-state error 0.151 transductive, 0.589 causal-100. This is not a reading of S2.5; it is the measurement that supports the need for a scripted commissioning step (decision D-6b). The causal-100 rows stay in the table and in s2_measures.csv, and Reading 1 is not taken from them.
 
-Reading 2 (S2b, 400 ms against 250 ms): NOT computed here; it needs the 400 ms per-window predictions with circuit and time (kc23_s2b_window_trade.py).
+Reading 2 (S2b, 400 ms against 250 ms; the locked SVM and ResNet-SE+CD, lead conditions):
+
+- transductive, SVM: 400 ms adds +75 ms paired median delay (727 transitions) for a +3.41 pt accuracy change (0.794 to 0.828): does not meet the reading
+- transductive, RESNET_SE_CD: 400 ms adds +75 ms paired median delay (862 transitions) for a +5.18 pt accuracy change (0.719 to 0.771): does not meet the reading
+- causal_balanced25, SVM: 400 ms adds +75 ms paired median delay (671 transitions) for a +4.22 pt accuracy change (0.756 to 0.798): does not meet the reading
+- causal_balanced25, RESNET_SE_CD: 400 ms adds +75 ms paired median delay (839 transitions) for a +7.26 pt accuracy change (0.675 to 0.748): does not meet the reading
+
+So: no lead cell shows at least 100 ms added median delay for less than a 2-point accuracy gain, so the trade is reported as measured.
 
 Full tables: s2_measures.csv, s2_decision_delay.csv, s2_zone_labels.csv.

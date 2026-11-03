@@ -1,6 +1,6 @@
 # KC23 status
 
-Updated: 2026-09-26T15:52:41.654673
+Updated: 2026-11-03T14:04:58.555685
 
 ## GPU queue
 
@@ -67,11 +67,11 @@ Updated: 2026-09-26T15:52:41.654673
 | d1_r5_s1001 | D1 | 1001 | skipped(complete) |  |  |
 | d1_r6_s1001 | D1 | 1001 | skipped(complete) |  |  |
 | d1_r7_s1001 | D1 | 1001 | skipped(complete) |  |  |
-| d1_r10_s1001 | D1 | 1001 | running |  |  |
-| d1_r11_s1001 | D1 | 1001 | queued |  |  |
-| d1_r12_s1001 | D1 | 1001 | queued |  |  |
-| d1_r8_s1001 | D1 | 1001 | queued |  |  |
-| d1_r9_s1001 | D1 | 1001 | queued |  |  |
+| d1_r10_s1001 | D1 | 1001 | done | 1631.2 | 0 |
+| d1_r11_s1001 | D1 | 1001 | done | 12829.5 | 0 |
+| d1_r12_s1001 | D1 | 1001 | done | 4177.5 | 0 |
+| d1_r8_s1001 | D1 | 1001 | done | 13855.8 | 0 |
+| d1_r9_s1001 | D1 | 1001 | running |  |  |
 | d1_r1_s2026 | D1 | 2026 | queued |  |  |
 | d1_r2_s2026 | D1 | 2026 | queued |  |  |
 | d1_r3_s2026 | D1 | 2026 | queued |  |  |
@@ -190,11 +190,11 @@ Updated: 2026-09-26T15:52:41.654673
 | s2_transitions | S2 |  | skipped(complete) |  |  |
 | s2b_adapter_400 | S2b |  | skipped(complete) |  |  |
 | s2b_extract_features | S2b |  | skipped(complete) |  |  |
-| s2b_predictions_400 | S2b |  | running |  |  |
-| s2b_window_trade | S2b |  | queued |  |  |
+| s2b_predictions_400 | S2b |  | done | 10712.7 | 0 |
+| s2b_window_trade | S2b |  | done | 210.1 | 0 |
 | c2_ladder_w250 | C2 |  | skipped(complete) |  |  |
 | c2_ladder_w400 | C2 |  | skipped(complete) |  |  |
-| c2_geometry_w400 | C2 |  | queued |  |  |
+| c2_geometry_w400 | C2 |  | running |  |  |
 | c3_svm_per_subject | C3 |  | queued |  |  |
 | c3_svm_per_subject_proba | C3 |  | queued |  |  |
 | c3_svm_global | C3 |  | queued |  |  |
@@ -242,7 +242,7 @@ Updated: 2026-09-26T15:52:41.654673
 | c6_ladder_enabl3s | C6 |  | queued |  |  |
 | c6_geometry | C6 |  | queued |  |  |
 
-## Notes (from KC23_STATUS_NOTES.md, preserved across regenerations)
+## Notes (from docs/kc23/KC23_STATUS_NOTES.md, preserved across regenerations)
 
 Conformance commits (26 September 2026, authored by Enam, no trailers):
 
@@ -265,3 +265,19 @@ both S2 inertness runs (results_kc23_s2_inertness_check/: the new-script run has
 pre-change control restarts). The KC23Queue scheduled task is DISABLED (state Disabled) so nothing starts by itself on wake.
 No failed jobs, no halted stages (queue_state.json). To resume: Enable-ScheduledTask -TaskName KC23Queue, then Start-ScheduledTask
 -TaskName KC23Queue (the runner takes the stale queue.lock); restart the two S2 inertness runs by hand if wanted.
+
+RESUMED 3 November 2026. The repository had moved to C:\dev\emg-stride-thesis on 30 September (restructure b7b7dd1), so the
+paths above that name 06_Code, _run_logs and .venv_stats now mean the repository root, logs/kc23 and .venv_stats at the root. The
+KC23Queue task already pointed at the new root (pythonw, src/kc23_queue.py --redirect-output). Checks before the restart: git tree
+clean, queue_state.json empty (no failed jobs, no halted stages), 67 queue and hardening tests pass, dry run reads 148 GPU and 82
+CPU rows. The task was enabled and started at 05:03; the new runner reported d1_r10_s1001 and s2b_predictions_400 as no longer
+running and re-queued both (both skip saved folds and subjects). The S2 inertness pre-change control (subject 156) was restarted by
+hand with PYTHONPATH=src from results/kc23_s2_inertness_check/. The frozen .venv has no pytest; the suite is run with a
+throwaway overlay (pip install --target <dir> pytest, then PYTHONPATH=<dir>;.), which leaves .venv untouched.
+
+N-1 built 3 November 2026 (Enam's ruling: build it). src/kc23_new_tests.py reads the tables the stages already persist (C2, C3, C4,
+D1, D2, D4, D6, S1) and writes results/kc23_new_tests.csv (the plan's ten columns, then test and statistic_unit) with
+results/kc23_new_tests_sources.csv beside it (what was read, what is absent, which stages hold no paired test and why). It is
+not in the queue: run it as the first step of KC-F1, once every stage has finished, with
+`python src/kc23_new_tests.py --require C2,C3,C4,D1,D2,D4,D6,S1`, which fails if any listed stage has no source. Today it lists 12
+tests (C2 3, S1 9). kc23_c4_feature_stats.py now also keeps both of its paired tests in C4_tests.csv (additive; letters unchanged).
