@@ -22,10 +22,10 @@ builds of the same day (C5-10, D6-8, D6-9).
 |---|---|
 | Conformant (OK) | 12 |
 | Conformant under an operationalisation the plan left open, ruled on by Enam on 26 September (RULED) | 7 |
-| **Non-conformant** | **64** |
-| of which FIXED before their stage's verdict or data existed | 59 |
+| **Non-conformant** | **65** |
+| of which FIXED before their stage's verdict or data existed | 60 |
 | of which HAD-DATA (verdict already existed; reported with both readings, not changed) | 5 |
-| Cross-cutting item still open (row N-1 below) | 1 |
+| Cross-cutting item still open | 0 |
 
 The 5 HAD-DATA rows are C1-1, C1-2, C1-3, S1-2 and S2-1 (S2-1 is Enam's instruction to reorder the S2 reading, applied to
 the text only; `s2_measures.csv` is byte-identical). The 7 RULED rows are S1-3, D5-2, S2-2, C4-4, C5-9, D1-2 and D1-7. The four
@@ -227,7 +227,7 @@ median of 125 ms in both, so the smoothing statement holds on the lead condition
 
 | ID | Plan clause | Code | Data existed? | Status | Enam ruling, 26 Sep |
 |---|---|---|---|---|---|
-| N-1 | Every stage: "New paired tests go to `kc23_new_tests.csv`" (the plan's report-back sections) | No gate or aggregator writes that file; every stage writes its own tables | Yes for some stages | OPEN | Not yet ruled: reported to Enam |
+| N-1 | Every stage: "New paired tests go to `kc23_new_tests.csv`" (the plan's report-back sections) | No gate or aggregator wrote that file; every stage writes its own tables. FIXED 3 Nov: `src/kc23_new_tests.py` reads the stages' persisted tables and writes `results/kc23_new_tests.csv` (the plan's ten columns, then `test` and `statistic_unit`) and `results/kc23_new_tests_sources.csv`; no gate reads or depends on it. The one gate change is additive: `kc23_c4_feature_stats.py` now also keeps both of its paired tests (letters unchanged). Run last, as a KC-F1 step, with `--require` | Yes for C2 and S1 (read as they are); C4 has none | FIXED | Option 1 (build it), 3 Nov |
 
 ## Rulings of 26 September 2026 (Enam), as recorded
 
@@ -248,6 +248,7 @@ median of 125 ms in both, so the smoothing statement holds on the lead condition
 8. S2 F-X definition: confirmed (S2-2).
 9. C1: confirmed; both readings recorded (C1-1).
 10. D1-7, no `run_config.json` for R10 and R11: accepted; the queue log holds their exact commands (D1-7).
+11. N-1, `kc23_new_tests.csv` (ruled 3 November): build it. Stages that persist no paired test with a p-value (C1, C5, C6, D3, D5, S2, S3) are listed in the sources file with the reason.
 
 Other instructions of the same message: B, the four OPEN items built (C3-7, D6-7 with D6-8 and D6-9, S3-4; D1-5 by ruling C);
 C, statsmodels only in `06_Code/.venv_stats` (D1-5); D, inertness of scripts whose new flags were not re-run against the pre-change

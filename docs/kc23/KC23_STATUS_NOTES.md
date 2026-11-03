@@ -28,3 +28,10 @@ CPU rows. The task was enabled and started at 05:03; the new runner reported d1_
 running and re-queued both (both skip saved folds and subjects). The S2 inertness pre-change control (subject 156) was restarted by
 hand with PYTHONPATH=src from results/kc23_s2_inertness_check/. The frozen .venv has no pytest; the suite is run with a
 throwaway overlay (pip install --target <dir> pytest, then PYTHONPATH=<dir>;.), which leaves .venv untouched.
+
+N-1 built 3 November 2026 (Enam's ruling: build it). src/kc23_new_tests.py reads the tables the stages already persist (C2, C3, C4,
+D1, D2, D4, D6, S1) and writes results/kc23_new_tests.csv (the plan's ten columns, then test and statistic_unit) with
+results/kc23_new_tests_sources.csv beside it (what was read, what is absent, which stages hold no paired test and why). It is
+not in the queue: run it as the first step of KC-F1, once every stage has finished, with
+`python src/kc23_new_tests.py --require C2,C3,C4,D1,D2,D4,D6,S1`, which fails if any listed stage has no source. Today it lists 12
+tests (C2 3, S1 9). kc23_c4_feature_stats.py now also keeps both of its paired tests in C4_tests.csv (additive; letters unchanged).

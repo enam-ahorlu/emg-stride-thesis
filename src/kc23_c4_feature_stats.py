@@ -56,8 +56,16 @@ def classify_set(f1_persubj_new: np.ndarray, f1_global_new: np.ndarray, f1_persu
         set_letter = "gain_over_2pt"
     else:
         set_letter = "loss"
+    # The letters read only delta_pp and the normalization p; the rest of both paired tests is kept so kc23_new_tests.py can
+    # list them (plan: "every new paired test goes into kc23_new_tests.csv").
     return {"set_letter": set_letter, "delta_vs_freq72_pp": delta_pp, "norm_gain_pp": norm_gain["delta_pp"],
-            "norm_gain_p_raw": norm_gain["p_raw"]}
+            "norm_gain_p_raw": norm_gain["p_raw"],
+            "gain_vs_freq72_p_raw": gain_vs_freq72["p_raw"], "gain_vs_freq72_dz": gain_vs_freq72["cohens_dz"],
+            "gain_vs_freq72_bca_lo_pp": gain_vs_freq72["bca_lo_pp"], "gain_vs_freq72_bca_hi_pp": gain_vs_freq72["bca_hi_pp"],
+            "gain_vs_freq72_n": gain_vs_freq72["n"], "gain_vs_freq72_n_improved": gain_vs_freq72["n_improved"],
+            "norm_gain_dz": norm_gain["cohens_dz"], "norm_gain_bca_lo_pp": norm_gain["bca_lo_pp"],
+            "norm_gain_bca_hi_pp": norm_gain["bca_hi_pp"], "norm_gain_n": norm_gain["n"],
+            "norm_gain_n_improved": norm_gain["n_improved"]}
 
 
 def mark_norm_gain(results: dict[str, dict]) -> dict[str, dict]:
