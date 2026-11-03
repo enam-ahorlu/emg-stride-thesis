@@ -19,3 +19,12 @@ both S2 inertness runs (results_kc23_s2_inertness_check/: the new-script run has
 pre-change control restarts). The KC23Queue scheduled task is DISABLED (state Disabled) so nothing starts by itself on wake.
 No failed jobs, no halted stages (queue_state.json). To resume: Enable-ScheduledTask -TaskName KC23Queue, then Start-ScheduledTask
 -TaskName KC23Queue (the runner takes the stale queue.lock); restart the two S2 inertness runs by hand if wanted.
+
+RESUMED 3 November 2026. The repository had moved to C:\dev\emg-stride-thesis on 30 September (restructure b7b7dd1), so the
+paths above that name 06_Code, _run_logs and .venv_stats now mean the repository root, logs/kc23 and .venv_stats at the root. The
+KC23Queue task already pointed at the new root (pythonw, src/kc23_queue.py --redirect-output). Checks before the restart: git tree
+clean, queue_state.json empty (no failed jobs, no halted stages), 67 queue and hardening tests pass, dry run reads 148 GPU and 82
+CPU rows. The task was enabled and started at 05:03; the new runner reported d1_r10_s1001 and s2b_predictions_400 as no longer
+running and re-queued both (both skip saved folds and subjects). The S2 inertness pre-change control (subject 156) was restarted by
+hand with PYTHONPATH=src from results/kc23_s2_inertness_check/. The frozen .venv has no pytest; the suite is run with a
+throwaway overlay (pip install --target <dir> pytest, then PYTHONPATH=<dir>;.), which leaves .venv untouched.
