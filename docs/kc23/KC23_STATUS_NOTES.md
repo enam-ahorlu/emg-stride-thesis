@@ -35,3 +35,15 @@ results/kc23_new_tests_sources.csv beside it (what was read, what is absent, whi
 not in the queue: run it as the first step of KC-F1, once every stage has finished, with
 `python src/kc23_new_tests.py --require C2,C3,C4,D1,D2,D4,D6,S1`, which fails if any listed stage has no source. Today it lists 12
 tests (C2 3, S1 9). kc23_c4_feature_stats.py now also keeps both of its paired tests in C4_tests.csv (additive; letters unchanged).
+
+Second heavy CPU slot, 4 November 2026 (Enam: explore it, go ahead only if safe and the aggregate is not slowed). c2_geometry_w400
+had held the single heavy CPU slot for 35 h (about 30 h more to go; one rung takes 4.5 to 13 h, single core), blocking C3, C4, C5, C6
+and S3. src/kc23_queue.py now takes --cpu-slots {1,2} (default 1, so a caller that does not pass it behaves as before). With 2, a
+second heavy CPU job starts at BELOW_NORMAL priority and only while at least --min-free-gb (2.5) of RAM is free; light rows are
+unchanged. Commit 7ebf6c7, 76 queue tests pass. The KC23Queue task arguments are now `-u src/kc23_queue.py --redirect-output
+--cpu-slots 2` (original: without the last flag; revert by deleting it, stopping the runner with Stop-Process and Start-ScheduledTask;
+jobs survive and are adopted). Handover at 20:06 adopted both running jobs; d1_ensemble_s2026 (130 s) and c3_svm_per_subject then
+started in the extra slot. GPU check: clock 2610 MHz and temperature unchanged. D4 sd0.50_s42 took 5,402 s against 4,757 s for
+sd0.40_s42, but its pre-change folds already ran at 2.21 min per fold against 1.98 for sd0.40, and its post-change folds at 2.31
+(+4.5% on the same job), so most of the gap is the job, not the slot; a cost to the GPU lane of up to about 5% is not excluded.
+Watch: wall time of the D4 jobs that follow (sd0.60, sd0.80, sd1.00); if the GPU lane is clearly slower than that trend, revert.
