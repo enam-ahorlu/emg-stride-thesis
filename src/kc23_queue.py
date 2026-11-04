@@ -311,11 +311,14 @@ CREATE_NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 DETACH_FLAGS = (CREATE_NEW_PROCESS_GROUP | CREATE_NO_WINDOW) if os.name == "nt" else 0
 
 
-def spawn_detached(command: str, log_handle, cwd) -> "subprocess.Popen":
+BELOW_NORMAL_PRIORITY_CLASS = getattr(subprocess, "BELOW_NORMAL_PRIORITY_CLASS", 0x00004000)
+
+
+def spawn_detached(command: str, log_handle, cwd, low_priority: bool = False) -> "subprocess.Popen":
     """Start a job that cannot be signalled through the runner's console. shell=True on Windows: a plain argv list (even with an
     absolute .exe path) intermittently failed to resolve there (WinError 2) when the cwd contains spaces; the shell handles
     quoting and PATH the way a person typing the command at a prompt would."""
-    kw = {"creationflags": DETACH_FLAGS} if os.name == "nt" else {"start_new_session": True}
+    kw = {"creationflags": DETACH_FLAGS | (BELOW_NORMAL_PRIORITY_CLASS if low_priority else 0)} if os.name == "nt"         else {"start_new_session": True}
     return subprocess.Popen(command, stdout=log_handle, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, cwd=cwd,
                             shell=True, **kw)
 
@@ -333,14 +336,14 @@ def redirect_output_and_ignore_console_signals() -> None:
             signal.signal(getattr(signal, name), signal.SIG_IGN)
 
 
-def launch(job: "Job") -> "Job":
+def launch(job: "Job", low_priority: bool = False) -> "Job":
     LOG_DIR.mkdir(parents=True, exist_ok=True)
     log_path = LOG_DIR / f"{job.job_id}.log"
     Path(job.out_dir).mkdir(parents=True, exist_ok=True)
     with open(log_path, "a", encoding="utf-8") as lf:
         lf.write(f"\n=== START {datetime.now().isoformat()} ===\n{job.command}\n")
         lf.flush()
-        job.proc = spawn_detached(job.command, lf, ROOT)
+        job.proc = spawn_detached(job.command, lf, ROOT, low_priority=low_priority)
     job.t0 = time.time()
     job.log_path = log_path
     job.status = "running"
@@ -606,7 +609,8 @@ def clear_running(job_id: str) -> None:
         _write_json(_running_path(), data)
 
 
-def auto_adopt(by_id: dict, gpu_ids: set, cpu_ids: set, taken: set, light_ids: set = frozenset()):
+def auto_adopt(by_id: dict, gpu_ids: set, cpu_ids: set, taken: set, light_ids: set = frozenset(),
+               spill: list | None = None, max_extra: int = 0):
     """Adopt every job recorded in running.json whose process is still alive (checked against its create time).
     Returns (gpu_running, cpu_running, light_running). Entries for dead processes are dropped: those jobs are simply
     queued again and their --resume plus expected_outputs finish them. Two live jobs in one lane cannot happen in
@@ -630,6 +634,10 @@ def auto_adopt(by_id: dict, gpu_ids: set, cpu_ids: set, taken: set, light_ids: s
         job.log_path = LOG_DIR / f"{jid}.log"
         lane = "gpu" if jid in gpu_ids else ("light" if (jid in light_ids or job.light) else "cpu")
         held = {"gpu": gpu_running, "cpu": cpu_running, "light": light_running}[lane]
+        if held is not None and lane == "cpu" and spill is not None and len(spill) < max_extra:
+            spill.append(job)           # --cpu-slots 2: the second heavy CPU job goes to an extra slot
+            print(f"[kc23-queue] adopted {jid} (PID {info['pid']}) into an extra heavy CPU slot; not relaunching")
+            continue
         if held is not None:
             sys.exit(f"[kc23-queue] running.json holds two live jobs for the {lane} lane (one of them {jid}); "
                      f"refusing to start. Stop one deliberately.")
@@ -642,6 +650,16 @@ def auto_adopt(by_id: dict, gpu_ids: set, cpu_ids: set, taken: set, light_ids: s
         print(f"[kc23-queue] adopted {jid} (PID {info['pid']}), still running from a previous runner; not relaunching")
     _write_json(_running_path(), data)
     return gpu_running, cpu_running, light_running
+
+
+def enough_memory(min_free_gb: float) -> bool:
+    """Guard for the extra heavy CPU slot: start another job only while this much RAM is available (the laptop has 16 GB and
+    the GPU job alone holds about 1.5 GB). Fails open (True) if psutil cannot tell."""
+    try:
+        import psutil
+        return psutil.virtual_memory().available / 2 ** 30 >= min_free_gb
+    except Exception:
+        return True
 
 
 def keep_awake(on: bool) -> bool:
@@ -718,6 +736,12 @@ def main():
                     help="'job_id[,job_id]': forget a persisted failure so the job is queued again")
     ap.add_argument("--clear-halt", default=None,
                     help="'STAGE[,STAGE]': forget a persisted halt after Enam's decision on the escalation")
+    ap.add_argument("--cpu-slots", type=int, default=1, choices=[1, 2],
+                    help="heavy CPU jobs that may run at once (default 1, the original behaviour). With 2, the second slot "
+                         "starts jobs at BELOW_NORMAL priority (so the GPU job's feeder thread and the desktop win any "
+                         "contention) and only while --min-free-gb of RAM is available.")
+    ap.add_argument("--min-free-gb", type=float, default=2.5,
+                    help="with --cpu-slots 2: free RAM required before the extra heavy job is launched")
     ap.add_argument("--redirect-output", action="store_true",
                     help="write stdout/stderr to logs/kc23/queue_{stdout,stderr}.log and ignore Ctrl+C / Ctrl+Break "
                          "(the scheduled task runs pythonw.exe with this flag: no console, nothing to close)")
@@ -760,6 +784,9 @@ def run_queue(args, gpu_jobs, cpu_jobs, by_id):
     gpu_running = None
     cpu_running = None       # the ONE heavy CPU job
     light_running = None     # the ONE light job (a read-only aggregator or gate); never counts as CPU-heavy
+    cpu_extra = []           # heavy CPU jobs in the extra slot(s) (empty unless --cpu-slots 2)
+    n_extra = getattr(args, "cpu_slots", 1) - 1      # getattr: a caller that builds its own args keeps the one-slot behaviour
+    min_free_gb = getattr(args, "min_free_gb", 2.5)
     n_done = 0
     state = load_state()
     if args.retry:
@@ -777,7 +804,7 @@ def run_queue(args, gpu_jobs, cpu_jobs, by_id):
             light_running, cpu_running = cpu_running, None
     taken = {j.job_id for j in (gpu_running, cpu_running, light_running) if j is not None}
     a_gpu, a_cpu, a_light = auto_adopt(by_id, {j.job_id for j in gpu_jobs}, {j.job_id for j in cpu_jobs}, taken,
-                                       {j.job_id for j in cpu_jobs if j.light})
+                                       {j.job_id for j in cpu_jobs if j.light}, spill=cpu_extra, max_extra=n_extra)
     gpu_running = gpu_running or a_gpu
     cpu_running = cpu_running or a_cpu
     light_running = light_running or a_light
@@ -803,6 +830,14 @@ def run_queue(args, gpu_jobs, cpu_jobs, by_id):
             n_done += 1
             changed = True
             save_state(halted_stages, all_jobs)
+        for job in list(cpu_extra):
+            if job.proc.poll() is not None:
+                finish(job, halted_stages, all_jobs, by_id)
+                clear_running(job.job_id)
+                cpu_extra.remove(job)
+                n_done += 1
+                changed = True
+                save_state(halted_stages, all_jobs)
         if light_running is not None and light_running.proc.poll() is not None:
             finish(light_running, halted_stages, all_jobs, by_id)
             clear_running(light_running.job_id)
@@ -821,6 +856,11 @@ def run_queue(args, gpu_jobs, cpu_jobs, by_id):
             if nxt is not None:
                 cpu_running = launch(nxt)
                 changed = True
+        if len(cpu_extra) < n_extra and enough_memory(min_free_gb):
+            nxt = pick_next(cpu_jobs, by_id, halted_stages, light=False)
+            if nxt is not None:
+                cpu_extra.append(launch(nxt, low_priority=True))
+                changed = True
         if light_running is None:
             nxt = pick_next(cpu_jobs, by_id, halted_stages, light=True)
             if nxt is not None:
@@ -835,7 +875,7 @@ def run_queue(args, gpu_jobs, cpu_jobs, by_id):
                  f"(jobs still running are left to finish on their own; re-run to continue the queue)")
             break
 
-        if gpu_running is None and cpu_running is None and light_running is None:
+        if gpu_running is None and cpu_running is None and light_running is None and not cpu_extra:
             remaining = [j for j in gpu_jobs + cpu_jobs if j.status == "queued"]
             if not remaining:
                 print("[kc23-queue] all jobs done or skipped")
