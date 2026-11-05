@@ -47,3 +47,15 @@ started in the extra slot. GPU check: clock 2610 MHz and temperature unchanged. 
 sd0.40_s42, but its pre-change folds already ran at 2.21 min per fold against 1.98 for sd0.40, and its post-change folds at 2.31
 (+4.5% on the same job), so most of the gap is the job, not the slot; a cost to the GPU lane of up to about 5% is not excluded.
 Watch: wall time of the D4 jobs that follow (sd0.60, sd0.80, sd1.00); if the GPU lane is clearly slower than that trend, revert.
+
+Extra-slot priority test, 5 November 2026 (Enam chose option 2). c3_svm_per_subject (PID 35428, one thread, about 8 h per held-out
+subject; --n-jobs must stay 1 because the SVM grid search deadlocks in a detached Windows process) averaged 0.69 core over its first
+21.8 h and 0.72 to 0.80 now, with the thread Running, almost no IO and about 3 of 16 logical processors busy overall. The cause is the
+BELOW_NORMAL class the runner gives the extra slot, not the code: at Normal it used 0.91 to 0.95 core (+17%), against 0.98 for the
+Normal-priority geometry job. At 18:08 on 5 November that one running process was raised to Normal by hand (runtime scheduling only;
+no change to code, arguments or results; a runner restart keeps it, since the job is adopted). Expected saving about 20 h on the
+roughly 135 h the job still needs. Test of the GPU lane: compare d4_mpchandrop_sd0.80_s123, d4_mpchandrop_sd1.00_s123 and the two
+d4_gainjitter_*_s123 rows with their seed 42 and seed 7 wall times (sd0.80 5,148 and 4,873 s; sd1.00 3,732 and 3,872 s; gainjitter
+sd0.80 5,843 and 5,839 s; gainjitter sd1.00 5,828 and 5,829 s). sd0.60_s123 (started 17:10) straddles the change and is not clean.
+The gainjitter rows repeat to 0.2%, so a rise of more than about 2% there means the raise costs the GPU lane: set the SVM process back
+to BelowNormal (Get-Process -Id 35428).PriorityClass = 'BelowNormal'. The runner still starts future extra-slot jobs at BELOW_NORMAL.
