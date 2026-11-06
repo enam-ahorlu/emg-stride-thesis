@@ -645,7 +645,9 @@ for tag, npzf, metaf, gate_env in [("w250", FEAT_250_FREQ, META_250_FEAT, None),
     if tag == "w400":
         cpu("c2_geometry_w400", "C2", None,
            f'{PY} src/kc23_c6_geometry.py --out {out} --feat {npzf} --meta {metaf} --rungs 3,0,4b,4c,4d,4lw,4o --resume',
-           out, depends_on=(jid,), gate_script="src/kc23_c2_whitening_stats.py", expected_outputs="ladder_geometry.csv|EXISTS")
+           # |7, not |EXISTS: the script appends one row per rung, so the file exists after the first rung while the job is
+           # unfinished (6 of 7 rungs on 6 Nov 2026 made the queue skip it as complete). Seven rows = every rung done.
+           out, depends_on=(jid,), gate_script="src/kc23_c2_whitening_stats.py", expected_outputs="ladder_geometry.csv|7")
 
 # ============================================================================
 # C-b (Phase 2-5, CPU): KC-C3 classical tuning parity
@@ -799,7 +801,8 @@ C6_META = "data/features_out_ext/freq_windows_ENABL3S_WAK_UPS_DNS_STDUP_w250_ov5
 cpu("c6_geometry", "C6", None,
    f'{PY} src/kc23_c6_geometry.py --out results/kc23_c6_ladder_enabl3s --feat {C6_FEAT} --meta {C6_META} '
    f'--rungs 3,0,1,2,4,4lw,4o --resume', "results/kc23_c6_ladder_enabl3s", depends_on=("c6_ladder_enabl3s",),
-   gate_script="src/kc23_c6_ladder_stats.py", expected_outputs="ladder_geometry.csv|EXISTS")
+   # |7, not |EXISTS, for the same reason as c2_geometry_w400: the file is appended per rung (7 rungs requested).
+   gate_script="src/kc23_c6_ladder_stats.py", expected_outputs="ladder_geometry.csv|7")
 
 
 # LIGHT rows (2026-09-25): read-only aggregators, gates and verdict builders, single-threaded, seconds to a minute or
