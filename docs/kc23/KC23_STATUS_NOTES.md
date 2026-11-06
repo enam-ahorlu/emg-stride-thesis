@@ -59,3 +59,12 @@ d4_gainjitter_*_s123 rows with their seed 42 and seed 7 wall times (sd0.80 5,148
 sd0.80 5,843 and 5,839 s; gainjitter sd1.00 5,828 and 5,829 s). sd0.60_s123 (started 17:10) straddles the change and is not clean.
 The gainjitter rows repeat to 0.2%, so a rise of more than about 2% there means the raise costs the GPU lane: set the SVM process back
 to BelowNormal (Get-Process -Id 35428).PriorityClass = 'BelowNormal'. The runner still starts future extra-slot jobs at BELOW_NORMAL.
+
+Result of the priority test, 6 November 2026. All four test rows ran with the SVM at Normal (18:08 on 5 Nov to 06:08 on 6 Nov). Wall times
+against seeds 42 and 7: d4_gainjitter_sd0.80_s123 6,140 s against 5,843 and 5,839 (+5.1%); d4_gainjitter_sd1.00_s123 5,989 s against
+5,828 and 5,829 (+2.8%); d4_mpchandrop_sd1.00_s123 4,175 s against 3,732 and 3,872 (+8% to +12%); d4_mpchandrop_sd0.80_s123 5,084 s
+against 5,148 and 4,873 (inside the seed range). Both gainjitter rows exceeded the 2% line set beforehand, so the SVM process was set
+back to BelowNormal at 06:08 on 6 Nov, as the test plan said. Caveat: one seed's rows, other work changed during the night (D6 started),
+so this is a measurement of about +3% to +5%, not a proof of cause. Gain on the SVM side: fit time per held-out subject was 8.14 h and
+8.66 h (BelowNormal), 7.09 h (subject 3, Normal for its last 1.9 h) and 5.61 h (subject 4, Normal throughout), though subjects differ
+in size, so that 33% is an upper estimate; the process used 0.90 to 0.95 core at Normal. Four of the subjects are done.
