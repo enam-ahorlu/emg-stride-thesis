@@ -76,7 +76,7 @@ killed in it): src/kc23_c6_geometry.py appends one row per rung to ladder_geomet
 `ladder_geometry.csv|EXISTS`. Enam chose to relaunch it through the queue with a completion marker that exists only when all seven rungs are
 done. Both c2_geometry_w400 and c6_geometry (same defect, not yet run, so no data) now declare `ladder_geometry.csv|7`, matching their seven
 --rungs entries (commit ae394ae: the generator src/kc23_build_job_csvs.py and jobs/kc23_jobs_cpu.csv, diff exactly those two rows, and a test
-that keeps the count and the rung list in step; 196 queue and job-table tests pass). The runner was restarted at about 21:10 to load the
+that keeps the count and the rung list in step; 196 queue and job-table tests pass). The runner was restarted at about 19:52 to load the
 table (jobs adopted, none lost); c2_geometry_w400 is queued and takes the next free heavy CPU slot, and --resume runs only rung 4o. The
 residual window: between the last row being appended and the script rewriting the file with the removed-percent columns, a restart could
 see 7 rows; that is a matter of seconds. Enam also chose Normal priority for the SVM: c3_svm_per_subject (PID 35604, child 37052) runs at
