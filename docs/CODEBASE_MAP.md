@@ -1,0 +1,219 @@
+# Codebase map
+
+The starting point for the refactor. Written on 7 November 2026 from commit `008037b` (`main`), by static
+analysis of every file in `src/` (imports, definitions, CLI arguments, file paths) and by reading the core
+modules. Counts are as of that commit; re-run the analysis before relying on a count that matters.
+
+---
+
+## 1. Where the work happens
+
+| Folder | Branch | Role |
+|---|---|---|
+| `C:\dev\emg-stride-thesis` | `main` | The live repository. The KC23 queue runs from here. **Do not edit anything in it while the queue runs.** |
+| `C:\dev\emg-stride-thesis-refactor` | `refactor` | A git worktree of the same repository, created from `008037b`. All refactor work happens here. |
+
+The two folders share one `.git` (the worktree's history lives in the main repository), so the `refactor`
+branch can be merged into `main` once the queue has finished and its results are committed. The worktree
+holds only tracked files: the windowed `.npz` arrays, the raw recordings and the virtual environments are
+not in it.
+
+When the queue finishes, the plan is to come back, compare the refactor against what the queue produced,
+and decide what to adjust before merging.
+
+## 2. Ground rules for the refactor
+
+**Precision.** Numbers must stay as close as possible to the version of record (v1.2.0) and to the outputs
+already in `results/`.
+
+- A value stored or reported to 3 or 4 decimal places must reproduce **exactly**.
+- A value carried to 6 or more decimal places may differ **only in its last one or two digits**, and only
+  if it still matches exactly once rounded to 4 decimal places and to the precision the thesis reports it at.
+- A value stored to 5 decimal places is treated as exact.
+- Every difference that does occur is recorded in `docs/REFACTOR_LOG.md` with the file, the column, the old
+  and new values, and the cause.
+- No figure or reported number may move to a meaningful degree. If a change cannot meet this, it is not made.
+
+**Byte-identity where the code already demands it.** The inertness gates (`w3_inertness`, `w4_inertness`,
+`w5_inertness`, `p5p6_inertness`, `kc23_d0_inertness`) and the `--grid default` path of
+`train_classical_loso.py` assert byte-identical output. They keep that standard.
+
+**Interfaces stay put.** Script names, their CLI flags and their output file names are referenced by the job
+CSVs in `jobs/`, the shell runners in `scripts/`, `REPRODUCE.md` and the test suite. A refactor moves logic
+behind those entry points; it does not rename or remove them without a mapping recorded here.
+
+**Environment.** Use the existing `.venv` in the main folder to run code; do not install or upgrade anything
+in it. The GPU belongs to the queue while it runs, so verification runs are CPU-only and kept light.
+
+**Commits** on the `refactor` branch are authored by Enam Ahorlu alone, with no co-author or session lines.
+
+**Workflow.** One block at a time: do the block, report, tick it off, wait for the go-ahead.
+
+---
+
+## 3. Size and shape
+
+- `src/`: 206 Python scripts, about 46,000 lines, flat on purpose because scripts import each other as siblings.
+- `tests/kc23/`: 554 tests (`python -m pytest tests/kc23`). They cover the KC23 queue, gates and job generators only.
+- `results/`: one folder per experimental arm (285 tracked in the worktree, 351 in the live folder).
+- `data/windows/`: windowed arrays of about 450 MB each (not tracked); `data/features_out*/`: feature matrices (tracked).
+- `REPRODUCE.md`: maps 55 of the scripts to thesis numbers.
+
+| Role | Scripts | Lines |
+|---|---|---|
+| Data preparation (preprocessing, features, ENABL3S adapter) | 6 | 2.1k |
+| Core trainers | 5 | 2.8k |
+| Experiment drivers (`run_*`, `b8_*` and similar) | 58 | 13.8k |
+| Statistics and analysis | 93 | 19.5k |
+| Figures | 19 | 3.1k |
+| Orchestration (queue, job builders, memory guards) | 15 | 3.6k |
+| Inertness and verification checks | 10 | 1.2k |
+
+Largest files: `kc23_queue.py` (903), `kc23_build_job_csvs.py` (835), `train_classical_loso.py` (748),
+`preprocess_emg.py` (744), `train_classical_patched.py` (718), `train_cnn_loso.py` (636),
+`freq72_analysis.py` (628), `run_full_pipeline.py` (608).
+
+## 4. Data flow
+
+```
+data/raw/ (SIAT-LLMD, ENABL3S)
+  -> preprocess_emg.py         bandpass 20-450 Hz, rectify, 50 ms envelope, 250 ms windows at 50% overlap,
+                               60% label-purity rule  ->  data/windows/*.npz (X_raw, X_env) + meta CSV
+  -> extract_features.py       Base-36 / Ext-54 / Freq-72 / Combined-81  ->  data/features_out/*.npz + meta
+     (adapt_external_dataset.py does the same job for ENABL3S)
+  -> trainers
+       train_classical_loso.py   SVM / RF / HGB / KNN nested LOSO; inner GroupKFold; norm modes none,
+                                 global, per_subject, robust; RFE / MI feature selection; --save-proba refit
+       train_classical_patched.py  subject-dependent (5-fold) classical trainer
+       train_cnn_loso.py         SimpleEMGCNN, plus most shared deep-learning utilities
+       run_cnn_arch_loso.py      ResNet-SE and other architectures; train_fold; channel-occlusion instrumentation
+       train_cnn_subjectdep.py   subject-dependent CNN
+  -> experiment drivers        CORAL, AdaBN, Deep CORAL, adversarial alignment, causal / streaming normalization,
+                               ensembles, alignment ladder, probes; they import trainer internals
+  -> results/<arm>/            *_subjectwise.csv per model, proba/{MODEL}_sub{K:02d}.npz, run_config.json
+  -> statistics scripts        Wilcoxon, paired Cohen's d, BCa CIs, Holm, the whole-thesis BH family
+                               (recompute_unified_fdr_v8.py of record, v9 after it)
+  -> figure scripts            figures/report_figs/, figures/rework/
+```
+
+Orchestration: `kc23_queue.py` is a resumable two-lane runner (one GPU job, one or two CPU jobs) that reads
+`jobs/kc23_jobs_{gpu,cpu}.csv`, generated by `kc23_build_job_csvs.py`. Gates report through exit codes
+(0 continue, 10 report, 20 escalate; anything else fails closed). `run_full_pipeline.py` is the older master
+orchestrator for the original pipeline.
+
+## 5. How scripts connect
+
+1. **Sibling imports.** Scripts import functions from other scripts directly, which is why `src/` is flat.
+2. **Subprocess by name.** The queue, `run_full_pipeline.py` and the orchestrators run `src/<name>.py` as strings.
+3. **File contracts.** `results/<arm>/*_subjectwise.csv` (one row per held-out subject, `f1_macro`),
+   probability files `{MODEL}_sub{K:02d}.npz` with keys `proba` and `y_true`, and the fixed label order
+   `[DNS, STDUP, UPS, WAK]`. 119 scripts find the repository root with `Path(__file__).resolve().parents[1]`.
+
+### Modules that act as libraries
+
+| Module | Importers | What they take |
+|---|---|---|
+| `train_cnn_loso` | ~20 | `LABELS`, `WindowsDataset`, `normalize_label_to_str`, `choose_val_subjects`, `per_subject_zscore_3d`, `augment_batch`, `evaluate`, `compute_train_norm`, `apply_norm`, `class_weights_from_y` |
+| `cnn_architectures` | 19 | `build_model`, `count_params` |
+| `window_ablation_stats` | 18 | `bca_ci`, `cohens_d_paired`, `holm` (a statistics library inside a script named for one experiment) |
+| `kc23_stats_common` | 17 | `write_no_outcome_verdict`, `print_gate_header`, `paired_test`, `require_complete`, `read_subjectwise` |
+| `train_classical_loso` | 16 | `load_features_npz`, `encode_labels`, `per_subject_zscore` |
+| `run_streaming_norm_loso` | 12 | `per_subject_transductive`, `normalise_test_subject`, `TIME_COL_CANDIDATES` |
+| `analyze_between_subject_variance` | 8 | `load_data`, `LABELS`, `SEED`, `RUNGS`, the rung functions, `stratified_subsample`, `rbf_mmd2` |
+| `run_cnn_arch_loso` | 8 | `train_fold`, `evaluate_with_proba`, `instrument_fold` |
+| `run_config_dump` | 6 | `dump_run_config` (provenance, imported lazily) |
+| `kc23_run_loader` | 5 | `load_run`, `read_config` |
+
+`cnn_architectures` and `train_cnn_loso` import each other (the second import is deferred inside a function).
+
+### Scripts on the live KC23 path (64)
+
+48 scripts are run directly by the job tables, and 16 more are pulled in through imports. Until the queue
+finishes, these are the scripts whose `main` copies must not change:
+
+adapt_external_dataset, analyze_between_subject_variance, b8_cnn_sd, b8_movement_blocked_sd,
+check_rung4_robustness, cnn_architectures, ensemble_v2_combine, extract_features, kc23_c2_whitening_stats,
+kc23_c3_merge_proba, kc23_c3_tuning_stats, kc23_c4_extract_rich, kc23_c4_feature_stats, kc23_c5_cnn_job_gen,
+kc23_c5_leak_stats, kc23_c6_geometry, kc23_c6_ladder_stats, kc23_d1_aggregate, kc23_d1_ensemble,
+kc23_d1_replicate_stats, kc23_d2_aggregate, kc23_d2_reliance_stats, kc23_d3_aggregate, kc23_d3_axis_stats,
+kc23_d4_aggregate, kc23_d4_invariance_stats, kc23_d5_aggregate, kc23_d5_replication_stats,
+kc23_d6_advc_job_gen, kc23_d6_aggregate, kc23_d6_cdan_job_gen, kc23_d6_retry_job_gen, kc23_d6_stage2_job_gen,
+kc23_d6_stats, kc23_invariance_common, kc23_run_loader, kc23_s1_scripted_stats, kc23_s2_f0_feasibility,
+kc23_s2_predictions, kc23_s2_transition_table, kc23_s2_transitions, kc23_s2b_window_trade, kc23_s3_benchmark,
+kc23_s3_inventory, kc23_stats_common, run_adabn_cnn_loso, run_adv_align_loso, run_alignment_ladder_loso,
+run_buffer_composition, run_causal_ensemble, run_classcond_probe_ladder_v2, run_cnn_arch_loso,
+run_cnn_calibration_loso, run_config_dump, run_deep_coral_align_loso, run_deep_coral_cnn_loso, run_lda_loso,
+run_nonlinear_probe_ladder, run_scripted_supervised, run_streaming_norm_loso, run_within_subject_baseline,
+train_classical_loso, train_cnn_loso, train_cnn_subjectdep
+
+On the `refactor` branch these can be changed freely; the constraint is on merging back.
+
+---
+
+## 6. Findings that shape the refactor
+
+### 6.1 Duplication
+
+- 116 function names are defined in more than one file; 61 of those copies are AST-identical.
+- Statistics helpers are the worst case:
+  - `holm`: 16 copies in 11 variants; the two-test `holm2`: 5 more copies in 3 variants.
+  - Bootstrap CIs (`bca_ci`, `bca`): 14 copies. Two seeding schemes coexist: a fixed seed (42, in
+    `kc23_stats_common` and `window_ablation_stats`) and a seed derived from a hash of the data
+    (`run_aonly_ensemble`, `run_causal_smoothing`, `compare_*`, `critique_stats` and others). The clamp on
+    the bias-correction proportion also differs (`1/n_boot` against `1e-4`). Merging these into one function
+    is only safe if each call keeps its own seeding and clamp, or if the shift is checked against the
+    precision rule.
+  - Paired Cohen's d (`cohens_d_paired`, `cohen_dz`, `d_paired`): about 15 copies.
+  - Wilcoxon wrappers: 3 copies.
+- Loader helpers repeated across scripts: `pick_first_existing_column`, `encode_labels`, `find_status_column`,
+  `build_paths`, `load_classical_subjectwise`, `load_cnn_subjectwise`, `build_search`, `load_arm`.
+- Two classical trainers (`train_classical_loso` for LOSO, `train_classical_patched` for subject-dependent)
+  with parallel copies of the same helpers.
+- Near-duplicate script families: `make_new_result_figs`, `2`, `3`; `make_frontier_figs` and `_cd`;
+  `make_deeptier_figs` and `_cd`; `rescore_streaming_buffer` and `_v2`; `run_classcond_probe_ladder` and
+  `_v2`; `recompute_unified_fdr_v8` and `_v9`; `run_classical_featsel_loso` and `_globnorm_loso`;
+  `run_cnn_augmentation_loso` and `run_cnn_aug_globnorm_loso`; the four `*_inertness` scripts share a
+  `fingerprint` helper in three variants; the four `kc23_*_job_gen` scripts share `append_rows` and `build_rows`.
+
+### 6.2 Performance hotspots
+
+- `extract_features.extract_features` loops over every window in Python (about 26,000 windows by 9 channels)
+  and calls each feature function per window. All features vectorize across the window axis.
+- `preprocess_emg.window_trial` slices pandas frames with `.iloc` once per window, then converts to NumPy.
+  Converting once and slicing arrays (or using strided views) removes most of the cost.
+- Every bootstrap CI is a 10,000-iteration Python loop, repeated across hundreds of comparisons. It vectorizes
+  to one draw of shape `(n_boot, n)`, but whether NumPy's `Generator.choice` produces the same stream either
+  way must be checked before the change, under the precision rule.
+- Very long `main()` functions: `train_classical_loso.main` alone runs from line 251 to 743.
+
+### 6.3 Clutter and hygiene
+
+- 29 scripts are referenced nowhere (no document, test, job, shell runner or other source file):
+  analyze_classical_compute, analyze_hyperparam_behavior, analyze_subject_difficulty, analyze_subject_metadata,
+  b8_consolidate, batch_save_plot, compare_easy_hard_confusion, compare_feature_sets_4way,
+  compare_feature_sets_loso, compute_ood_stats, d2e_analysis, dataset_balance_analysis, generate_gap_plots,
+  generate_subject_line_plots, investigate_e1_icc_finding, make_alignment_ladder_fig, make_causal_ensemble_fig,
+  make_deeptier_figs, make_demo_sessions, make_gap_figure, merge_plot_generalization, parity_finalize,
+  plot_window_comparison, report_dataset, run_classical_featsel_globnorm_loso, run_cnn_aug_globnorm_loso,
+  run_cnn_norm_ablation_loso, validate_npz, w5_inertness.
+  "Referenced nowhere" is not the same as unused: some may have produced thesis outputs by hand. Each needs a
+  check against `REPRODUCE.md`, the thesis and `docs/` before it moves to `archive/`.
+- 48 scripts have no `if __name__ == "__main__":` guard, so importing one runs it.
+- `d2e_contrasts.py` begins with a UTF-8 byte-order mark; Python runs it, but `ast` and some tools reject it.
+- `src/__pycache__/` (1.2 MB) sits in the source folder.
+
+### 6.4 Test coverage
+
+The 554 tests protect the KC23 layer (queue state, gates, job tables, fail-closed behaviour). Preprocessing,
+feature extraction and the trainers have no unit tests; they are protected only by the inertness scripts.
+The refactor therefore needs a regression harness first: a script that recomputes selected outputs with the
+refactored code and compares them with the files already in `results/` and `data/features_out/` under the
+precision rule.
+
+---
+
+## 7. Progress
+
+| Block | What | Status |
+|---|---|---|
+| 1 | Create the `refactor` worktree; write this map | done, 7 Nov 2026 |
