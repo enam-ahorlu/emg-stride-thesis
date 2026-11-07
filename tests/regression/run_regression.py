@@ -90,7 +90,18 @@ SCRIPT_CASES = {
              "--meta", "data/windows/windows_WAK_UPS_DNS_STDUP_v1_meta_w250_ov50_conf60_AorR.csv",
              "--out-dir", "{RUN}", "--prefix", "freq", "--freq", "--no-wavelet"],
         files={f"{STEM}.npz": (FEAT, None),
+               "freq_windows_WAK_UPS_DNS_STDUP_v1_w250_ov50_conf60_AorR_features_base.npz": (None, None),
                "freq_windows_WAK_UPS_DNS_STDUP_v1_w250_ov50_conf60_AorR_features_meta.csv": (FEAT_META, None)}),
+    # Ext-54: the default configuration (wavelet energy on, no frequency features)
+    "extract_ext54": dict(
+        tier="full", mem=2.5, timeout=3600, outputs="explicit",
+        cmd=["src/extract_features.py", "--npz", "{DATA}/data/windows/windows_WAK_UPS_DNS_STDUP_v1_w250_ov50_conf60_AorR.npz",
+             "--meta", "data/windows/windows_WAK_UPS_DNS_STDUP_v1_meta_w250_ov50_conf60_AorR.csv",
+             "--out-dir", "{RUN}"],
+        files={"windows_WAK_UPS_DNS_STDUP_v1_w250_ov50_conf60_AorR_features_ext.npz":
+               ("data/features_out/windows_WAK_UPS_DNS_STDUP_v1_w250_ov50_conf60_AorR_features_ext.npz", None),
+               "windows_WAK_UPS_DNS_STDUP_v1_w250_ov50_conf60_AorR_features_base.npz":
+               ("data/features_out/windows_WAK_UPS_DNS_STDUP_v1_w250_ov50_conf60_AorR_features_base.npz", None)}),
 }
 for _norm, _ref, _subjects in (("per_subject", "results/loso_freq_persubj", (1, 2, 3)), ("global", "results/loso_freq", (1,))):
     for _s in _subjects:     # one held-out subject per case, so each case stays short
@@ -317,6 +328,8 @@ def published_for(name, spec, rel):
         return None, None
     if spec["outputs"] == "explicit":
         ref, key = spec["files"][rel]
+        if ref is None:          # no published counterpart; golden comparison only
+            return None, None
         p = REPO / ref
         return (p if p.exists() else None), key
     p = REPO / rel      # the worktree is never written by a case, so its copy is the published one

@@ -267,6 +267,90 @@ def extract_one_window_features(
     return base.astype(np.float32), ext.astype(np.float32)
 
 
+# ---------------------------------------------------------------------------
+# Batched computation (refactor block 4, 7 November 2026)
+#
+# The functions below compute the same features as the per-window functions above, for a whole
+# chunk of windows at once, and share one FFT between MNF, MDF and spectral power. They reproduce
+# the per-window results bit for bit: every reduction runs along the same contiguous time axis,
+# so numpy sums each row in the same order; the MDF search uses a count of cumulative values below
+# the half-power point, which equals searchsorted's left index on a non-decreasing array; and
+# log1p is applied to each value exactly as the per-window code applies it. extract_features()
+# uses this path only when the time axis is contiguous in memory, and falls back to the original
+# per-window loop otherwise, because numpy may sum a strided row in a different order.
+# The per-window functions are unchanged and remain the reference definitions.
+# ---------------------------------------------------------------------------
+
+BATCH_WINDOWS = 2048    # windows per chunk: about 35 MB of float32 input at 9 x 480
+
+
+def _batch_power_spectrum(X: np.ndarray) -> np.ndarray:
+    """|rfft|^2 along time for (n, C, T), as each per-window function computes it per channel."""
+    return np.abs(np.fft.rfft(X, axis=-1)) ** 2
+
+
+def _batch_mean_freq(spec: np.ndarray, freqs: np.ndarray) -> np.ndarray:
+    total = np.sum(spec, axis=-1)
+    num = np.sum(freqs * spec, axis=-1)
+    out = np.zeros(total.shape, dtype=np.float32)
+    ok = total > 1e-12
+    out[ok] = num[ok] / total[ok]
+    return out
+
+
+def _batch_median_freq(spec: np.ndarray, freqs: np.ndarray) -> np.ndarray:
+    total = np.sum(spec, axis=-1)
+    out = np.zeros(total.shape, dtype=np.float32)
+    ok = total > 1e-12
+    cumulative = np.cumsum(spec, axis=-1)
+    half = total * 0.5
+    idx = np.sum(cumulative < half[..., None], axis=-1)
+    idx = np.minimum(idx, len(freqs) - 1)
+    out[ok] = freqs[idx[ok]]
+    return out
+
+
+def _batch_spectral_power(spec: np.ndarray) -> np.ndarray:
+    total = np.sum(spec, axis=-1)
+    flat = np.fromiter((np.log1p(v) for v in total.ravel()), dtype=np.float32, count=total.size)
+    return flat.reshape(total.shape)
+
+
+def _batch_wavelet_energy(X: np.ndarray, wavelet: str, level: int) -> np.ndarray:
+    import pywt
+    coeffs = pywt.wavedec(X, wavelet=wavelet, level=level, axis=-1)
+    return np.sum(np.square(coeffs[1]), axis=-1).astype(np.float32)
+
+
+def extract_features_batch(X: np.ndarray, cfg: FeatureConfig) -> Tuple[np.ndarray, np.ndarray]:
+    """Base and extended features for X of shape (n, C, T), computed for the whole chunk at once.
+    Feature order and dtypes are those of extract_one_window_features()."""
+    n, C, T = X.shape
+    mav = np.mean(np.abs(X), axis=-1)
+    rms = np.sqrt(np.mean(X**2, axis=-1))
+    wl = np.sum(np.abs(np.diff(X, axis=-1)), axis=-1)
+    s = np.sign(X)
+    s[s == 0] = 1
+    zc = np.sum(((s[..., 1:] * s[..., :-1]) < 0) & (np.abs(X[..., 1:] - X[..., :-1]) >= cfg.zc_thr),
+                axis=-1).astype(np.float32)
+    base = np.concatenate([mav, rms, wl, zc], axis=1)
+    parts = [base, np.sum(np.abs(np.diff(X, axis=-1)) > cfg.wamp_thr, axis=-1).astype(np.float32)]
+    if cfg.use_wavelet:
+        parts.append(_batch_wavelet_energy(X, cfg.wavelet_name, cfg.wavelet_level))
+    if cfg.use_entropy:
+        parts.append(np.stack([feat_entropy_shannon(X[i], n_bins=cfg.entropy_bins) for i in range(n)]))
+    if cfg.use_freq:
+        freqs = np.fft.rfftfreq(T, d=1.0 / cfg.sampling_rate)
+        spec = _batch_power_spectrum(X)
+        parts.extend([_batch_mean_freq(spec, freqs), _batch_median_freq(spec, freqs), _batch_spectral_power(spec)])
+    ext = np.concatenate(parts, axis=1)
+    return base.astype(np.float32), ext.astype(np.float32)
+
+
+def _time_axis_contiguous(X: np.ndarray) -> bool:
+    return X.ndim == 3 and X.shape[0] > 0 and X.strides[-1] == X.itemsize and X.strides[-2] == X.shape[-1] * X.itemsize
+
+
 def extract_features(
     X: np.ndarray,
     cfg: FeatureConfig,
@@ -276,6 +360,19 @@ def extract_features(
     N = X.shape[0]
     if max_windows is not None:
         N = min(N, int(max_windows))
+
+    if _time_axis_contiguous(X[:N]):
+        base_chunks, ext_chunks = [], []
+        for start in range(0, N, BATCH_WINDOWS):
+            b, e = extract_features_batch(X[start:min(start + BATCH_WINDOWS, N)], cfg)
+            base_chunks.append(b)
+            ext_chunks.append(e)
+            done = min(start + BATCH_WINDOWS, N)
+            if done // 5000 > start // 5000 or done == N:
+                print(f"[extract] processed {done}/{N} windows")
+        return np.concatenate(base_chunks, axis=0), np.concatenate(ext_chunks, axis=0)
+
+    print("[extract] window time axis is not contiguous; using the per-window loop")
 
     # Pre-allocate lists 
     base_list = []

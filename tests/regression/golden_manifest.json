@@ -49,6 +49,62 @@
     },
     "seconds": 25
    },
+   "extract_ext54": {
+    "captured": "20261107_145736",
+    "env": {
+     "commit": "unknown",
+     "numpy": "2.2.6",
+     "pandas": "2.3.3",
+     "platform": "linux",
+     "python": "3.10.12",
+     "pywt": "1.8.0",
+     "scipy": "1.15.3",
+     "sklearn": "1.7.2",
+     "src_sha256": "715df804da5dcb656efface0f3b817bdf5d138e0f7eac884c4b84fbddae1ef80",
+     "torch": "2.14.1+cpu"
+    },
+    "files": {
+     "windows_WAK_UPS_DNS_STDUP_v1_w250_ov50_conf60_AorR_features_base.npz": {
+      "sha256": "3d48ed2263457f3ef436e8b8157ca4dd76177c33fa99bc21def48cca17194187",
+      "vs_published": "IDENTICAL"
+     },
+     "windows_WAK_UPS_DNS_STDUP_v1_w250_ov50_conf60_AorR_features_ext.npz": {
+      "sha256": "c4a5889eda1a13a172dbd6ef86e2454cd9797e50919092395097c136be9bdafd",
+      "vs_published": "IDENTICAL"
+     }
+    },
+    "seconds": 24
+   },
+   "extract_freq72": {
+    "captured": "20261107_145736",
+    "env": {
+     "commit": "unknown",
+     "numpy": "2.2.6",
+     "pandas": "2.3.3",
+     "platform": "linux",
+     "python": "3.10.12",
+     "pywt": "1.8.0",
+     "scipy": "1.15.3",
+     "sklearn": "1.7.2",
+     "src_sha256": "715df804da5dcb656efface0f3b817bdf5d138e0f7eac884c4b84fbddae1ef80",
+     "torch": "2.14.1+cpu"
+    },
+    "files": {
+     "freq_windows_WAK_UPS_DNS_STDUP_v1_w250_ov50_conf60_AorR_features_base.npz": {
+      "sha256": "3d48ed2263457f3ef436e8b8157ca4dd76177c33fa99bc21def48cca17194187",
+      "vs_published": "no published file"
+     },
+     "freq_windows_WAK_UPS_DNS_STDUP_v1_w250_ov50_conf60_AorR_features_ext.npz": {
+      "sha256": "4a27b61232c5640eccee2790438b9f1dd5aaa99d2400649939eab8251be1c9aa",
+      "vs_published": "IDENTICAL"
+     },
+     "freq_windows_WAK_UPS_DNS_STDUP_v1_w250_ov50_conf60_AorR_features_meta.csv": {
+      "sha256": "25284ae86c1b5538c238912f0b8e865e151687ec8cf75a544d678c5703aae0f4",
+      "vs_published": "IDENTICAL"
+     }
+    },
+    "seconds": 31
+   },
    "optimization_statistical_tests": {
     "captured": "20261107_103314",
     "env": {

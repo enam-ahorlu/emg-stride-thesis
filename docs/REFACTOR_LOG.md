@@ -11,6 +11,37 @@ Baseline: tag `refactor-base` = commit `008037b` (7 November 2026).
 | Date | Commit | Case and file | Column or key | Before | After | Cause |
 |---|---|---|---|---|---|---|
 
+## Speed changes
+
+| Date | Commit | What | Before | After | Output |
+|---|---|---|---|---|---|
+| 7 Nov 2026 | block 4 | `extract_features.extract_features`: Freq-72, full SIAT 250 ms set (26,347 windows) | 15.5 s | 3.6 s | byte-identical |
+| 7 Nov 2026 | block 4 | the same, Ext-54 (default configuration, wavelet energy) | 7.8 s | 2.7 s | byte-identical |
+| 7 Nov 2026 | block 4 | the same, everything on (entropy, wavelet, frequency) | 44.0 s | 23.0 s | byte-identical |
+
+Timings are from the sandbox (2 cores), extraction step only, excluding reading the archive and
+writing the outputs.
+
+Block 4 notes. Feature extraction now computes each chunk of 2,048 windows at once, and MNF, MDF and
+spectral power share one FFT instead of computing it three times per channel. The per-window feature
+functions are unchanged and remain the reference definitions; the batched path lives beside them
+(`extract_features_batch` and its `_batch_*` helpers). Exactness rests on three points, written into the
+code: reductions run along the same contiguous time axis, so numpy sums every row in the same order;
+the MDF index is the count of cumulative-power values below the half-power point, which equals
+`searchsorted`'s left index on a non-decreasing array; and `log1p` is applied value by value, as the
+per-window code applies it. When the time axis is not contiguous (a transposed input), the original
+per-window loop runs instead, since numpy may sum a strided row in a different order. Entropy, which
+no published feature set uses, is still computed per window, because `np.histogram` has no exact
+batched form.
+
+Verification: byte-identical to the original code on the full set for six configurations (Freq-72 at
+2000 and 1920 Hz, Ext-54, everything on, an off-default 1000 Hz configuration with other thresholds
+and wavelet level 3, and float64 input), for a transposed input (fallback path), a strided selection
+and a chunk boundary. Regression check: `unit_features`, `extract_freq72` and `extract_ext54` identical
+to the golden reference, and the full Base-36, Ext-54 and Freq-72 outputs identical to the published
+matrices. The golden references for the two full extraction cases were captured in this block, on
+`extract_features.py` as it stood at `refactor-base`, before the change.
+
 ## Function moves
 
 | Date | Commit | Function | From | To | Old import path kept |
@@ -90,7 +121,8 @@ the per-subject against global SVM differences (n = 40), the fixed-seed copies (
 [0.055329, 0.083648]. They differ at the fourth decimal, so the copies cannot be merged into one
 function without each call site keeping its own seeding and clamp.
 
-Not yet captured: `p9_attenuation_stats` and `extract_freq72` (full tier; longer than the sandbox's
-three-minute command limit), and every case in the main Windows venv (deferred while the KC23 queue
-holds the machine's memory).
+Not yet captured: `p9_attenuation_stats` (full tier; longer than the sandbox's three-minute command
+limit), and every case in the main Windows venv (deferred while the KC23 queue holds the machine's
+memory). `extract_freq72` and `extract_ext54` were captured in block 4, before its change, and match
+the published matrices exactly.
 

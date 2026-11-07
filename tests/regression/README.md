@@ -50,7 +50,7 @@ must be entered in `docs/REFACTOR_LOG.md` before the change is committed.
 |---|---|---|
 | `quick` | `unit_stats` (every copy of the duplicated statistics helpers), `unit_preprocess` (filter design, filtering, envelope, windowing, label rules on a synthetic trial), `unit_features` (each feature function and four feature configurations on 256 real windows), `unit_classical` (loading, label encoding, normalization modes, feature selection, the alignment ladder), `unit_torch` (3D normalization, every augmentation mode, every architecture's forward pass, two epochs of `train_fold`) | minutes, under 1 GB |
 | `standard` | quick, plus six statistics and ensemble scripts run end to end (`window_ablation_stats`, `recompute_unified_fdr_v8`, `_v9`, `ensemble_v2_combine`, `critique_stats`, `optimization_statistical_tests`), plus four SVM LOSO folds, one case each (per-subject norm, subjects 1 to 3; global norm, subject 1) | about 12 minutes, up to 1.3 GB |
-| `full` | standard, plus `p9_attenuation_stats` (over three minutes) and full Freq-72 extraction from the 250 ms window archive | about 2.5 GB |
+| `full` | standard, plus `p9_attenuation_stats` (over three minutes) and two full extractions from the 250 ms window archive: Freq-72 (`extract_freq72`, with its Base-36 output) and Ext-54 (`extract_ext54`) | about 2.5 GB |
 
 ## Courtesy to a running queue
 
