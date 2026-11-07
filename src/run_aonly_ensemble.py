@@ -63,33 +63,13 @@ def crit_err(yt, yp):
     return float(np.mean(yp[m] == WAK)) if m.any() else np.nan
 
 
-def bca_ci(x, n_boot=10000):
-    x = np.asarray(x, float); x = x[~np.isnan(x)]
-    if len(x) < 3: return (np.nan, np.nan)
-    seed = int.from_bytes(hashlib.blake2b(np.ascontiguousarray(x).tobytes(), digest_size=4).digest(), "big")
-    rng = np.random.default_rng(seed)
-    th = x.mean()
-    bs = np.array([rng.choice(x, len(x), replace=True).mean() for _ in range(n_boot)])
-    z0 = norm.ppf(min(max((bs < th).mean(), 1e-4), 1 - 1e-4))
-    jk = np.array([np.delete(x, i).mean() for i in range(len(x))]); jm = jk.mean()
-    den = 6 * (((jm - jk) ** 2).sum() ** 1.5)
-    a = (((jm - jk) ** 3).sum() / den) if den else 0.0
-    def q(al):
-        z = z0 + norm.ppf(al)
-        return np.percentile(bs, 100 * norm.cdf(z0 + z / (1 - a * z)))
-    return float(q(.025)), float(q(.975))
+from stats_lib import bca_ci_hashseed_dropnan as bca_ci  # moved to src/stats_lib.py (refactor block 3)
 
 
-def cohen_dz(a, b):
-    d = np.asarray(a, float) - np.asarray(b, float)
-    return float(d.mean() / d.std(ddof=1)) if d.std(ddof=1) > 0 else np.nan
+from stats_lib import cohen_dz  # moved to src/stats_lib.py (refactor block 3)
 
 
-def holm(p):
-    p = np.asarray(p, float); m = len(p); adj = np.empty(m); run = 0.0
-    for r, i in enumerate(np.argsort(p)):
-        run = max(run, min(1.0, (m - r) * p[i])); adj[i] = run
-    return adj
+from stats_lib import holm_array as holm  # moved to src/stats_lib.py (refactor block 3)
 
 
 def load_pred_folds(model):

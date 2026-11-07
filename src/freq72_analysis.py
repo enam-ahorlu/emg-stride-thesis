@@ -43,20 +43,7 @@ MODELS  = ["RF", "SVM", "CNN"]
 # SHARED UTILITIES
 # ============================================================================
 
-def wilcoxon_signed_rank(x, y):
-    """Two-sided Wilcoxon signed-rank test via scipy."""
-    a = np.asarray(x, dtype=float)
-    b = np.asarray(y, dtype=float)
-    diff = a - b
-    n_eff = int(np.sum(diff != 0))
-    mean_diff = round(float(diff.mean()), 4)
-    if n_eff == 0:
-        return dict(W_plus=0, W_minus=0, z=float("nan"), p=1.0, n_eff=0, mean_diff=mean_diff)
-    stat, p = scipy_wilcoxon(diff, alternative="two-sided")
-    W_plus = float(stat)
-    W_minus = float(n_eff * (n_eff + 1) / 2.0 - W_plus)
-    return dict(W_plus=W_plus, W_minus=W_minus, z=float("nan"),
-                p=round(float(p), 6), n_eff=n_eff, mean_diff=mean_diff)
+from stats_lib import wilcoxon_dict_wplus as wilcoxon_signed_rank  # moved to src/stats_lib.py (refactor block 3)
 
 
 def ci_95(arr):

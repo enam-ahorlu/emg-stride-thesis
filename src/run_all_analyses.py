@@ -12,15 +12,7 @@ OUT = os.path.join(PROJ, "results/analysis_results.json")
 results = {}
 
 # --- Wilcoxon signed-rank test via scipy (two-sided) ---
-def wilcoxon_signed_rank(x, y):
-    """Two-sided Wilcoxon signed-rank test using scipy.
-    Returns (W_stat, W_stat, z=nan, p, n_eff) to preserve call signature."""
-    d = x - y
-    n_eff = int(np.sum(d != 0))  # effective n after dropping zeros
-    if n_eff == 0:
-        return 0.0, 0.0, float('nan'), 1.0, 0
-    stat, p = scipy_wilcoxon(x, y, alternative='two-sided')
-    return stat, stat, float('nan'), p, n_eff
+from stats_lib import wilcoxon_tuple as wilcoxon_signed_rank  # moved to src/stats_lib.py (refactor block 3)
 
 # --- Pearson and Spearman correlation ---
 def pearson_r(x, y):

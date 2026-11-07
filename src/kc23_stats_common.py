@@ -26,69 +26,16 @@ SEED = 42
 N_BOOT = 10_000
 
 
-def cohens_d_paired(a: np.ndarray, b: np.ndarray) -> float:
-    diff = np.asarray(a, float) - np.asarray(b, float)
-    sd = diff.std(ddof=1)
-    return float(diff.mean() / sd) if sd > 0 else 0.0
+from stats_lib import cohens_d_paired_zero_if_flat as cohens_d_paired  # moved to src/stats_lib.py (refactor block 3)
 
 
-def bca_ci(diff: np.ndarray, n_boot: int = N_BOOT, alpha: float = 0.05, seed: int = SEED):
-    """Bias-corrected and accelerated bootstrap CI for the mean of `diff`."""
-    diff = np.asarray(diff, float)
-    rng = np.random.default_rng(seed)
-    n = len(diff)
-    if n < 2:
-        return float("nan"), float("nan")
-    theta = diff.mean()
-    boot = np.array([rng.choice(diff, n, replace=True).mean() for _ in range(n_boot)])
-    prop = np.mean(boot < theta)
-    prop = min(max(prop, 1.0 / n_boot), 1.0 - 1.0 / n_boot)
-    z0 = stats.norm.ppf(prop)
-    jack = np.array([np.delete(diff, i).mean() for i in range(n)])
-    jbar = jack.mean()
-    num = np.sum((jbar - jack) ** 3)
-    den = 6.0 * (np.sum((jbar - jack) ** 2) ** 1.5)
-    a_hat = num / den if den != 0 else 0.0
-
-    def adj(z):
-        return stats.norm.cdf(z0 + (z0 + z) / (1 - a_hat * (z0 + z)))
-
-    lo = adj(stats.norm.ppf(alpha / 2))
-    hi = adj(stats.norm.ppf(1 - alpha / 2))
-    return float(np.quantile(boot, lo)), float(np.quantile(boot, hi))
+from stats_lib import bca_ci_fixedseed as bca_ci  # moved to src/stats_lib.py (refactor block 3)
 
 
-def paired_test(a: np.ndarray, b: np.ndarray, label: str = "", family: str = "") -> dict:
-    a, b = np.asarray(a, float), np.asarray(b, float)
-    diff = a - b
-    if np.allclose(diff, 0):
-        p = 1.0
-        W = 0.0
-    else:
-        r = stats.wilcoxon(a, b, zero_method="wilcox", alternative="two-sided")
-        p, W = float(r.pvalue), float(r.statistic)
-    lo, hi = bca_ci(diff)
-    n_improved = int((diff > 0).sum())
-    return {
-        "family": family, "comparison": label,
-        "mean_a": float(a.mean()), "mean_b": float(b.mean()),
-        "delta_pp": float(diff.mean() * 100), "wilcoxon_W": W, "p_raw": p,
-        "cohens_dz": cohens_d_paired(a, b),
-        "bca_lo_pp": lo * 100, "bca_hi_pp": hi * 100,
-        "n": len(a), "n_improved": n_improved,
-    }
+from stats_lib import paired_test_full as paired_test  # moved to src/stats_lib.py (refactor block 3)
 
 
-def holm(rows: list[dict], p_key: str = "p_raw", out_key: str = "p_holm") -> list[dict]:
-    """Holm-Bonferroni within one family. Adds out_key, monotonic, capped at 1."""
-    order = sorted(range(len(rows)), key=lambda i: rows[i][p_key])
-    m = len(rows)
-    running = 0.0
-    for rank, i in enumerate(order):
-        adj = min(1.0, (m - rank) * rows[i][p_key])
-        running = max(running, adj)
-        rows[i][out_key] = running
-    return rows
+from stats_lib import holm_rows as holm  # moved to src/stats_lib.py (refactor block 3)
 
 
 def tost_equivalence(a: np.ndarray, b: np.ndarray, bound_pp: float = 1.0, alpha: float = 0.05) -> dict:

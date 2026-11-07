@@ -135,14 +135,7 @@ def paired_row(label: str, cd: np.ndarray, base: np.ndarray) -> dict:
             "pos": int((d > 0).sum()), "neg": int((d < 0).sum())}
 
 
-def holm(rows: list[dict]) -> list[dict]:
-    order = sorted(range(len(rows)), key=lambda i: rows[i]["p"])
-    m, run = len(rows), 0.0
-    for k, i in enumerate(order):
-        adj = min(1.0, rows[i]["p"] * (m - k))
-        run = max(run, adj)              # enforce monotonicity
-        rows[i]["p_holm"] = run
-    return rows
+from stats_lib import holm_rows_p as holm  # moved to src/stats_lib.py (refactor block 3)
 
 
 def show(r: dict, scale: float = 1.0, unit: str = "") -> None:

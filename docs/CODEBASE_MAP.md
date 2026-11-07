@@ -134,6 +134,7 @@ orchestrator for the original pipeline.
 | `analyze_between_subject_variance` | 8 | `load_data`, `LABELS`, `SEED`, `RUNGS`, the rung functions, `stratified_subsample`, `rbf_mmd2` |
 | `run_cnn_arch_loso` | 8 | `train_fold`, `evaluate_with_proba`, `instrument_fold` |
 | `run_config_dump` | 6 | `dump_run_config` (provenance, imported lazily) |
+| `stats_lib` (new, block 3) | 34 | the 28 statistics-helper variants (BCa CIs, Holm, paired Cohen's d, Wilcoxon wrappers, `paired_test`), each imported under its old name |
 | `kc23_run_loader` | 5 | `load_run`, `read_config` |
 
 `cnn_architectures` and `train_cnn_loso` import each other (the second import is deferred inside a function).
@@ -167,7 +168,8 @@ On the `refactor` branch these can be changed freely; the constraint is on mergi
 ### 6.1 Duplication
 
 - 116 function names are defined in more than one file; 61 of those copies are AST-identical.
-- Statistics helpers are the worst case:
+- Statistics helpers were the worst case. Block 3 moved all 55 copies into `src/stats_lib.py` as 28
+  behavioural variants (see `docs/REFACTOR_LOG.md`); the counts below describe the code before that:
   - `holm`: 16 copies in 11 variants; the two-test `holm2`: 5 more copies in 3 variants.
   - Bootstrap CIs (`bca_ci`, `bca`): 14 copies. Two seeding schemes coexist: a fixed seed (42, in
     `kc23_stats_common` and `window_ablation_stats`) and a seed derived from a hash of the data
@@ -241,3 +243,4 @@ precision rule.
 |---|---|---|
 | 1 | Create the `refactor` worktree; write this map | done, 7 Nov 2026 |
 | 2 | Regression check (`tests/regression/`); baseline captured from `refactor-base`; check verified against planted changes | done, 7 Nov 2026 |
+| 3 | Statistics helpers: 55 copies into `src/stats_lib.py` as 28 variants, call sites import their own variant under the old name | done, 7 Nov 2026 |

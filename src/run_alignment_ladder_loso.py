@@ -146,11 +146,7 @@ def build_rungs_ext(y):
     return ext
 
 
-def cohens_d_paired(a, b):
-    """Paired Cohen's d = mean(diff) / sd(diff, ddof=1)."""
-    d = np.asarray(a, float) - np.asarray(b, float)
-    sd = d.std(ddof=1)
-    return float(d.mean() / sd) if sd > 0 else float("nan")
+from stats_lib import cohens_d_paired_nan_if_flat as cohens_d_paired  # moved to src/stats_lib.py (refactor block 3)
 
 
 def run_rung(rung_id, X, y, subjects, out_dir, seed, inner_splits, verbose, subj_filter=None,

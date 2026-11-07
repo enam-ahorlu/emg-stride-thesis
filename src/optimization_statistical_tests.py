@@ -35,16 +35,7 @@ RPT_DIR.mkdir(parents=True, exist_ok=True)
 # Wilcoxon signed-rank using scipy
 # ============================================================
 
-def wilcoxon_signed_rank(x, y):
-    """Two-sided Wilcoxon signed-rank test via scipy.stats.wilcoxon. Returns dict."""
-    a = np.asarray(x, dtype=float)
-    b = np.asarray(y, dtype=float)
-    diff = a - b
-    n_eff = int(np.sum(diff != 0))
-    if n_eff == 0:
-        return dict(W=0.0, z=float("nan"), p=1.0, n_eff=0)
-    stat, p = scipy_wilcoxon(diff, alternative="two-sided")
-    return dict(W=float(stat), z=float("nan"), p=round(float(p), 6), n_eff=n_eff)
+from stats_lib import wilcoxon_dict as wilcoxon_signed_rank  # moved to src/stats_lib.py (refactor block 3)
 
 
 def cohen_d_paired(x, y):

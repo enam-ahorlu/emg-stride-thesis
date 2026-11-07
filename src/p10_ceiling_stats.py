@@ -70,13 +70,7 @@ def load(dirname: str) -> pd.Series:
     return df.set_index("subject")["f1_macro"].sort_index().rename(dirname)
 
 
-def holm(ps):
-    order = sorted(range(len(ps)), key=lambda i: ps[i])
-    m, run, out = len(ps), 0.0, [0.0] * len(ps)
-    for k, i in enumerate(order):
-        run = max(run, min(1.0, ps[i] * (m - k)))
-        out[i] = run
-    return out
+from stats_lib import holm_list as holm  # moved to src/stats_lib.py (refactor block 3)
 
 
 def paired(a, b):

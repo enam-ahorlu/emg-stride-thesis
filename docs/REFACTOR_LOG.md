@@ -15,6 +15,55 @@ Baseline: tag `refactor-base` = commit `008037b` (7 November 2026).
 
 | Date | Commit | Function | From | To | Old import path kept |
 |---|---|---|---|---|---|
+| 7 Nov 2026 | block 3 | `bca_ci_fixedseed` (was `bca_ci`) | `kc23_stats_common` | `src/stats_lib.py` | yes |
+| 7 Nov 2026 | block 3 | `bca_ci_fixedseed_noguard` (was `bca_ci`) | `window_ablation_stats` | `src/stats_lib.py` | yes |
+| 7 Nov 2026 | block 3 | `bca_ci_hashseed` (was `bca_ci`) | `run_deepcoral_d1`, `run_deepcoral_d2_analysis`, `run_featureset_loso_analysis`, `run_filter_phase345` | `src/stats_lib.py` | yes |
+| 7 Nov 2026 | block 3 | `bca_ci_hashseed_dropnan` (was `bca_ci`) | `run_aonly_ensemble`, `run_causal_smoothing` | `src/stats_lib.py` | yes |
+| 7 Nov 2026 | block 3 | `bca_hashseed_np` (was `bca`) | `compare_cnn_calibration_schedules`, `compare_external_validation`, `critique_stats`, `g8_resnet_se_augmentation_stats`, `stats_july2_experiments`, `stats_new_experiments` | `src/stats_lib.py` | yes |
+| 7 Nov 2026 | block 3 | `cohen_dz` (was `cohen_dz`) | `run_aonly_ensemble` | `src/stats_lib.py` | yes |
+| 7 Nov 2026 | block 3 | `cohen_dz_dropnan` (was `cohen_dz`) | `run_causal_smoothing` | `src/stats_lib.py` | yes |
+| 7 Nov 2026 | block 3 | `cohen_dz_of_diff` (was `cohen_dz`) | `run_deepcoral_d1`, `run_deepcoral_d2_analysis`, `run_featureset_loso_analysis`, `run_filter_phase345` | `src/stats_lib.py` | yes |
+| 7 Nov 2026 | block 3 | `cohens_d_paired_nan_if_flat` (was `cohens_d_paired`, `d_paired`) | `critique_stats`, `run_alignment_ladder_loso` | `src/stats_lib.py` | yes |
+| 7 Nov 2026 | block 3 | `cohens_d_paired_zero_if_flat` (was `cohens_d_paired`) | `kc23_stats_common` | `src/stats_lib.py` | yes |
+| 7 Nov 2026 | block 3 | `cohens_d_paired_zero_if_flat_raw` (was `cohens_d_paired`) | `window_ablation_stats` | `src/stats_lib.py` | yes |
+| 7 Nov 2026 | block 3 | `d_paired_unguarded` (was `d_paired`) | `compare_coral_baseline`, `compare_external_validation`, `g1_ext_stats`, `g8_resnet_se_augmentation_stats`, `g9_chandrop_stats` | `src/stats_lib.py` | yes |
+| 7 Nov 2026 | block 3 | `holm2` (was `holm2`) | `p5_subset_stats`, `p6_ladder_stats`, `p7_divergence_stats`, `p8_informativeness_stats` | `src/stats_lib.py` | yes |
+| 7 Nov 2026 | block 3 | `holm2_primary_secondary` (was `holm2`) | `p3_external_cd_stats` | `src/stats_lib.py` | yes |
+| 7 Nov 2026 | block 3 | `holm_array` (was `holm`) | `recompute_unified_fdr_v8`, `run_aonly_ensemble`, `run_deepcoral_d1`, `run_deepcoral_d2_analysis`, `run_featureset_loso_analysis`, `run_filter_phase345` | `src/stats_lib.py` | yes |
+| 7 Nov 2026 | block 3 | `holm_array_accumulate` (was `holm`) | `recompute_unified_fdr_v9` | `src/stats_lib.py` | yes |
+| 7 Nov 2026 | block 3 | `holm_array_cap_last` (was `holm`) | `d2c_analysis`, `d2e_analysis` | `src/stats_lib.py` | yes |
+| 7 Nov 2026 | block 3 | `holm_array_pvals` (was `holm`) | `run_causal_smoothing` | `src/stats_lib.py` | yes |
+| 7 Nov 2026 | block 3 | `holm_dict` (was `holm`) | `p1_coupling_stats` | `src/stats_lib.py` | yes |
+| 7 Nov 2026 | block 3 | `holm_list` (was `holm`) | `p10_ceiling_stats`, `p6_extension_stats` | `src/stats_lib.py` | yes |
+| 7 Nov 2026 | block 3 | `holm_rows` (was `holm`) | `kc23_stats_common` | `src/stats_lib.py` | yes |
+| 7 Nov 2026 | block 3 | `holm_rows_p` (was `holm`) | `g3_occlusion_stats` | `src/stats_lib.py` | yes |
+| 7 Nov 2026 | block 3 | `holm_rows_p_raw` (was `holm`) | `window_ablation_stats` | `src/stats_lib.py` | yes |
+| 7 Nov 2026 | block 3 | `paired_test_basic` (was `paired_test`) | `window_ablation_stats` | `src/stats_lib.py` | yes |
+| 7 Nov 2026 | block 3 | `paired_test_full` (was `paired_test`) | `kc23_stats_common` | `src/stats_lib.py` | yes |
+| 7 Nov 2026 | block 3 | `wilcoxon_dict` (was `wilcoxon_signed_rank`) | `optimization_statistical_tests` | `src/stats_lib.py` | yes |
+| 7 Nov 2026 | block 3 | `wilcoxon_dict_wplus` (was `wilcoxon_signed_rank`) | `freq72_analysis` | `src/stats_lib.py` | yes |
+| 7 Nov 2026 | block 3 | `wilcoxon_tuple` (was `wilcoxon_signed_rank`) | `run_all_analyses` | `src/stats_lib.py` | yes |
+
+Block 3 notes. The 55 copies of the statistics helpers became 28 functions in `src/stats_lib.py`, one per
+behavioural variant. Copies were merged only when they were the same code up to local variable names,
+docstrings and type hints; each variant's body was copied verbatim, and each script now imports its
+variant under the old name, so every call site behaves exactly as before and every old import path
+(including `from kc23_stats_common import paired_test`) still works. Inside the library the two
+`paired_test` variants call the bootstrap and effect-size variants their home modules used.
+
+Verification: the regression check's `unit_stats` group (every call site, on fixed inputs) and the six
+statistics script cases are identical to the golden reference; the KC23 tests that exercise the changed
+modules pass (479 tests in 28 files). The one exception is a `statsmodels` test in
+`test_kc23_d1_mixedlm.py` that also fails on the pre-block code in the sandbox, which has no
+statsmodels (the main machine keeps it in `.venv_stats`).
+
+Regression harness change (interface contract): `tests/regression/unit_cases.py` now resolves a helper
+either from a `def` in the script or from a `from stats_lib import ... as <name>` line, and its safe
+loader executes `stats_lib` imports. The golden keys are unchanged.
+
+Not done in block 3, deliberately: unifying variants that differ (for example the two bootstrap
+families), and removing imports the scripts no longer need (`hashlib`, `norm`); both change more than
+location and belong to separate, logged decisions.
 
 ## Baseline notes
 

@@ -106,13 +106,7 @@ def perm_spearman(x: np.ndarray, y: np.ndarray, n_perm: int = N_PERM,
     return float(rho_obs), hits / (n_perm + 1)
 
 
-def holm(pvals: dict[str, float]) -> dict[str, float]:
-    items = sorted(pvals.items(), key=lambda kv: kv[1])
-    m, run, out = len(items), 0.0, {}
-    for k, (name, p) in enumerate(items):
-        run = max(run, min(1.0, p * (m - k)))
-        out[name] = run
-    return out
+from stats_lib import holm_dict as holm  # moved to src/stats_lib.py (refactor block 3)
 
 
 # --------------------------------------------------------------------------

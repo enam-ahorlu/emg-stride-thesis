@@ -132,13 +132,7 @@ def within_subject_shuffle_null(mat: np.ndarray, n_perm=N_PERM, seed=SEED) -> np
     return out
 
 
-def holm2(pa, pb):
-    order = sorted([("a", pa), ("b", pb)], key=lambda kv: kv[1])
-    out, run = {}, 0.0
-    for k, (nm, p) in enumerate(order):
-        run = max(run, min(1.0, p * (2 - k)))
-        out[nm] = run
-    return out["a"], out["b"]
+from stats_lib import holm2  # moved to src/stats_lib.py (refactor block 3)
 
 
 def main() -> int:

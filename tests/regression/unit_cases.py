@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import ast
+import re
 import inspect
 import os
 import sys
@@ -89,7 +90,9 @@ def load_functions(path: Path, names: set[str]) -> dict:
         if isinstance(node, ast.Import):
             keep = all(a.name.split(".")[0] not in siblings for a in node.names)
         elif isinstance(node, ast.ImportFrom):
-            keep = node.level == 0 and (node.module or "").split(".")[0] not in siblings
+            mod = (node.module or "").split(".")[0]
+            # stats_lib is a pure library (refactor block 3): its imports are safe to execute
+            keep = node.level == 0 and (mod not in siblings or mod == "stats_lib")
         elif isinstance(node, (ast.Assign, ast.AnnAssign)):
             keep = not any(isinstance(n, ast.Call) for n in ast.walk(node))
         elif isinstance(node, (ast.FunctionDef, ast.ClassDef)):
@@ -360,8 +363,11 @@ def group_stats(data_root):
     }
     out = {}
     for path in sorted(SRC.glob("*.py")):
+        if path.stem == "stats_lib":
+            continue          # the library itself is exercised through every call site below
         text = path.read_text(encoding="utf-8-sig")
-        names = {n for n in STAT_NAMES if f"def {n}(" in text}
+        names = {n for n in STAT_NAMES
+                 if f"def {n}(" in text or re.search(rf"^from stats_lib import (?:{n}|\w+ as {n})\b", text, re.M)}
         if not names:
             continue
         funcs = load_functions(path, names)

@@ -56,13 +56,7 @@ def load(dirname: str) -> pd.Series:
     return df.set_index("subject")["f1_macro"].sort_index().rename(dirname)
 
 
-def holm2(p_primary: float, p_secondary: float) -> tuple[float, float]:
-    ps = sorted([("primary", p_primary), ("secondary", p_secondary)], key=lambda kv: kv[1])
-    out, run = {}, 0.0
-    for k, (name, p) in enumerate(ps):
-        run = max(run, min(1.0, p * (2 - k)))
-        out[name] = run
-    return out["primary"], out["secondary"]
+from stats_lib import holm2_primary_secondary as holm2  # moved to src/stats_lib.py (refactor block 3)
 
 
 def contrast(base: pd.Series, cd: pd.Series, label: str) -> dict:

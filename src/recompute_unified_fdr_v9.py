@@ -35,9 +35,7 @@ NEW = [
 def bh(p):
     p = np.asarray(p, float); o = np.argsort(p); q = p[o] * len(p) / (np.arange(len(p)) + 1)
     q = np.minimum.accumulate(q[::-1])[::-1]; out = np.empty(len(p)); out[o] = np.minimum(q, 1.0); return out
-def holm(p):
-    p = np.asarray(p, float); o = np.argsort(p); q = p[o] * (len(p) - np.arange(len(p)))
-    q = np.maximum.accumulate(q); out = np.empty(len(p)); out[o] = np.minimum(q, 1.0); return out
+from stats_lib import holm_array_accumulate as holm  # moved to src/stats_lib.py (refactor block 3)
 for name in ("A_all_reported", "B_bearing"):
     prev = pd.read_csv(os.path.join(OUT, "unified_fdr_family_v8_%s.csv" % name))
     add = pd.DataFrame([{"group": g, "family": f, "comparison": c, "p": p,

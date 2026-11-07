@@ -115,69 +115,16 @@ def load_arm(dirname: str, model: str) -> np.ndarray:
 # --------------------------------------------------------------------------
 # Statistics
 # --------------------------------------------------------------------------
-def cohens_d_paired(a: np.ndarray, b: np.ndarray) -> float:
-    diff = a - b
-    sd = diff.std(ddof=1)
-    return float(diff.mean() / sd) if sd > 0 else 0.0
+from stats_lib import cohens_d_paired_zero_if_flat_raw as cohens_d_paired  # moved to src/stats_lib.py (refactor block 3)
 
 
-def bca_ci(diff: np.ndarray, n_boot: int = N_BOOT, alpha: float = 0.05,
-           seed: int = SEED) -> tuple[float, float]:
-    """Bias-corrected and accelerated bootstrap CI for the mean of `diff`."""
-    rng = np.random.default_rng(seed)
-    n = len(diff)
-    theta = diff.mean()
-
-    boot = np.array([rng.choice(diff, n, replace=True).mean() for _ in range(n_boot)])
-
-    prop = np.mean(boot < theta)
-    prop = min(max(prop, 1.0 / n_boot), 1.0 - 1.0 / n_boot)   # keep z0 finite
-    z0 = stats.norm.ppf(prop)
-
-    # jackknife acceleration
-    jack = np.array([np.delete(diff, i).mean() for i in range(n)])
-    jbar = jack.mean()
-    num = np.sum((jbar - jack) ** 3)
-    den = 6.0 * (np.sum((jbar - jack) ** 2) ** 1.5)
-    a_hat = num / den if den != 0 else 0.0
-
-    def adj(z):
-        return stats.norm.cdf(z0 + (z0 + z) / (1 - a_hat * (z0 + z)))
-
-    lo = adj(stats.norm.ppf(alpha / 2))
-    hi = adj(stats.norm.ppf(1 - alpha / 2))
-    return (float(np.quantile(boot, lo)), float(np.quantile(boot, hi)))
+from stats_lib import bca_ci_fixedseed_noguard as bca_ci  # moved to src/stats_lib.py (refactor block 3)
 
 
-def paired_test(a: np.ndarray, b: np.ndarray, label: str, family: str) -> dict:
-    diff = a - b
-    if np.allclose(diff, 0):
-        p = 1.0
-    else:
-        p = float(stats.wilcoxon(a, b, zero_method="wilcox", alternative="two-sided").pvalue)
-    lo, hi = bca_ci(diff)
-    return {
-        "family": family,
-        "comparison": label,
-        "mean_a": float(a.mean()), "mean_b": float(b.mean()),
-        "delta_pp": float(diff.mean() * 100),
-        "p_raw": p,
-        "cohens_d": cohens_d_paired(a, b),
-        "ci_low_pp": lo * 100, "ci_high_pp": hi * 100,
-        "n": len(a),
-    }
+from stats_lib import paired_test_basic as paired_test  # moved to src/stats_lib.py (refactor block 3)
 
 
-def holm(rows: list[dict]) -> list[dict]:
-    """Holm-Bonferroni within a family. Adds p_holm, monotonic and capped at 1."""
-    order = sorted(range(len(rows)), key=lambda i: rows[i]["p_raw"])
-    m = len(rows)
-    running = 0.0
-    for rank, i in enumerate(order):
-        adj = min(1.0, (m - rank) * rows[i]["p_raw"])
-        running = max(running, adj)          # enforce monotonicity
-        rows[i]["p_holm"] = running
-    return rows
+from stats_lib import holm_rows_p_raw as holm  # moved to src/stats_lib.py (refactor block 3)
 
 
 # --------------------------------------------------------------------------

@@ -37,17 +37,7 @@ Ks = sorted(naive)
 
 sw = pd.read_csv(ROOT/"results/cnn_calibration_ftepochs3"/"cnn_calibration_subjectwise.csv")
 def kvec(K): return sw[sw.K_per_class==K].sort_values("subject")["f1_macro"].to_numpy(float)
-def bca(x, n=10000):
-    x = np.asarray(x, float)
-    seed = int.from_bytes(hashlib.blake2b(np.ascontiguousarray(x, dtype=np.float64).tobytes(), digest_size=4).digest(), 'big')
-    rng = np.random.default_rng(seed)
-    th = x.mean()
-    bs = np.array([rng.choice(x, len(x), replace=True).mean() for _ in range(n)])
-    z0 = norm.ppf(min(max((bs < th).mean(), 1e-4), 1-1e-4))
-    jk = np.array([np.delete(x, i).mean() for i in range(len(x))]); jm = jk.mean()
-    den = 6*(((jm-jk)**2).sum()**1.5); a = (((jm-jk)**3).sum()/den) if den else 0
-    q = lambda al: np.percentile(bs, 100*norm.cdf(z0 + (z0+norm.ppf(al))/(1-a*(z0+norm.ppf(al)))))
-    return q(.025), q(.975)
+from stats_lib import bca_hashseed_np as bca  # moved to src/stats_lib.py (refactor block 3)
 
 t = pd.DataFrame([{"schedule":"naive_15ep", **{f"K{K}":round(naive[K],4) for K in Ks}},
                   {"schedule":"regularised_3ep", **{f"K{K}":round(reg[K],4) for K in Ks}}])

@@ -85,13 +85,7 @@ def paired(a: pd.Series, b: pd.Series, label: str) -> dict:
             "pos": int((d > 0).sum()), "neg": int((d < 0).sum())}
 
 
-def holm2(pa: float, pb: float) -> tuple[float, float]:
-    order = sorted([("a", pa), ("b", pb)], key=lambda kv: kv[1])
-    out, run = {}, 0.0
-    for k, (nm, p) in enumerate(order):
-        run = max(run, min(1.0, p * (2 - k)))
-        out[nm] = run
-    return out["a"], out["b"]
+from stats_lib import holm2  # moved to src/stats_lib.py (refactor block 3)
 
 
 def show(r: dict) -> None:
