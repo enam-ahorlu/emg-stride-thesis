@@ -81,3 +81,12 @@ table (jobs adopted, none lost); c2_geometry_w400 is queued and takes the next f
 residual window: between the last row being appended and the script rewriting the file with the removed-percent columns, a restart could
 see 7 rows; that is a matter of seconds. Enam also chose Normal priority for the SVM: c3_svm_per_subject (PID 35604, child 37052) runs at
 Normal and keeps it for the life of the process; a relaunch puts it in whichever slot is free, and the extra slot starts at BELOW_NORMAL.
+
+Second SVM raised to Normal, 7 November 2026 (Enam's order, 20:04). c3_svm_global (PID 47908, BelowNormal until then; 7.71 h and 8.69 h per
+subject, 2 of its subjects done, third running since 12:06) was set to Normal by hand, runtime scheduling only, no change to code or results; it
+used 0.89 core straight after. c3_svm_per_subject, at Normal since 5 Nov, now takes 4.9 to 5.0 h per subject (subjects 5 to 8: 4.95, 4.95, 4.98,
+4.91) against 8.1 to 8.7 h at BelowNormal. Projected ends: per-subject about 9 Nov 17:00 (10 subjects left), global about 10 Nov late evening
+(was about 12 Nov afternoon at BelowNormal). GPU-lane watch: there is no seed-matched baseline in D6 (one row per config at seed 42 so far; wall
+times 9,450 to 14,549 s across configs), so the 2% rule cannot be applied cleanly; compare each D6 config's seed 7 and seed 123 rows with its
+seed 42 row once they exist, and compare the D1B and D3 rows by seed. Revert: (Get-Process -Id <pid>).PriorityClass = 'BelowNormal' on the two
+train_classical_loso.py processes (the pids change if the jobs are relaunched; the runner starts the extra slot at BELOW_NORMAL).
