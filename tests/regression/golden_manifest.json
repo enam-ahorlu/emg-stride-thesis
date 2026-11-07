@@ -1,0 +1,368 @@
+{
+ "linux": {
+  "cases": {
+   "critique_stats": {
+    "captured": "20261107_103314",
+    "env": {
+     "commit": "unknown",
+     "numpy": "2.2.6",
+     "pandas": "2.3.3",
+     "platform": "linux",
+     "python": "3.10.12",
+     "pywt": "1.8.0",
+     "scipy": "1.15.3",
+     "sklearn": "1.7.2",
+     "src_sha256": "51d5a775b3692efa6ab66e4d1e3e9f7e0213f7ea01b803f8fcf8e70c3060861d",
+     "torch": "2.14.1+cpu"
+    },
+    "files": {
+     "figures/report_figs/new_experiments/critique_stats_fdr.csv": {
+      "sha256": "7121d62553612f4d7a2e41f8d22b7334ab29725d641cdb03393b4a946ade85e9",
+      "vs_published": "IDENTICAL"
+     }
+    },
+    "seconds": 2
+   },
+   "ensemble_v2_combine": {
+    "captured": "20261107_102907",
+    "env": {
+     "commit": "unknown",
+     "numpy": "2.2.6",
+     "pandas": "2.3.3",
+     "platform": "linux",
+     "python": "3.10.12",
+     "pywt": "1.8.0",
+     "scipy": "1.15.3",
+     "sklearn": "1.7.2",
+     "src_sha256": "51d5a775b3692efa6ab66e4d1e3e9f7e0213f7ea01b803f8fcf8e70c3060861d",
+     "torch": "2.14.1+cpu"
+    },
+    "files": {
+     "results/ensemble_v2/ensemble_v2_subjectwise.csv": {
+      "sha256": "9f13b62441a66dcef9643b82aa4925c575db197a898fa4483068cc08ec6b2ab5",
+      "vs_published": "WITHIN_RULE"
+     },
+     "results/ensemble_v2/ensemble_v2_summary.csv": {
+      "sha256": "38c0bafe025fea644e04468f0def06cf0c77f651961d05f515fc5ce69efb8f3b",
+      "vs_published": "IDENTICAL"
+     }
+    },
+    "seconds": 25
+   },
+   "optimization_statistical_tests": {
+    "captured": "20261107_103314",
+    "env": {
+     "commit": "unknown",
+     "numpy": "2.2.6",
+     "pandas": "2.3.3",
+     "platform": "linux",
+     "python": "3.10.12",
+     "pywt": "1.8.0",
+     "scipy": "1.15.3",
+     "sklearn": "1.7.2",
+     "src_sha256": "51d5a775b3692efa6ab66e4d1e3e9f7e0213f7ea01b803f8fcf8e70c3060861d",
+     "torch": "2.14.1+cpu"
+    },
+    "files": {
+     "figures/report_figs/optimization_effect_sizes.csv": {
+      "sha256": "e757181e34c95e60a2d68f0c77ae6c7f87a5151828b7738fa36b0ea144fd290c",
+      "vs_published": "IDENTICAL"
+     },
+     "figures/report_figs/optimization_wilcoxon_table.csv": {
+      "sha256": "98f5639941c67deeadd8a807b9bf594bae909d1ee2bd2dd956e1abbfb7689e5d",
+      "vs_published": "IDENTICAL"
+     }
+    },
+    "seconds": 2
+   },
+   "recompute_unified_fdr_v8": {
+    "captured": "20261107_102907",
+    "env": {
+     "commit": "unknown",
+     "numpy": "2.2.6",
+     "pandas": "2.3.3",
+     "platform": "linux",
+     "python": "3.10.12",
+     "pywt": "1.8.0",
+     "scipy": "1.15.3",
+     "sklearn": "1.7.2",
+     "src_sha256": "51d5a775b3692efa6ab66e4d1e3e9f7e0213f7ea01b803f8fcf8e70c3060861d",
+     "torch": "2.14.1+cpu"
+    },
+    "files": {
+     "figures/report_figs/new_experiments/unified_fdr_family_v8_A_all_reported.csv": {
+      "sha256": "2ea3ab304963cb4061792a4b236641fdd7700e3f619188dc934d0c4da5e6bbb0",
+      "vs_published": "IDENTICAL"
+     },
+     "figures/report_figs/new_experiments/unified_fdr_family_v8_B_bearing.csv": {
+      "sha256": "093644a78668348eecd3176915f2673a1f674f9b24a73fe2fc18b088a167d37a",
+      "vs_published": "IDENTICAL"
+     }
+    },
+    "seconds": 2
+   },
+   "recompute_unified_fdr_v9": {
+    "captured": "20261107_102907",
+    "env": {
+     "commit": "unknown",
+     "numpy": "2.2.6",
+     "pandas": "2.3.3",
+     "platform": "linux",
+     "python": "3.10.12",
+     "pywt": "1.8.0",
+     "scipy": "1.15.3",
+     "sklearn": "1.7.2",
+     "src_sha256": "51d5a775b3692efa6ab66e4d1e3e9f7e0213f7ea01b803f8fcf8e70c3060861d",
+     "torch": "2.14.1+cpu"
+    },
+    "files": {
+     "figures/report_figs/new_experiments/unified_fdr_family_v9_A_all_reported.csv": {
+      "sha256": "24303524366ac40e5a27c6e0aa1df08f363d273566c3d168d36e65c8a2e5cd08",
+      "vs_published": "IDENTICAL"
+     },
+     "figures/report_figs/new_experiments/unified_fdr_family_v9_B_bearing.csv": {
+      "sha256": "269a7bc14292853d66658faca20674289bd653d4ed1c4f9791d07092e68ea2bf",
+      "vs_published": "IDENTICAL"
+     }
+    },
+    "seconds": 2
+   },
+   "svm_loso_global_s1": {
+    "captured": "20261107_104125",
+    "env": {
+     "commit": "unknown",
+     "numpy": "2.2.6",
+     "pandas": "2.3.3",
+     "platform": "linux",
+     "python": "3.10.12",
+     "pywt": "1.8.0",
+     "scipy": "1.15.3",
+     "sklearn": "1.7.2",
+     "src_sha256": "51d5a775b3692efa6ab66e4d1e3e9f7e0213f7ea01b803f8fcf8e70c3060861d",
+     "torch": "2.14.1+cpu"
+    },
+    "files": {
+     "freq_windows_WAK_UPS_DNS_STDUP_v1_w250_ov50_conf60_AorR_features_ext__SVM_nested_loso_subjectwise.csv": {
+      "sha256": "ff8a35504744da9d14cfe8e265ca530a45ce4583bdc1eb779cb7da7d51ca5843",
+      "vs_published": "IDENTICAL"
+     }
+    },
+    "seconds": 131
+   },
+   "svm_loso_per_subject_s1": {
+    "captured": "20261107_104357",
+    "env": {
+     "commit": "unknown",
+     "numpy": "2.2.6",
+     "pandas": "2.3.3",
+     "platform": "linux",
+     "python": "3.10.12",
+     "pywt": "1.8.0",
+     "scipy": "1.15.3",
+     "sklearn": "1.7.2",
+     "src_sha256": "51d5a775b3692efa6ab66e4d1e3e9f7e0213f7ea01b803f8fcf8e70c3060861d",
+     "torch": "2.14.1+cpu"
+    },
+    "files": {
+     "freq_windows_WAK_UPS_DNS_STDUP_v1_w250_ov50_conf60_AorR_features_ext__SVM_nested_loso_subjectwise.csv": {
+      "sha256": "289695d786e426e765865186e93c0dd023287d7ee183a1f585c791a832874775",
+      "vs_published": "IDENTICAL"
+     }
+    },
+    "seconds": 125
+   },
+   "svm_loso_per_subject_s2": {
+    "captured": "20261107_103639",
+    "env": {
+     "commit": "unknown",
+     "numpy": "2.2.6",
+     "pandas": "2.3.3",
+     "platform": "linux",
+     "python": "3.10.12",
+     "pywt": "1.8.0",
+     "scipy": "1.15.3",
+     "sklearn": "1.7.2",
+     "src_sha256": "51d5a775b3692efa6ab66e4d1e3e9f7e0213f7ea01b803f8fcf8e70c3060861d",
+     "torch": "2.14.1+cpu"
+    },
+    "files": {
+     "freq_windows_WAK_UPS_DNS_STDUP_v1_w250_ov50_conf60_AorR_features_ext__SVM_nested_loso_subjectwise.csv": {
+      "sha256": "7b40162d528d569fe57315b7c83b1b9fdcde0e7e5e6a264116f05c2466c10ece",
+      "vs_published": "IDENTICAL"
+     }
+    },
+    "seconds": 122
+   },
+   "svm_loso_per_subject_s3": {
+    "captured": "20261107_103902",
+    "env": {
+     "commit": "unknown",
+     "numpy": "2.2.6",
+     "pandas": "2.3.3",
+     "platform": "linux",
+     "python": "3.10.12",
+     "pywt": "1.8.0",
+     "scipy": "1.15.3",
+     "sklearn": "1.7.2",
+     "src_sha256": "51d5a775b3692efa6ab66e4d1e3e9f7e0213f7ea01b803f8fcf8e70c3060861d",
+     "torch": "2.14.1+cpu"
+    },
+    "files": {
+     "freq_windows_WAK_UPS_DNS_STDUP_v1_w250_ov50_conf60_AorR_features_ext__SVM_nested_loso_subjectwise.csv": {
+      "sha256": "467957bfc303c984a4e9268ea9e67a0b258067e5bf1165f1f074e4624cc43fd3",
+      "vs_published": "IDENTICAL"
+     }
+    },
+    "seconds": 123
+   },
+   "unit_classical": {
+    "captured": "20261107_102641",
+    "env": {
+     "commit": "unknown",
+     "numpy": "2.2.6",
+     "pandas": "2.3.3",
+     "platform": "linux",
+     "python": "3.10.12",
+     "pywt": "1.8.0",
+     "scipy": "1.15.3",
+     "sklearn": "1.7.2",
+     "src_sha256": "51d5a775b3692efa6ab66e4d1e3e9f7e0213f7ea01b803f8fcf8e70c3060861d",
+     "torch": "2.14.1+cpu"
+    },
+    "files": {
+     "unit_classical.npz": {
+      "sha256": "4ee23dd19084c851305eae3627b821e99e4b67928cca9db329be8192dc20a485",
+      "vs_published": "no published file"
+     }
+    },
+    "seconds": 24
+   },
+   "unit_features": {
+    "captured": "20261107_102641",
+    "env": {
+     "commit": "unknown",
+     "numpy": "2.2.6",
+     "pandas": "2.3.3",
+     "platform": "linux",
+     "python": "3.10.12",
+     "pywt": "1.8.0",
+     "scipy": "1.15.3",
+     "sklearn": "1.7.2",
+     "src_sha256": "51d5a775b3692efa6ab66e4d1e3e9f7e0213f7ea01b803f8fcf8e70c3060861d",
+     "torch": "2.14.1+cpu"
+    },
+    "files": {
+     "unit_features.npz": {
+      "sha256": "9e9a0fd73728ff97d0a54570d4944328f850ded2518de1f4f5464bd89c6c76f6",
+      "vs_published": "no published file"
+     }
+    },
+    "seconds": 5
+   },
+   "unit_preprocess": {
+    "captured": "20261107_102641",
+    "env": {
+     "commit": "unknown",
+     "numpy": "2.2.6",
+     "pandas": "2.3.3",
+     "platform": "linux",
+     "python": "3.10.12",
+     "pywt": "1.8.0",
+     "scipy": "1.15.3",
+     "sklearn": "1.7.2",
+     "src_sha256": "51d5a775b3692efa6ab66e4d1e3e9f7e0213f7ea01b803f8fcf8e70c3060861d",
+     "torch": "2.14.1+cpu"
+    },
+    "files": {
+     "unit_preprocess.npz": {
+      "sha256": "5bdb21448af55db369e07087ab28e7e63de69a343eafae64291ed22fd6b1a1d0",
+      "vs_published": "no published file"
+     }
+    },
+    "seconds": 9
+   },
+   "unit_stats": {
+    "captured": "20261107_102641",
+    "env": {
+     "commit": "unknown",
+     "numpy": "2.2.6",
+     "pandas": "2.3.3",
+     "platform": "linux",
+     "python": "3.10.12",
+     "pywt": "1.8.0",
+     "scipy": "1.15.3",
+     "sklearn": "1.7.2",
+     "src_sha256": "51d5a775b3692efa6ab66e4d1e3e9f7e0213f7ea01b803f8fcf8e70c3060861d",
+     "torch": "2.14.1+cpu"
+    },
+    "files": {
+     "unit_stats.npz": {
+      "sha256": "cd7aa3118abaf9e1c4f15c49787a11d0bd60d4fc21ed36feb28b9494d60dfc55",
+      "vs_published": "no published file"
+     }
+    },
+    "seconds": 10
+   },
+   "unit_torch": {
+    "captured": "20261107_102641",
+    "env": {
+     "commit": "unknown",
+     "numpy": "2.2.6",
+     "pandas": "2.3.3",
+     "platform": "linux",
+     "python": "3.10.12",
+     "pywt": "1.8.0",
+     "scipy": "1.15.3",
+     "sklearn": "1.7.2",
+     "src_sha256": "51d5a775b3692efa6ab66e4d1e3e9f7e0213f7ea01b803f8fcf8e70c3060861d",
+     "torch": "2.14.1+cpu"
+    },
+    "files": {
+     "unit_torch.npz": {
+      "sha256": "802463c2b6b8d881be696b9fe65d1e5a64842104dc51ce712de30ed1146f0533",
+      "vs_published": "no published file"
+     }
+    },
+    "seconds": 20
+   },
+   "window_ablation_stats": {
+    "captured": "20261107_102834",
+    "env": {
+     "commit": "unknown",
+     "numpy": "2.2.6",
+     "pandas": "2.3.3",
+     "platform": "linux",
+     "python": "3.10.12",
+     "pywt": "1.8.0",
+     "scipy": "1.15.3",
+     "sklearn": "1.7.2",
+     "src_sha256": "51d5a775b3692efa6ab66e4d1e3e9f7e0213f7ea01b803f8fcf8e70c3060861d",
+     "torch": "2.14.1+cpu"
+    },
+    "files": {
+     "results/window_ablation/fig_window_ablation.png": {
+      "sha256": "314b6828e003f2071eff3ee2d77c5eb51d412c5f801a494f9e94e3007f5d316d",
+      "vs_published": "FAIL"
+     },
+     "results/window_ablation/window_ablation_outcome.json": {
+      "sha256": "c718ce0f1708ef5151b26f80618844ff25497b8d74638f1ea0ea6e20b625fbb1",
+      "vs_published": "IDENTICAL"
+     },
+     "results/window_ablation/window_ablation_summary.csv": {
+      "sha256": "0a1cc16802a2a46f8a2ac7e850ec7e6413cbb01c3c562fd42615eac88e337521",
+      "vs_published": "IDENTICAL"
+     },
+     "results/window_ablation/window_ablation_tests.csv": {
+      "sha256": "69178d63c0844a0af34a7e966f4fc5e98e7c2ac3b1d4048497675d9c9a5d6561",
+      "vs_published": "IDENTICAL"
+     },
+     "results/window_ablation/window_ablation_verdict.md": {
+      "sha256": "d8a5b2c77003724ee7796d9ac4aaca7b626b4f4335bd754b3fb49061c58e8d0d",
+      "vs_published": "FAIL"
+     }
+    },
+    "seconds": 6
+   }
+  }
+ }
+}

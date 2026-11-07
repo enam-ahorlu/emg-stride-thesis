@@ -58,3 +58,8 @@ Thumbs.db
 .idea/
 .vscode/
 .claude/
+
+# -- REFACTOR REGRESSION SCRATCH ---------------------------------------------
+# Golden outputs, fixtures and run reports from tests/regression/run_regression.py.
+# Derived from the raw dataset in part, and regenerable from the refactor-base tag.
+_regress/

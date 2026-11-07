@@ -30,6 +30,18 @@ already in `results/`.
 - A value carried to 6 or more decimal places may differ **only in its last one or two digits**, and only
   if it still matches exactly once rounded to 4 decimal places and to the precision the thesis reports it at.
 - A value stored to 5 decimal places is treated as exact.
+- Any allowed difference must also be within 0.01% of the value, so small numbers (p-values, tiny
+  variances) cannot change in a leading digit. A number written in scientific notation counts the
+  decimals of its mantissa, so `1.5e-07` must reproduce exactly.
+- "Stored to N decimals" is judged per CSV column. pandas writes floats at full precision using the
+  shortest digits that round-trip, so a short-looking value such as `2.12e-10` can be a full-precision
+  number. A column is full precision when any of its values shows 12 or more significant digits, and is
+  then judged like a binary array (next point). Otherwise the column was rounded on purpose and the
+  decimal rules above apply, at the most decimals any of its values shows.
+- Full-precision values and arrays stored in binary (`.npz`, in-memory results) are judged by significant
+  digits: agreement to about six significant digits, and the same 4-decimal rounding check.
+- The rule is implemented in `tests/regression/precision.py`, which is the authority if this
+  summary and the code ever disagree.
 - Every difference that does occur is recorded in `docs/REFACTOR_LOG.md` with the file, the column, the old
   and new values, and the cause.
 - No figure or reported number may move to a meaningful degree. If a change cannot meet this, it is not made.
@@ -214,6 +226,18 @@ precision rule.
 
 ## 7. Progress
 
+## 7. Notes for merging back
+
+- Line endings. The worktree was checked out by Windows git, so its files have CRLF endings, while the
+  live folder's copies are LF (154 of the 206 scripts differ in this way only; none differs in content,
+  checked on 7 November 2026). Python treats both the same and git normalizes on commit, so this is not a
+  change to the code. Compare the two folders with line endings ignored.
+- The live folder keeps receiving KC23 commits (status notes, job tables). Merge `main` into `refactor`
+  before merging back, and rerun the regression check after that merge.
+
+## 8. Progress
+
 | Block | What | Status |
 |---|---|---|
 | 1 | Create the `refactor` worktree; write this map | done, 7 Nov 2026 |
+| 2 | Regression check (`tests/regression/`); baseline captured from `refactor-base`; check verified against planted changes | done, 7 Nov 2026 |
