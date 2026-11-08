@@ -417,3 +417,14 @@ def paired_test_full(a: np.ndarray, b: np.ndarray, label: str = "", family: str 
         "bca_lo_pp": lo * 100, "bca_hi_pp": hi * 100,
         "n": len(a), "n_improved": n_improved,
     }
+
+
+# Mean pairwise Spearman correlation for a matrix whose rows already hold ranks: np.corrcoef of the
+# matrix, which is what scipy's spearmanr computes after re-ranking (a row of ranks ranks to itself).
+# Was: `_corr_of_ranks` in src/p2_rank_transfer_stats.py and src/p8_informativeness_stats.py;
+# `_mean_pairwise_corr_of_ranks` in src/p9_attenuation_stats.py (written in refactor blocks 7 and 8,
+# gathered here in block 10).
+def mean_pairwise_corr_of_ranks(rank_mat):
+    r = np.corrcoef(rank_mat)
+    iu = np.triu_indices_from(r, k=1)
+    return float(np.nanmean(r[iu]))

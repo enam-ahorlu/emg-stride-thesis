@@ -122,4 +122,4 @@ is much faster than `run_regression.py sandbox`).
   merge. Worktree files have CRLF endings and the live copies LF; content is identical (see the map).
 - Possible later blocks (bootstrap loops done in block 6, the `spearmanr`-per-draw loops of `p9`, `p2` and `p8`
   in blocks 7 and 8): the unreferenced scripts
-  (done in block 9: three archived, 26 kept; adding the 26 to `REPRODUCE.md` is Enam's call), and the near-duplicate script families listed in the map.
+  (done in block 9: three archived, 26 kept; adding the 26 to `REPRODUCE.md` is Enam's call), and the near-duplicate script families (done in block 10).

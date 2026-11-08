@@ -36,18 +36,19 @@ CONDITIONS: dict[str, str] = {
 }
 
 
-def run_condition(condition_name: str, aug_value: str, skip_set: set[str]) -> float:
+def run_condition(condition_name: str, aug_value: str, skip_set: set[str],
+                  norm_mode: str = "per_subject", out_suffix: str = "") -> float:
     """Launch one CNN augmentation condition. Returns wall-clock seconds elapsed."""
     if condition_name in skip_set:
         print(f"[skip] condition '{condition_name}' is in --skip-conditions list")
         return 0.0
 
-    out_dir = ROOT / f"results/cnn_loso_aug_{condition_name}"
+    out_dir = ROOT / f"results/cnn_loso_aug_{condition_name}{out_suffix}"
     cmd = [
         PYTHON, str(ROOT / "src/train_cnn_loso.py"),
         "--npz",        NPZ,
         "--meta",       META,
-        "--norm-mode",  "per_subject",
+        "--norm-mode",  norm_mode,
         "--augment",    aug_value,
         "--out",        str(out_dir),
         "--resume",
@@ -55,7 +56,8 @@ def run_condition(condition_name: str, aug_value: str, skip_set: set[str]) -> fl
     ]
 
     print(f"\n{'='*70}")
-    print(f"[run] condition={condition_name}  aug={aug_value}")
+    norm_note = "" if norm_mode == "per_subject" else f"  norm={norm_mode}"
+    print(f"[run] condition={condition_name}  aug={aug_value}{norm_note}")
     print(f"[run] out={out_dir}")
     print(f"[cmd] {' '.join(cmd)}")
     print(f"{'='*70}\n")
@@ -72,15 +74,21 @@ def run_condition(condition_name: str, aug_value: str, skip_set: set[str]) -> fl
     return elapsed
 
 
-def main() -> None:
+def main(norm_mode: str = "per_subject", out_suffix: str = "", norm_label: str = "per_subject",
+         done_note: str = "", conditions: dict[str, str] | None = None) -> None:
+    """Run every condition. The defaults are this script's own run (per-subject normalization, four
+    conditions); src/run_cnn_aug_globnorm_loso.py calls main() with the global-normalization settings
+    and without 'combined' (merged in refactor block 10; the commands and messages of both scripts are
+    unchanged)."""
+    conditions = CONDITIONS if conditions is None else conditions
     ap = argparse.ArgumentParser(
-        description="Orchestrate CNN LOSO with data augmentation (per_subject norm)."
+        description=f"Orchestrate CNN LOSO with data augmentation ({norm_label} norm)."
     )
     ap.add_argument(
         "--skip-conditions",
         default="",
         help="Comma-separated list of condition names to skip "
-             "(choices: gaussian, chandrop, timemask, combined). Default: empty (run all).",
+             f"(choices: {', '.join(conditions)}). Default: empty (run all).",
     )
     args = ap.parse_args()
 
@@ -89,11 +97,13 @@ def main() -> None:
     total_start = time.perf_counter()
     timings: dict[str, float] = {}
 
-    for cond_name, aug_val in CONDITIONS.items():
+    for cond_name, aug_val in conditions.items():
         elapsed = run_condition(
             condition_name=cond_name,
             aug_value=aug_val,
             skip_set=skip_set,
+            norm_mode=norm_mode,
+            out_suffix=out_suffix,
         )
         timings[cond_name] = elapsed
 
@@ -104,7 +114,7 @@ def main() -> None:
         print(f"  {cond_name:<12} {secs/60:6.1f} min")
     print(f"  {'TOTAL':<12} {total_elapsed/60:6.1f} min")
     print(f"{'='*70}")
-    print("DONE — CNN augmentation ablation complete.")
+    print(f"DONE — CNN augmentation ablation{done_note} complete.")
 
 
 if __name__ == "__main__":

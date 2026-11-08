@@ -78,14 +78,7 @@ def pairwise_mean_spearman(rank_mat: np.ndarray) -> float:
     return float(np.nanmean(r[iu]))
 
 
-def _corr_of_ranks(rank_mat: np.ndarray) -> float:
-    """Mean pairwise Spearman for a matrix that already holds row ranks, without spearmanr's
-    overhead: spearmanr ranks each row again, which leaves a row of ranks unchanged, so its
-    statistic is np.corrcoef of the matrix. Refactor block 8 (8 November 2026), byte-identical;
-    see docs/REFACTOR_LOG.md."""
-    r = np.corrcoef(rank_mat)
-    iu = np.triu_indices_from(r, k=1)
-    return float(np.nanmean(r[iu]))
+from stats_lib import mean_pairwise_corr_of_ranks as _corr_of_ranks  # moved to src/stats_lib.py (refactor block 10)
 
 
 def per_subject_consistency(rank_mat: np.ndarray) -> np.ndarray:

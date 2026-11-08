@@ -188,6 +188,10 @@ On the `refactor` branch these can be changed freely; the constraint is on mergi
   `_v2`; `recompute_unified_fdr_v8` and `_v9`; `run_classical_featsel_loso` and `_globnorm_loso`;
   `run_cnn_augmentation_loso` and `run_cnn_aug_globnorm_loso`; the four `*_inertness` scripts share a
   `fingerprint` helper in three variants; the four `kc23_*_job_gen` scripts share `append_rows` and `build_rows`.
+- Block 10 (8 November 2026): most of these families turned out to be separate work with similar names
+  (12% to 38% shared lines) and stay. The two `globnorm` orchestrators are now thin wrappers of their
+  per-subject siblings; the rank-correlation helper of `p2`, `p8` and `p9` is in `stats_lib`. See
+  `docs/REFACTOR_LOG.md`, block 10.
 
 ### 6.2 Performance hotspots
 
@@ -269,3 +273,4 @@ precision rule.
 | 7 | `p9_attenuation_stats`: golden reference captured in pieces; the shuffle-null, subject-swap and bootstrap loops rank once and use `np.corrcoef` on ranks (about 13 min to 35 s, byte-identical) | done, 8 Nov 2026 |
 | 8 | `p2_rank_transfer_stats`, `p8_informativeness_stats`: regression cases and golden references added; same rank-once loops as block 7 (152 s to 10 s, 43 s to 11 s, byte-identical) | done, 8 Nov 2026 |
 | 9 | The 29 unreferenced scripts: checked against both folders and the thesis (section 6.3); 3 with no surviving output moved to `archive/scripts/`, 26 kept | done, 8 Nov 2026 |
+| 10 | Near-duplicate scripts: surveyed; the two `globnorm` orchestrators made thin wrappers (commands and output identical); rank-correlation helper into `stats_lib`; the other families are separate work and stay | done, 8 Nov 2026 |

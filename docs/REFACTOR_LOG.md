@@ -216,6 +216,7 @@ whole (152 s and 43 s), and registered with `register_golden.py`.
 | 7 Nov 2026 | block 3 | `wilcoxon_dict` (was `wilcoxon_signed_rank`) | `optimization_statistical_tests` | `src/stats_lib.py` | yes |
 | 7 Nov 2026 | block 3 | `wilcoxon_dict_wplus` (was `wilcoxon_signed_rank`) | `freq72_analysis` | `src/stats_lib.py` | yes |
 | 7 Nov 2026 | block 3 | `wilcoxon_tuple` (was `wilcoxon_signed_rank`) | `run_all_analyses` | `src/stats_lib.py` | yes |
+| 8 Nov 2026 | block 10 | `mean_pairwise_corr_of_ranks` (was `_corr_of_ranks`, `_mean_pairwise_corr_of_ranks`) | `p2_rank_transfer_stats`, `p8_informativeness_stats`, `p9_attenuation_stats` | `src/stats_lib.py` | yes |
 
 Block 3 notes. The 55 copies of the statistics helpers became 28 functions in `src/stats_lib.py`, one per
 behavioural variant. Copies were merged only when they were the same code up to local variable names,
@@ -237,6 +238,37 @@ loader executes `stats_lib` imports. The golden keys are unchanged.
 Not done in block 3, deliberately: unifying variants that differ (for example the two bootstrap
 families), and removing imports the scripts no longer need (`hashlib`, `norm`); both change more than
 location and belong to separate, logged decisions.
+
+Block 10 notes (near-duplicate scripts). A survey of the families listed in the map (shared lines
+counted with `difflib`) found most of them are separate pieces of work with similar names, not copies:
+`make_new_result_figs`, `2` and `3` share 12% of their lines, `recompute_unified_fdr_v8` and `_v9` 7%,
+`make_frontier_figs` and `_cd` 38%, `run_classcond_probe_ladder` and `_v2` 33%, the five KC23 job
+generators about 30%. Merging those would change script names or outputs that `REPRODUCE.md`, the job
+tables and recorded results refer to, so they stay. The older member of each versioned pair is the one a
+recorded result came from (`rescore_streaming_buffer` and `_v2` are both in `REPRODUCE.md`, as is
+`recompute_unified_fdr_v8`, the FDR family of record). The inertness gates keep their own `fingerprint`
+helpers, since a gate should not depend on shared code that a later change could alter. The remaining
+identical helper copies (12 groups that could move safely, 28 copies, 1 to 16 lines each, about 80 lines
+in all) were left in place: a shared module for them would couple scripts that are otherwise independent,
+for little gain.
+
+Two changes were made:
+
+1. The two global-normalization orchestrators became thin wrappers. `run_classical_featsel_globnorm_loso`
+   (89% of its lines shared with `run_classical_featsel_loso`) and `run_cnn_aug_globnorm_loso` (84% shared
+   with `run_cnn_augmentation_loso`) differed from their siblings only in the normalization flag, a
+   `_globnorm` suffix on the output folder, a few printed labels and, for the CNN pair, the absence of the
+   `combined` condition. Each base script's `main()` and `run_condition()` now take those as parameters,
+   with defaults equal to the base script's own run, and each `_globnorm` script keeps its header and
+   calls the base `main()` with the global settings. Script names, flags and output folders are
+   unchanged. Verification: old and new scripts run with `subprocess.run` replaced by a recorder, for 19
+   flag combinations (including `--help`, unknown condition names and padded lists), each with the
+   trainer returning 0 and 3: all 38 runs identical in every printed line and in all 44 launched commands.
+2. The three copies of the rank-correlation helper written in blocks 7 and 8 moved to `stats_lib` as
+   `mean_pairwise_corr_of_ranks`, copied verbatim (the three bodies were the same three lines); each
+   script imports it under its old name. Regression check: `p2_rank_transfer_stats`,
+   `p8_informativeness_stats`, `p9_attenuation_stats`, `unit_stats`, `window_ablation_stats` and
+   `critique_stats` identical to the golden references.
 
 ## Script moves
 

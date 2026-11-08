@@ -41,20 +41,22 @@ def run_condition(
     n_features: int,
     models: str,
     skip_set: set[str],
+    norm_mode: str = "per_subject",
+    out_suffix: str = "",
 ) -> float:
     """Launch one condition and return wall-clock seconds elapsed."""
     if condition_name in skip_set:
         print(f"[skip] condition '{condition_name}' is in --skip-conditions list")
         return 0.0
 
-    out_dir = ROOT / f"results/loso_freq_{condition_name}"
+    out_dir = ROOT / f"results/loso_freq_{condition_name}{out_suffix}"
     cmd = [
         sys.executable, str(ROOT / "src/train_classical_loso.py"),
         "--features",    FEATURES,
         "--meta",        META,
         "--out",         str(out_dir),
         "--models",      models,
-        "--norm-mode",   "per_subject",
+        "--norm-mode",   norm_mode,
         "--inner-splits", "5",
         "--feat-sel",    feat_sel,
         "--n-features",  str(n_features),
@@ -63,7 +65,8 @@ def run_condition(
 
     print(f"\n{'='*70}")
     print(f"[run] condition={condition_name}  feat_sel={feat_sel}  n_features={n_features}")
-    print(f"[run] models={models}  out={out_dir}")
+    norm_note = "" if norm_mode == "per_subject" else f"  norm={norm_mode}"
+    print(f"[run] models={models}{norm_note}  out={out_dir}")
     print(f"[cmd] {' '.join(cmd)}")
     print(f"{'='*70}\n")
 
@@ -79,9 +82,13 @@ def run_condition(
     return elapsed
 
 
-def main() -> None:
+def main(norm_mode: str = "per_subject", out_suffix: str = "", norm_label: str = "per_subject",
+         done_note: str = "") -> None:
+    """Run every condition. The defaults are this script's own run (per-subject normalization);
+    src/run_classical_featsel_globnorm_loso.py calls main() with the global-normalization settings
+    (merged in refactor block 10; the commands and messages of both scripts are unchanged)."""
     ap = argparse.ArgumentParser(
-        description="Orchestrate classical LOSO with feature selection (freq-72, per_subject norm)."
+        description=f"Orchestrate classical LOSO with feature selection (freq-72, {norm_label} norm)."
     )
     ap.add_argument(
         "--skip-conditions",
@@ -108,6 +115,8 @@ def main() -> None:
             n_features=n_feat,
             models=args.models,
             skip_set=skip_set,
+            norm_mode=norm_mode,
+            out_suffix=out_suffix,
         )
         timings[cond_name] = elapsed
 
@@ -118,7 +127,7 @@ def main() -> None:
         print(f"  {cond_name:<12} {secs/60:6.1f} min")
     print(f"  {'TOTAL':<12} {total_elapsed/60:6.1f} min")
     print(f"{'='*70}")
-    print("DONE — feature selection ablation complete.")
+    print(f"DONE — feature selection ablation{done_note} complete.")
 
 
 if __name__ == "__main__":
