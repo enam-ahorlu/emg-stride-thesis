@@ -110,8 +110,14 @@ def perm_spearman(x, y, n_perm=N_PERM, seed=SEED):
     rho = stats.spearmanr(x, y).statistic
     rng = np.random.default_rng(seed)
     hits = 1
+    # spearmanr(x, y_perm) is the Pearson correlation of the two rank vectors, as spearmanr computes
+    # it (np.corrcoef of the stacked ranks). The ranks of a permuted y are the permuted ranks of y,
+    # and rng.permutation shuffles without looking at the values, so permuting the ranks with the
+    # same call draws the same permutation (refactor block 8, byte-identical).
+    rx, ry = stats.rankdata(x), stats.rankdata(y)
     for _ in range(n_perm):
-        if abs(stats.spearmanr(x, rng.permutation(y)).statistic) >= abs(rho) - 1e-15:
+        r = np.corrcoef(np.column_stack((rx, rng.permutation(ry))), rowvar=False)[1, 0]
+        if abs(r) >= abs(rho) - 1e-15:
             hits += 1
     return float(rho), hits / (n_perm + 1)
 
@@ -122,13 +128,27 @@ def mean_pairwise_spearman(mat: np.ndarray) -> float:
     return float(np.nanmean(r[iu]))
 
 
+def _corr_of_ranks(rank_mat: np.ndarray) -> float:
+    """Mean pairwise Spearman for a matrix that already holds row ranks, without spearmanr's
+    overhead: spearmanr ranks each row again, which leaves a row of ranks unchanged, so its
+    statistic is np.corrcoef of the matrix. Refactor block 8 (8 November 2026), byte-identical;
+    see docs/REFACTOR_LOG.md."""
+    r = np.corrcoef(rank_mat)
+    iu = np.triu_indices_from(r, k=1)
+    return float(np.nanmean(r[iu]))
+
+
 def within_subject_shuffle_null(mat: np.ndarray, n_perm=N_PERM, seed=SEED) -> np.ndarray:
     rng = np.random.default_rng(seed)
     n, c = mat.shape
     out = np.empty(n_perm)
+    # spearmanr ranks each row (np.apply_along_axis(rankdata, 1, .)); ranks of a permuted row are
+    # the permuted ranks, so the matrix is ranked once. Permutations drawn exactly as before.
+    ranks = np.apply_along_axis(stats.rankdata, 1, mat)
+    rows = np.arange(n)[:, None]
     for k in range(n_perm):
-        perm = np.stack([mat[i, rng.permutation(c)] for i in range(n)])
-        out[k] = mean_pairwise_spearman(perm)
+        idx = np.stack([rng.permutation(c) for i in range(n)])
+        out[k] = _corr_of_ranks(ranks[rows, idx])
     return out
 
 

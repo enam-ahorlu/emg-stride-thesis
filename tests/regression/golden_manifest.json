@@ -131,6 +131,66 @@
     },
     "seconds": 2
    },
+   "p2_rank_transfer_stats": {
+    "captured": "20261108_181422",
+    "env": {
+     "commit": "outside the runner; see docs/REFACTOR_LOG.md",
+     "numpy": "2.2.6",
+     "pandas": "2.3.3",
+     "platform": "linux",
+     "python": "3.10.12",
+     "pywt": "1.8.0",
+     "scipy": "1.15.3",
+     "sklearn": "1.7.2",
+     "src_sha256": "235825bf1dc30a0ce6085cb120c4c0120b6364d49a419b83677ec39355e1e702",
+     "torch": "2.14.1+cpu"
+    },
+    "files": {
+     "results/parity/p2_outcome.json": {
+      "sha256": "c1739002691a6e2bb6ec0d9b1688ab7ead28ead92041ece28a67283e2c1aeb0c",
+      "vs_published": "WITHIN_RULE"
+     },
+     "results/parity/p2_rank_agreement.csv": {
+      "sha256": "14981cb2fbda64a0982af42c5c0ed938db6ecc32d0c5bdd74d12656a55ee5ea8",
+      "vs_published": "IDENTICAL"
+     },
+     "results/parity/p2_verdict.md": {
+      "sha256": "44d906e3edfa5c04ba8720ea3794a77e69a107b5fabcfcef34d42d36ec9b18c2",
+      "vs_published": "FAIL"
+     }
+    },
+    "seconds": 152
+   },
+   "p8_informativeness_stats": {
+    "captured": "20261108_181435",
+    "env": {
+     "commit": "outside the runner; see docs/REFACTOR_LOG.md",
+     "numpy": "2.2.6",
+     "pandas": "2.3.3",
+     "platform": "linux",
+     "python": "3.10.12",
+     "pywt": "1.8.0",
+     "scipy": "1.15.3",
+     "sklearn": "1.7.2",
+     "src_sha256": "235825bf1dc30a0ce6085cb120c4c0120b6364d49a419b83677ec39355e1e702",
+     "torch": "2.14.1+cpu"
+    },
+    "files": {
+     "results/locus/p8_channel_informativeness.csv": {
+      "sha256": "15830a46173e7f757d54fa404c1a934e8e518334c0a41415778f8556be513be5",
+      "vs_published": "IDENTICAL"
+     },
+     "results/locus/p8_outcome.json": {
+      "sha256": "e71f6801260e187ce2c9f1825542ee7954c7595aa06a79e1f2e9de3f466fbfbe",
+      "vs_published": "WITHIN_RULE"
+     },
+     "results/locus/p8_verdict.md": {
+      "sha256": "601be93d964e9d6144a9a63c4b2fed00a73200c0f0839a8967188a53f1b466d1",
+      "vs_published": "FAIL"
+     }
+    },
+    "seconds": 43
+   },
    "p9_attenuation_stats": {
     "captured": "20261108_174320",
     "env": {

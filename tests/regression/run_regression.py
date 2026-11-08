@@ -80,6 +80,11 @@ SCRIPT_CASES = {
     # p9 takes over 3 minutes (permutations and bootstraps in pure Python), so it sits in the full tier
     "p9_attenuation_stats": dict(tier="full", mem=0.6, timeout=3600, outputs="auto",
                                  cmd=["src/p9_attenuation_stats.py"]),
+    # rank-agreement statistics with 10,000-draw shuffle nulls (added in block 8)
+    "p2_rank_transfer_stats": dict(tier="full", mem=0.5, timeout=3600, outputs="auto",
+                                   cmd=["src/p2_rank_transfer_stats.py"]),
+    "p8_informativeness_stats": dict(tier="full", mem=0.8, timeout=3600, outputs="auto",
+                                     cmd=["src/p8_informativeness_stats.py"]),
     "critique_stats": dict(tier="standard", mem=0.4, timeout=900, outputs="auto",
                            cmd=["src/critique_stats.py"]),
     "optimization_statistical_tests": dict(tier="standard", mem=0.4, timeout=900, outputs="auto",

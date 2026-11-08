@@ -25,6 +25,8 @@ Baseline: tag `refactor-base` = commit `008037b` (7 November 2026).
 | 8 Nov 2026 | block 7 | `p9_attenuation_stats.py`, whole script (four transfer tests, each with two 10,000-draw shuffle nulls, a 10,000-draw subject-swap test and a 5,000-draw bootstrap) | about 13 min (about 15 min wall time in pieces) | 35 s in the regression harness | byte-identical |
 | 8 Nov 2026 | block 7 | one within-subject shuffle null (10,000 draws) | 49 s | 2.0 s | byte-identical |
 | 8 Nov 2026 | block 7 | one subject-swap test (10,000 draws) | 53 s | 2.1 s | byte-identical |
+| 8 Nov 2026 | block 8 | `p2_rank_transfer_stats.py`, whole script | 152 s | 10 s in the regression harness | byte-identical |
+| 8 Nov 2026 | block 8 | `p8_informativeness_stats.py`, whole script | 43 s | 11 s in the regression harness | byte-identical |
 
 Timings are from the sandbox (2 cores), extraction step only, excluding reading the archive and
 writing the outputs.
@@ -158,6 +160,30 @@ of one uninterrupted run. Six commands, about 15 minutes in all. The outputs wer
 new helper, `tests/regression/register_golden.py`, which writes the same manifest fields as `capture`
 (the source fingerprint is that of the `refactor-base` source).
 
+Block 8 notes. `p2_rank_transfer_stats.py` and `p8_informativeness_stats.py` had the same
+`spearmanr`-per-draw loops as `p9_attenuation_stats` and get the same two identities (block 7): rank
+the matrix once and permute or resample its ranks, and take `np.corrcoef` of a rank matrix instead of
+calling `spearmanr` on it. Each script gets its own `_corr_of_ranks`, as the scripts are run on their
+own and import nothing from each other; joining the three copies is left to the near-duplicates
+clean-up. Changed: in `p2`, the within-subject shuffle null and the subject-swap test; in `p8`, the
+within-subject shuffle null (whose input is F1 values, so it is ranked with
+`np.apply_along_axis(rankdata, 1, .)`, as `spearmanr` does) and `perm_spearman`, which correlated two
+vectors 10,000 times. There both vectors are ranked once and the ranks of y are permuted with the same
+`rng.permutation` call that used to permute y: the shuffle does not look at the values, so it draws
+the same permutation. Unchanged: both shrink controls (200 draws), the LDA matrix, and every single
+observed statistic.
+
+Verification, old against new on the real inputs: `p2`'s two shuffle nulls (10,000 values each) and
+the 10,000 per-draw differences of its swap test byte-identical, and the swap p-value equal to the
+published one; `p8`'s shuffle null (10,000 values) byte-identical, and `perm_spearman` identical in
+eight calls (its three real calls at two seeds, plus tied data), with the 10,000 per-draw statistics
+byte-identical for n = 40 and n = 9, with and without ties. Regression check: both new cases identical
+to their golden references.
+
+Golden references for the two new cases (`p2_rank_transfer_stats`, `p8_informativeness_stats`, both
+in the `full` tier) were captured on 8 November 2026 from a `git archive` of `refactor-base`, run
+whole (152 s and 43 s), and registered with `register_golden.py`.
+
 ## Function moves
 
 | Date | Commit | Function | From | To | Old import path kept |
@@ -290,3 +316,11 @@ labels, which the published files spell `results_p9_atten_...` and the code now 
 `results/p9_atten_...`. With that one substitution both are identical (every number, every line). The
 published copies were last changed by the 30 September restructure (`b7b7dd1`), so the committed
 outputs are stale in their labels only, like the window-ablation verdict above. The code is right.
+
+`p2_rank_transfer_stats` and `p8_informativeness_stats` baseline (8 November 2026). Against the published
+files: the CSVs identical; in each `*_outcome.json` one null mean differs in its 16th significant digit
+(`p2` `cd_null_mean` -9.498931623931626e-05 to -9.498931623931624e-05; `p8` `testA.null_mean`
+0.0002522628205128206 to 0.0002522628205128205), within the rule, from the sandbox's numerical
+libraries; the verdicts are identical in text but are reported as differing, because the worktree's
+checked-out copies have CRLF line endings and the scripts write LF (the harness compares Markdown
+line by line with the endings included). Nothing to change.

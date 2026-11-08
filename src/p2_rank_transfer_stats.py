@@ -78,6 +78,16 @@ def pairwise_mean_spearman(rank_mat: np.ndarray) -> float:
     return float(np.nanmean(r[iu]))
 
 
+def _corr_of_ranks(rank_mat: np.ndarray) -> float:
+    """Mean pairwise Spearman for a matrix that already holds row ranks, without spearmanr's
+    overhead: spearmanr ranks each row again, which leaves a row of ranks unchanged, so its
+    statistic is np.corrcoef of the matrix. Refactor block 8 (8 November 2026), byte-identical;
+    see docs/REFACTOR_LOG.md."""
+    r = np.corrcoef(rank_mat)
+    iu = np.triu_indices_from(r, k=1)
+    return float(np.nanmean(r[iu]))
+
+
 def per_subject_consistency(rank_mat: np.ndarray) -> np.ndarray:
     """Per subject: mean Spearman of its ranking against the other n-1."""
     r = np.asarray(stats.spearmanr(rank_mat, axis=1).statistic, float)
@@ -92,11 +102,13 @@ def within_subject_shuffle_null(mat: np.ndarray, n_perm: int = N_PERM,
     rng = np.random.default_rng(seed)
     n, c = mat.shape
     out = np.empty(n_perm)
+    # Ranking a row whose values were permuted gives the same permutation of its ranks, so the
+    # matrix is ranked once. The permutations are drawn exactly as before, row by row.
+    ranks = ranks_of(mat)
+    rows = np.arange(n)[:, None]
     for k in range(n_perm):
-        perm = np.empty_like(mat)
-        for i in range(n):
-            perm[i] = mat[i, rng.permutation(c)]
-        out[k] = pairwise_mean_spearman(ranks_of(perm))
+        idx = np.stack([rng.permutation(c) for i in range(n)])
+        out[k] = _corr_of_ranks(ranks[rows, idx])
     return out
 
 
@@ -113,7 +125,7 @@ def subject_swap_p(cd_ranks: np.ndarray, base_ranks: np.ndarray,
         swap = rng.random(n) < 0.5
         a = np.where(swap[:, None], base_ranks, cd_ranks)
         b = np.where(swap[:, None], cd_ranks, base_ranks)
-        if abs(pairwise_mean_spearman(a) - pairwise_mean_spearman(b)) >= abs(obs) - 1e-15:
+        if abs(_corr_of_ranks(a) - _corr_of_ranks(b)) >= abs(obs) - 1e-15:
             hits += 1
     return hits / (n_perm + 1)
 
