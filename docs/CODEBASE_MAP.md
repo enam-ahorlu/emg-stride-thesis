@@ -246,3 +246,4 @@ precision rule.
 | 2 | Regression check (`tests/regression/`); baseline captured from `refactor-base`; check verified against planted changes | done, 7 Nov 2026 |
 | 3 | Statistics helpers: 55 copies into `src/stats_lib.py` as 28 variants, call sites import their own variant under the old name | done, 7 Nov 2026 |
 | 4 | Feature extraction batched across windows, one shared FFT; byte-identical on the full set; full-extraction golden references captured first | done, 7 Nov 2026 |
+| 5 | Windowing in `preprocess_emg.window_trial`: profiled, regression case and golden reference added; code change not started (see `docs/REFACTOR_HANDOFF.md`) | in progress |

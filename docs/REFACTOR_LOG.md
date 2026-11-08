@@ -126,3 +126,10 @@ limit), and every case in the main Windows venv (deferred while the KC23 queue h
 memory). `extract_freq72` and `extract_ext54` were captured in block 4, before its change, and match
 the published matrices exactly.
 
+Preprocessing baseline (block 5 preparation, 7 November 2026). Re-windowing subjects 1 to 3 from the
+raw recordings with the unmodified code gives 1,805 windows; the published 250 ms archive has 1,804 for
+those subjects. All 1,804 published windows are reproduced; the extra one is subject 1, DNS, `t_start`
+10.371875 s, with label confidence exactly 0.6, the `min_label_conf` threshold (a window is dropped only
+below it). Under investigation; reported to Enam. The refactor is checked against the golden
+reference, which is unaffected.
+

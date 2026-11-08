@@ -131,6 +131,36 @@
     },
     "seconds": 2
    },
+   "preprocess_s1to3": {
+    "captured": "20261107_201309",
+    "env": {
+     "commit": "unknown",
+     "numpy": "2.2.6",
+     "pandas": "2.3.3",
+     "platform": "linux",
+     "python": "3.10.12",
+     "pywt": "1.8.0",
+     "scipy": "1.15.3",
+     "sklearn": "1.7.2",
+     "src_sha256": "1862563a3b0be32899fd90788710e7120d8d7d99250fd0f7f936bb6b4864dc1a",
+     "torch": "2.14.1+cpu"
+    },
+    "files": {
+     "w.npz": {
+      "sha256": "09938de568f842f97d8717309ca97ef084c9a0be3e10d71ff4eae8a1233ce007",
+      "vs_published": "FAIL"
+     },
+     "w_meta.csv": {
+      "sha256": "542533ef2a838b7e003daf73aa6b1b1947c7d8aa840534f35be93e6763a9e9b5",
+      "vs_published": "FAIL"
+     },
+     "w_meta_summary.csv": {
+      "sha256": "2f7a6beb982eec5e8a547ba954aeb83e42000c63387796361b3ed40f80abcdcf",
+      "vs_published": "no published file"
+     }
+    },
+    "seconds": 38
+   },
    "recompute_unified_fdr_v8": {
     "captured": "20261107_102907",
     "env": {

@@ -92,6 +92,20 @@ SCRIPT_CASES = {
         files={f"{STEM}.npz": (FEAT, None),
                "freq_windows_WAK_UPS_DNS_STDUP_v1_w250_ov50_conf60_AorR_features_base.npz": (None, None),
                "freq_windows_WAK_UPS_DNS_STDUP_v1_w250_ov50_conf60_AorR_features_meta.csv": (FEAT_META, None)}),
+    # Preprocessing from the raw recordings, subjects 1 to 3, with the published 250 ms archive's settings
+    # (data/windows/windows_WAK_UPS_DNS_STDUP_v1_w250_ov50_conf60_AorR_cfg.json). The published reference is
+    # those subjects' rows of the archive, streamed out of it. {RAW_SIAT}: REGRESS_RAW_SIAT, or the SIAT-LLMD
+    # folder under --data-root.
+    "preprocess_s1to3": dict(
+        tier="standard", mem=1.2, timeout=1800, outputs="explicit",
+        cmd=["src/preprocess_emg.py", "--base-dir", "{RAW_SIAT}", "--subjects", "1-3",
+             "--out-npz", "{RUN}/w.npz", "--out-meta", "{RUN}/w_meta.csv",
+             "--win-ms", "250", "--overlap", "0.5", "--min-conf", "0.6"],
+        subset=dict(npz="data/windows/windows_WAK_UPS_DNS_STDUP_v1_w250_ov50_conf60_AorR.npz",
+                    meta="data/windows/windows_WAK_UPS_DNS_STDUP_v1_meta_w250_ov50_conf60_AorR.csv",
+                    subjects=(1, 2, 3)),
+        files={"w.npz": ("@subset_npz", None), "w_meta.csv": ("@subset_meta", None),
+               "w_meta_summary.csv": (None, None)}),
     # Ext-54: the default configuration (wavelet energy on, no frequency features)
     "extract_ext54": dict(
         tier="full", mem=2.5, timeout=3600, outputs="explicit",
@@ -300,8 +314,10 @@ def run_unit(group, run_dir, data_root):
 
 def run_script(name, spec, run_dir, data_root):
     case_dir = run_dir / name
-    case_dir.mkdir(parents=True, exist_ok=True)
-    cmd = [c.replace("{RUN}", str(case_dir / "out")).replace("{DATA}", str(data_root)) for c in spec["cmd"]]
+    (case_dir / "out").mkdir(parents=True, exist_ok=True)     # some scripts expect their output folder to exist
+    raw_siat = os.environ.get("REGRESS_RAW_SIAT", str(data_root / "data/raw/SIAT_LLMD20230404"))
+    cmd = [c.replace("{RUN}", str(case_dir / "out")).replace("{DATA}", str(data_root)).replace("{RAW_SIAT}", raw_siat)
+           for c in spec["cmd"]]
     before = snapshot() if spec["outputs"] == "auto" else None
     rc, secs = run_cmd(cmd, case_dir / "run.log", spec["timeout"], cwd=SANDBOX)
     produced = {}
@@ -322,7 +338,48 @@ def run_script(name, spec, run_dir, data_root):
     return rc, secs, produced
 
 
-def published_for(name, spec, rel):
+def stream_rows(npz_path, key, index):
+    """Rows `index` (sorted) of array `key` in a possibly compressed .npz, read as a stream so the
+    whole array is never held in memory."""
+    import zipfile
+    import numpy as np
+    import numpy.lib.format as F
+    rows = []
+    with zipfile.ZipFile(npz_path) as zf, zf.open(f"{key}.npy") as f:
+        version = F.read_magic(f)
+        shape, fortran, dtype = (F.read_array_header_1_0 if version == (1, 0) else F.read_array_header_2_0)(f)
+        assert not fortran
+        rowbytes = int(np.prod(shape[1:])) * dtype.itemsize
+        pos = 0
+        for target in index:
+            skip = (int(target) - pos) * rowbytes
+            while skip:
+                chunk = f.read(min(skip, 1 << 24)); skip -= len(chunk)
+            rows.append(np.frombuffer(f.read(rowbytes), dtype=dtype).reshape(shape[1:]).copy())
+            pos = int(target) + 1
+    return np.stack(rows) if rows else np.empty((0,) + tuple(shape[1:]), dtype=dtype)
+
+
+def published_subset(name, spec, data_root):
+    """Write the published archive's rows for spec['subset']['subjects'] (npz from --data-root, the
+    untracked archive; meta from the worktree) to SCRATCH/published/<case>/ and return their paths."""
+    import numpy as np
+    import pandas as pd
+    sub = spec["subset"]
+    out = SCRATCH / "published" / name
+    out.mkdir(parents=True, exist_ok=True)
+    npz_ref, meta_ref = out / "subset.npz", out / "subset_meta.csv"
+    if not npz_ref.exists():
+        meta_text = (REPO / sub["meta"]).read_text(encoding="utf-8")
+        meta = pd.read_csv(io.StringIO(meta_text))
+        idx = np.flatnonzero(meta["subject"].isin(sub["subjects"]).to_numpy())
+        np.savez(npz_ref, **{k: stream_rows(data_root / sub["npz"], k, idx) for k in ("X_raw", "X_env")})
+        lines = meta_text.splitlines(keepends=True)
+        meta_ref.write_text(lines[0] + "".join(lines[i + 1] for i in idx), encoding="utf-8")
+    return {"@subset_npz": npz_ref, "@subset_meta": meta_ref}
+
+
+def published_for(name, spec, rel, data_root=None):
     """Return (published file path or temp copy, row key) for an output, or (None, None)."""
     if spec is None:
         return None, None
@@ -330,6 +387,8 @@ def published_for(name, spec, rel):
         ref, key = spec["files"][rel]
         if ref is None:          # no published counterpart; golden comparison only
             return None, None
+        if ref.startswith("@"):
+            return published_subset(name, spec, data_root)[ref], key
         p = REPO / ref
         return (p if p.exists() else None), key
     p = REPO / rel      # the worktree is never written by a case, so its copy is the published one
@@ -405,7 +464,7 @@ def main():
             if rel.endswith("run_config.json") or rel.endswith(".log"):
                 continue
             # published comparison (information in check mode, drift record in capture mode)
-            pub, key = published_for(case, spec, rel)
+            pub, key = published_for(case, spec, rel, data_root)
             pub_res = compare_pair(pub, path, key, ignore, published=True) if pub is not None else None
             if pub_res is not None:
                 record(case, rel, "published", pub_res)
