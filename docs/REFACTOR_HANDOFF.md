@@ -111,8 +111,9 @@ Then the windowing change (done 8 November 2026, see `docs/REFACTOR_LOG.md`):
 
 The sandbox's local disk was empty at the start of the 8 November session. Reinstalled: scipy 1.15.3,
 scikit-learn 1.7.2, PyWavelets 1.8.0 (numpy 2.2.6 and pandas 2.3.3 were present). Raw recordings for
-subjects 1 to 3 copied to `$HOME/rawsub` again. Not yet redone: torch 2.14.1+cpu and the regression
-mirror (`run_regression.py sandbox`).
+subjects 1 to 3 copied to `$HOME/rawsub` again. Later the same day: torch 2.14.1+cpu and pytest installed,
+and the regression mirror rebuilt (the mount is slow per file; copying in parallel with `xargs -P 16 cp`
+is much faster than `run_regression.py sandbox`).
 
 ## Still deferred
 
@@ -120,6 +121,5 @@ mirror (`run_regression.py sandbox`).
 - Every case in the main Windows venv, after the queue.
 - Merging back: merge `main` into `refactor` first (the queue keeps committing), rerun the check, then
   merge. Worktree files have CRLF endings and the live copies LF; content is identical (see the map).
-- Possible later blocks: the bootstrap loops (vectorizing changes the random stream unless shown
-  otherwise, so it needs care), `p9_attenuation_stats`' permutation loops, the 29 unreferenced scripts
+- Possible later blocks (the bootstrap loops were done in block 6): `p9_attenuation_stats`' permutation loops, the 29 unreferenced scripts
   (each checked before archiving), and the near-duplicate script families listed in the map.

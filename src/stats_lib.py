@@ -26,6 +26,25 @@ N_BOOT = 10_000   # default draws of the fixed-seed bootstrap variants (as in kc
 SEED = 42         # default seed of the fixed-seed bootstrap variants
 
 
+def _boot_means(rng, x, n, n_boot, max_elems=2_000_000):
+    """Bootstrap means, identical to
+    np.array([rng.choice(x, n, replace=True).mean() for _ in range(n_boot)]).
+
+    Exactness (refactor block 6, 8 November 2026): a Generator draws bounded integers from one
+    continuous stream (the spare half of each 64-bit word is kept in the bit generator's state, not
+    in the call), so one draw of shape (k, n) gives the same indices as k draws of size n, in order;
+    and the mean of each contiguous row is summed in the same order as the mean of a 1-D copy.
+    Draws are made in chunks of at most max_elems values, which changes neither point. Below two
+    values the original loop runs, so its edge-case behaviour is kept exactly.
+    """
+    if n < 2:
+        return np.array([rng.choice(x, n, replace=True).mean() for _ in range(n_boot)])
+    rows = max(1, max_elems // n)
+    parts = [rng.choice(x, size=(min(rows, n_boot - s), n), replace=True).mean(axis=1)
+             for s in range(0, n_boot, rows)]
+    return np.concatenate(parts) if parts else np.array([])
+
+
 # BCa CI, 95%. Seed from a hash of the data; bias-correction proportion clamped to [1e-4, 1-1e-4]; returns numpy floats; draws given as `n`.
 # Was: `bca` in src/compare_cnn_calibration_schedules.py; `bca` in src/compare_external_validation.py; `bca` in src/critique_stats.py; `bca` in src/g8_resnet_se_augmentation_stats.py; `bca` in src/stats_july2_experiments.py; `bca` in src/stats_new_experiments.py
 def bca_hashseed_np(x, n=10000):
@@ -33,7 +52,7 @@ def bca_hashseed_np(x, n=10000):
     seed = int.from_bytes(hashlib.blake2b(np.ascontiguousarray(x, dtype=np.float64).tobytes(), digest_size=4).digest(), 'big')
     rng = np.random.default_rng(seed)
     th = x.mean()
-    bs = np.array([rng.choice(x, len(x), replace=True).mean() for _ in range(n)])
+    bs = _boot_means(rng, x, len(x), n)
     z0 = norm.ppf(min(max((bs < th).mean(), 1e-4), 1-1e-4))
     jk = np.array([np.delete(x, i).mean() for i in range(len(x))]); jm = jk.mean()
     den = 6*(((jm-jk)**2).sum()**1.5); a = (((jm-jk)**3).sum()/den) if den else 0
@@ -51,7 +70,7 @@ def bca_ci_fixedseed(diff: np.ndarray, n_boot: int = N_BOOT, alpha: float = 0.05
     if n < 2:
         return float("nan"), float("nan")
     theta = diff.mean()
-    boot = np.array([rng.choice(diff, n, replace=True).mean() for _ in range(n_boot)])
+    boot = _boot_means(rng, diff, n, n_boot)
     prop = np.mean(boot < theta)
     prop = min(max(prop, 1.0 / n_boot), 1.0 - 1.0 / n_boot)
     z0 = stats.norm.ppf(prop)
@@ -78,7 +97,7 @@ def bca_ci_fixedseed_noguard(diff: np.ndarray, n_boot: int = N_BOOT, alpha: floa
     n = len(diff)
     theta = diff.mean()
 
-    boot = np.array([rng.choice(diff, n, replace=True).mean() for _ in range(n_boot)])
+    boot = _boot_means(rng, diff, n, n_boot)
 
     prop = np.mean(boot < theta)
     prop = min(max(prop, 1.0 / n_boot), 1.0 - 1.0 / n_boot)   # keep z0 finite
@@ -106,7 +125,7 @@ def bca_ci_hashseed(x, n_boot=10000):
     seed = int.from_bytes(hashlib.blake2b(np.ascontiguousarray(x).tobytes(), digest_size=4).digest(), "big")
     rng = np.random.default_rng(seed)
     th = x.mean()
-    bs = np.array([rng.choice(x, len(x), replace=True).mean() for _ in range(n_boot)])
+    bs = _boot_means(rng, x, len(x), n_boot)
     z0 = norm.ppf(min(max((bs < th).mean(), 1e-4), 1 - 1e-4))
     jk = np.array([np.delete(x, i).mean() for i in range(len(x))]); jm = jk.mean()
     den = 6 * (((jm - jk) ** 2).sum() ** 1.5)
@@ -125,7 +144,7 @@ def bca_ci_hashseed_dropnan(x, n_boot=10000):
     seed = int.from_bytes(hashlib.blake2b(np.ascontiguousarray(x).tobytes(), digest_size=4).digest(), "big")
     rng = np.random.default_rng(seed)
     th = x.mean()
-    bs = np.array([rng.choice(x, len(x), replace=True).mean() for _ in range(n_boot)])
+    bs = _boot_means(rng, x, len(x), n_boot)
     z0 = norm.ppf(min(max((bs < th).mean(), 1e-4), 1 - 1e-4))
     jk = np.array([np.delete(x, i).mean() for i in range(len(x))]); jm = jk.mean()
     den = 6 * (((jm - jk) ** 2).sum() ** 1.5)

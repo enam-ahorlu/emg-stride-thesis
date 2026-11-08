@@ -21,6 +21,7 @@ Baseline: tag `refactor-base` = commit `008037b` (7 November 2026).
 | 7 Nov 2026 | block 4 | the same, Ext-54 (default configuration, wavelet energy) | 7.8 s | 2.7 s | byte-identical |
 | 7 Nov 2026 | block 4 | the same, everything on (entropy, wavelet, frequency) | 44.0 s | 23.0 s | byte-identical |
 | 8 Nov 2026 | block 5 | `preprocess_emg.window_trial`: subjects 1 to 3, four movements, 250 ms windows (1,805 windows) | 2.12 s | 0.61 s | byte-identical |
+| 8 Nov 2026 | block 6 | one BCa bootstrap CI, each of the five variants in `stats_lib` (n = 40, 10,000 draws) | 105 to 118 ms | 5.2 to 5.9 ms | byte-identical |
 
 Timings are from the sandbox (2 cores), extraction step only, excluding reading the archive and
 writing the outputs.
@@ -85,6 +86,43 @@ its manifest entry. No other case runs the alignment.
 Not changed: `plot_emg_gait.py` and `make_demo_sessions.py` have their own copies of the alignment,
 with the same default sort. Neither feeds a published number (`make_demo_sessions` is on the
 unreferenced list); they belong to the later clean-up of duplicated helpers.
+
+Block 6 timings are the best of five calls per variant. Most of what remains is the jackknife and
+the quantiles. Scripts that compute hundreds of CIs gain about a tenth of a second per CI.
+
+Block 6 notes. The five bootstrap variants in `src/stats_lib.py` (`bca_hashseed_np`,
+`bca_ci_fixedseed`, `bca_ci_fixedseed_noguard`, `bca_ci_hashseed`, `bca_ci_hashseed_dropnan`) drew
+their 10,000 resamples one `rng.choice` call at a time. They now share one helper, `_boot_means`,
+which draws the resamples as one array of shape (n_boot, n), in chunks of at most two million values,
+and takes the mean of each row. Each variant keeps its own seeding, clamp and quantile rule; only the
+line that drew the resamples changed.
+
+Why the random stream is unchanged. A numpy `Generator` draws bounded integers from one continuous
+stream: the spare 32-bit half of each 64-bit word is kept in the bit generator's state, not in the
+call, and a rejected draw simply takes the next value. So one draw of shape (k, n) yields the same
+indices, in the same order, as k draws of size n, for odd and even n alike. The mean of each
+contiguous row is summed in the same order as the mean of a 1-D copy (the same point block 4 relied
+on). Below two values the helper runs the original loop, so degenerate inputs behave exactly as before.
+
+Verification: before the change, 450 combinations of sample size (2 to 2,047, odd and even) and seed
+gave byte-identical bootstrap means from the loop, from one draw and from uneven chunks; for integer
+ranges where Lemire's method rejects often, 5,000 draws of 7 equalled one draw of 35,000. After the
+change, old and new `stats_lib` agree in all 872 comparisons (every variant, sizes 0 to 100 plus 257
+and 1,000, float64, float32 and integer input, NaNs, a pandas Series, other seeds and levels, 1, 7 and
+1,001 draws, and forced chunk sizes of 40 to 39,999 values to test chunk boundaries; errors and their
+types included). Regression check: `unit_stats` (every call site) and the six statistics and ensemble
+script cases identical to the golden reference. KC23 tests: 626 passed and 11 skipped
+in 45 files; two queue tests fail in the sandbox because they need Windows (`.venv/Scripts/python.exe`
+and a Windows-only psutil priority constant) and do not touch the statistics code; the `statsmodels`
+test file was left out as in block 3.
+
+Exactness depends on how numpy's `Generator` draws bounded integers. That has been stable since numpy
+1.17, but the main venv runs numpy 2.4.1, so `unit_stats` there is the deciding check.
+
+Not changed in block 6: other resampling loops that do more per resample than take a mean
+(`kc23_c1_nested_selection.bootstrap_optimism`, `p9_attenuation_stats` with its permutation loops and
+`boot_ratio_ci`, `investigate_e1_icc_finding`), and the `scipy.stats.bootstrap` calls in `d2c_analysis`
+and `d2e_analysis`. `p9_attenuation_stats` stays a block of its own.
 
 ## Function moves
 
