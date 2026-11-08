@@ -213,6 +213,23 @@ On the `refactor` branch these can be changed freely; the constraint is on mergi
   run_cnn_norm_ablation_loso, validate_npz, w5_inertness.
   "Referenced nowhere" is not the same as unused: some may have produced thesis outputs by hand. Each needs a
   check against `REPRODUCE.md`, the thesis and `docs/` before it moves to `archive/`.
+
+  **Block 9 check (8 November 2026).** Rerun on `refactor` and on `main` (five KC23 commits later): still 29, and
+  still named nowhere except this map, the generated `docs/Codebase_Documentation.html`, one provenance comment in
+  `stats_lib` and one `.gitignore` comment. But most of them are the only record of how a committed output was made,
+  so "referenced nowhere" mostly means "missing from `REPRODUCE.md`":
+
+  | Group | Scripts | Evidence |
+  |---|---|---|
+  | Figures in `figures/report_figs/` (9) | compare_feature_sets_4way, compare_feature_sets_loso, generate_gap_plots, generate_subject_line_plots, make_alignment_ladder_fig, make_causal_ensemble_fig, make_deeptier_figs, make_gap_figure, plot_window_comparison | every figure they write is committed; `make_gap_figure` calls itself Results Figure 4.14; `alignment_ladder.png` is cited in `EXPERIMENT_PLAN_PROBE.md` |
+  | Committed result files (9) | analyze_classical_compute, analyze_hyperparam_behavior, analyze_subject_difficulty, b8_consolidate, d2e_analysis, investigate_e1_icc_finding, merge_plot_generalization, parity_finalize, report_dataset | outputs present in `results/`; `PARITY_REPORT.md` (from `parity_finalize`) is cited in `REPRODUCE.md`, the `b8_sd` outputs in `RUN_QUEUE_REPORT.md`, `error_analysis/subjects` in `REPRODUCE.md` |
+  | Experiment orchestrators (3) | run_classical_featsel_globnorm_loso, run_cnn_aug_globnorm_loso, run_cnn_norm_ablation_loso | their result folders exist (the four `loso_freq_*_globnorm` folders in the live folder only); `cnn_loso_norm_persubj` is cited in `REPRODUCE.md` |
+  | Checks and tools (3) | w5_inertness, validate_npz, batch_save_plot | the W-5 inertness gate (its pass is cited in `EXPERIMENT_PLAN_CD_PARITY.md`); the window-archive checker; `.gitignore` says the 183 MB of raw-EMG plots regenerate from `batch_save_plot` |
+  | MyoLens deployment (2) | compute_ood_stats, make_demo_sessions | write deployment artefacts outside the repository; siblings of `prepare_deployment_artifacts` and `verify_onnx_equivalence` |
+  | No surviving output (3) | analyze_subject_metadata, dataset_balance_analysis, compare_easy_hard_confusion | their default output folders exist in neither folder; the only archive candidates, pending a check against the thesis text, which is not in the repository |
+
+  Nothing has been moved. Whether to archive the last three, and whether to add the other 26 to `REPRODUCE.md`
+  (which needs the thesis figure and table numbers), are Enam's decisions.
 - 48 scripts have no `if __name__ == "__main__":` guard, so importing one runs it.
 - `d2e_contrasts.py` begins with a UTF-8 byte-order mark; Python runs it, but `ast` and some tools reject it.
 - `src/__pycache__/` (1.2 MB) sits in the source folder.
@@ -250,3 +267,4 @@ precision rule.
 | 6 | Bootstrap CIs: the five BCa variants in `stats_lib` draw their resamples as one array; random stream and results byte-identical; about 20 times faster per CI | done, 8 Nov 2026 |
 | 7 | `p9_attenuation_stats`: golden reference captured in pieces; the shuffle-null, subject-swap and bootstrap loops rank once and use `np.corrcoef` on ranks (about 13 min to 35 s, byte-identical) | done, 8 Nov 2026 |
 | 8 | `p2_rank_transfer_stats`, `p8_informativeness_stats`: regression cases and golden references added; same rank-once loops as block 7 (152 s to 10 s, 43 s to 11 s, byte-identical) | done, 8 Nov 2026 |
+| 9 | The 29 unreferenced scripts: checked (section 6.3); 26 produced committed outputs or are checks and tools, 3 have no surviving output; nothing moved, decisions with Enam | findings reported, 8 Nov 2026 |
