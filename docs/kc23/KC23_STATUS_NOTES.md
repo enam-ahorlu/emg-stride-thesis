@@ -99,3 +99,25 @@ ends at those paces: per-subject about 15 Nov early, global about 17 Nov. The CP
 subjects (c4_tdpsd54 and c4_rich126, per-subject and global), none started, plus c3_svm_per_subject_proba (a cheap refit), the C5 rows and
 S3; their duration is not measured (extrapolation from the C3 pace and the feature counts 54 and 126 against 72 gives roughly 150 to 350 h each).
 GPU lane for comparison: about 20 to 25 h of D6 plus D1B (15 rows) and D3 (12 rows). The CPU lane, not the GPU lane, sets the finish date.
+
+Third heavy CPU slot and the memory guards, 8 November 2026 (Enam asked for the extra slots to be looked into, memory being the worry).
+Measured at 08:30 to 09:00 with the three live jobs: 15.7 GB of RAM, working sets of all processes 12.3 GB, kernel 2.3 GB, available 1.4 to 1.8 GB
+(idle windows show no paging, bursts of up to 34,000 pages/s read back and 26,000 pages/s written, so the machine already pages in short
+bursts); commit 38.7 to 39.2 GB against a limit of 43.7 GB (pagefile system-managed, 28 GB, 96 GB free on C:, peak use 19 GB). Footprint per
+job: the SVM jobs hold only 0.07 to 0.45 GB hot (peak 1.17 GB while loading) but promise about 2.2 GB of commit each; the GPU job (D6) holds
+1.4 to 2.8 GB hot and promised 6.3 GB, 10 GB at its peak. About 7 GB of the working sets are desktop programs, among them the Claude
+app (1.7 GB), the Cowork virtual machine (vmmem, 2.1 GB hot, 4 GB commit), Edge webview (0.8 GB), Chrome, Dropbox, ChatGPT, Grammarly.
+A BELOW_NORMAL python took 2.6 to 8 s just to start on this loaded machine, so the extra slots run well below one full core.
+Change (commit f61852e): src/kc23_queue.py --cpu-slots takes 1 to 4; an extra slot opens only while available RAM is at least --min-free-gb,
+commit headroom at least --min-commit-gb (3), the page-in rate under --max-pagein (1,500 pages/s, from typeperf), and one extra job
+starts at a time, --slot-ramp-min (30) apart; a reading that cannot be taken never blocks; the reason a job is held back is logged once.
+Task arguments now: `-u src/kc23_queue.py --redirect-output --cpu-slots 3 --min-free-gb 1.5` (the RAM figure lowered from 2.5 because the
+paging and commit checks are the direct signals and available RAM idles at 1.5 to 1.8 GB with the desktop open). Runner restarted twice
+(PIDs 23264, 27332), jobs adopted, none lost. Memory trace: logs/kc23/memory_trace.csv, one row a minute (available, commit, pages in
+and out, job working sets, GPU), started 09:00, to compare against. Baselines before the third slot: SVM per subject 5.58 to 5.70 h per
+subject, SVM global 5.87 h, D6 sfc rows 14,453 to 17,029 s. Revert: put `--cpu-slots 2` back (and drop --min-free-gb), Stop-ScheduledTask,
+Stop-Process the runner, Start-ScheduledTask.
+Also seen on the first launch under the new setting: d6_advc_placeholder became runnable (all seven ADV marginal seed 42 rows are done) and failed
+in 5 s with exit 1, because its command is a comment ('#' is not a command); it is a marker for a manual step (run
+src/kc23_d6_advc_job_gen.py to append the ADV-C rows once ADV's collapse point is known, plan 6.2), not a fault in a job. The failure is
+recorded in queue_state.json; the runner will not retry it. Decision pending with Enam.
