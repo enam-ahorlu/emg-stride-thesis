@@ -132,7 +132,7 @@
     "seconds": 2
    },
    "preprocess_s1to3": {
-    "captured": "20261107_201309",
+    "captured": "20261108_162259",
     "env": {
      "commit": "unknown",
      "numpy": "2.2.6",
@@ -142,24 +142,24 @@
      "pywt": "1.8.0",
      "scipy": "1.15.3",
      "sklearn": "1.7.2",
-     "src_sha256": "1862563a3b0be32899fd90788710e7120d8d7d99250fd0f7f936bb6b4864dc1a",
-     "torch": "2.14.1+cpu"
+     "src_sha256": "c90834bd0cf0d2a075ccdaef521ebdc6357c997c000e01beeacbacc0fe718d12",
+     "torch": null
     },
     "files": {
      "w.npz": {
-      "sha256": "09938de568f842f97d8717309ca97ef084c9a0be3e10d71ff4eae8a1233ce007",
-      "vs_published": "FAIL"
+      "sha256": "5543e99994b08937def1f12ac0633a08848e7cafd8fac958fe6a91661f0195bf",
+      "vs_published": "WITHIN_RULE"
      },
      "w_meta.csv": {
-      "sha256": "542533ef2a838b7e003daf73aa6b1b1947c7d8aa840534f35be93e6763a9e9b5",
-      "vs_published": "FAIL"
+      "sha256": "772f9cd35cf8a2023b736fe6f665749a30b0fdb0165b14bbe7d39129d2a5e30a",
+      "vs_published": "IDENTICAL"
      },
      "w_meta_summary.csv": {
-      "sha256": "2f7a6beb982eec5e8a547ba954aeb83e42000c63387796361b3ed40f80abcdcf",
+      "sha256": "9165b788d31aa0609d5100aa7489a154b32ebf166d9377147617d4f063479db7",
       "vs_published": "no published file"
      }
     },
-    "seconds": 38
+    "seconds": 28
    },
    "recompute_unified_fdr_v8": {
     "captured": "20261107_102907",

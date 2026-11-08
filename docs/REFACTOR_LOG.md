@@ -10,6 +10,8 @@ Baseline: tag `refactor-base` = commit `008037b` (7 November 2026).
 
 | Date | Commit | Case and file | Column or key | Before | After | Cause |
 |---|---|---|---|---|---|---|
+| 8 Nov 2026 | block 5, stable sort | `preprocess_s1to3`, `w.npz` and `w_meta.csv` (sandbox) | windows | 1,805 | 1,804 | Stable sort in the label alignment (see the block 5 stable-sort notes). The window dropped is Sub01 DNS, `t_start` 10.371875 s. Now equal to the published archive. |
+| 8 Nov 2026 | block 5, stable sort | `preprocess_s1to3`, `w_meta.csv` (sandbox) | `confidence` | 49 windows off by one or two samples' worth (for example Sub01 DNS 10.246875 s: 0.9) | as published (0.9041666666666667) | The same. Every other column and both arrays are unchanged apart from the dropped row. |
 
 ## Speed changes
 
@@ -57,6 +59,32 @@ Verification: all 12 trials of subjects 1 to 3 byte-identical to the original fu
 (both arrays, dtype, shape and every meta field); regression check `unit_preprocess` and
 `preprocess_s1to3` identical to the golden reference. Against the published archive,
 `preprocess_s1to3` still shows the known 1,805 against 1,804 windows (baseline notes below).
+
+Block 5, stable sort. `align_labels_to_data_by_time` now sorts both frames with `kind="stable"`.
+The recordings repeat a timestamp at label transitions (31 pairs per subject) and `merge_asof` takes
+whichever duplicate comes first; the default quicksort ordered those ties differently on different
+numpy builds, so the sandbox moved some transitions by two samples (baseline notes below). A stable
+sort keeps file order, which is what the Windows builds of the January and September archives did.
+This is a deliberate change of output, not a refactor, and is committed on its own.
+
+Verification: for all 40 subjects, the windows and label counts produced by the committed code equal
+the published 250 ms archive (26,347 windows, none extra or missing, no count different). For
+subjects 1 to 3 through the regression harness: `w_meta.csv` identical to the published archive;
+both arrays identical to the old golden reference with the dropped row removed; `unit_preprocess`
+(synthetic trial, no repeated timestamps) identical. The arrays differ from the published archive in
+float32's last bit (5,217 of 7.8 million `X_raw` values, at most 7.5e-09; 161 `X_env` values, at most
+3.7e-09), within the precision rule. That was already so before this change (the old golden reference
+differs from the archive in exactly the same values) and comes from the sandbox's filtering, not from
+the labels. It stays to be confirmed in the main venv.
+
+Golden reference. The `preprocess_s1to3` reference was recaptured after this change, since the change
+is intended. The original reference (captured 7 November from code identical to `refactor-base`,
+`src_sha256` 1862563a...) is kept in `_regress/golden/linux/preprocess_s1to3__refactor-base/` with
+its manifest entry. No other case runs the alignment.
+
+Not changed: `plot_emg_gait.py` and `make_demo_sessions.py` have their own copies of the alignment,
+with the same default sort. Neither feeds a published number (`make_demo_sessions` is on the
+unreferenced list); they belong to the later clean-up of duplicated helpers.
 
 ## Function moves
 
@@ -172,18 +200,16 @@ bit-identical, and it also drops the Sub01 DNS window. `preprocess_emg.py` has h
 alignment, the majority vote or the sample counts since the first commit (17 March 2026); the January
 archive predates that commit, but the September rebuild shows the code that built it behaves the same.
 
-A second, separate difference. With the label counts matching, 40 of the 1,804 confidences for
-subjects 1 to 3 still differ from the archive in the last bit of the float (469/480 is stored as
-0.9770833333333332 and computed here as 0.9770833333333333). The stored value is a fixed function of
-the count and the window size (231 count pairs, one stored value each), so it comes from how that
-environment computes the mean, not from the labels. It never changes a count, and the archive stores
-288/480 as exactly 0.6, so it decides no window.
+Correction (8 November 2026, later the same day). A first version of this note reported a second
+difference: 40 confidences that differed from the archive in the last bit of the float. There is no
+such difference. The investigation scripts read the archive's meta CSV with pandas' default float
+parser, which misreads the last bit of 40 of these values; read with `float_precision="round_trip"`,
+or compared as text, the archive holds exactly what the code computes (469/480 is written as
+0.9770833333333333). The regression harness compares the meta file correctly and shows it identical.
 
 Reading. No published number is affected: the models were trained on the archive, and the Windows
 environment rebuilt it identically in September. The sensitivity is in rebuilding the archive
 elsewhere: on another platform or numpy build, the unmodified preprocessing can move about a dozen
-of the 26,347 windows. Making the sort stable would make the output the same on every platform and
-equal to the archive, but it changes what the code produces in the sandbox, so it is Enam's decision
-and is not part of the windowing change. The `preprocess_s1to3` golden reference stays valid for the
-refactor, since it was captured in the same sandbox and the windowing change does not touch alignment.
+of the 26,347 windows. The sort was made stable later in block 5 (notes above; Enam left the decision to Claude), so
+the output is now the same as the archive on every platform tested.
 

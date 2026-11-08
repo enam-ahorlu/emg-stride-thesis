@@ -118,8 +118,11 @@ def align_labels_to_data_by_time(
     d = d.dropna(subset=["Time"]).copy()
     l = l.dropna(subset=["Time"]).copy()
 
-    d = d.sort_values("Time")
-    l = l.sort_values("Time")
+    # Stable sort: the recordings repeat a timestamp at some label transitions, and merge_asof
+    # takes whichever duplicate comes first. The default quicksort orders those ties differently
+    # on different numpy builds; a stable sort keeps file order, which is what built the archives.
+    d = d.sort_values("Time", kind="stable")
+    l = l.sort_values("Time", kind="stable")
 
     merged = pd.merge_asof(
         d,

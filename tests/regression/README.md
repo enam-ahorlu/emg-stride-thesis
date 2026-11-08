@@ -44,6 +44,12 @@ must be entered in `docs/REFACTOR_LOG.md` before the change is committed.
 (or to capture a case that was skipped), check out `refactor-base` in a separate worktree and run
 `capture` there, or run it here before any change to `src/` is made.
 
+One exception, logged in `docs/REFACTOR_LOG.md`: after the deliberate stable-sort change to the
+label alignment (block 5, 8 November 2026), `preprocess_s1to3` was recaptured from the changed code,
+which reproduces the published archive. Its original reference is kept beside it in
+`_regress/golden/linux/preprocess_s1to3__refactor-base/`. A deliberate change of output gets the
+same treatment: log it, keep the old reference, recapture only the affected cases.
+
 ## Tiers and cases
 
 | Tier | Cases | Cost |

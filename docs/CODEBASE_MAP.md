@@ -246,4 +246,4 @@ precision rule.
 | 2 | Regression check (`tests/regression/`); baseline captured from `refactor-base`; check verified against planted changes | done, 7 Nov 2026 |
 | 3 | Statistics helpers: 55 copies into `src/stats_lib.py` as 28 variants, call sites import their own variant under the old name | done, 7 Nov 2026 |
 | 4 | Feature extraction batched across windows, one shared FFT; byte-identical on the full set; full-extraction golden references captured first | done, 7 Nov 2026 |
-| 5 | Windowing in `preprocess_emg.window_trial`: arrays converted once and sliced per window (2.12 s to 0.61 s on subjects 1 to 3, byte-identical); the 1,805 against 1,804 window finding explained (label alignment ties, see `docs/REFACTOR_LOG.md`) | done, 8 Nov 2026 |
+| 5 | Windowing in `preprocess_emg.window_trial`: arrays converted once and sliced per window (2.12 s to 0.61 s on subjects 1 to 3, byte-identical); the 1,805 against 1,804 window finding explained (label alignment ties, see `docs/REFACTOR_LOG.md`) and fixed with a stable sort, so preprocessing reproduces the published archive's windows | done, 8 Nov 2026 |

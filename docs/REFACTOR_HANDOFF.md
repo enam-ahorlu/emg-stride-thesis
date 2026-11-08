@@ -70,7 +70,8 @@ Done:
 Finding explained (8 November 2026; details in `docs/REFACTOR_LOG.md`, baseline notes): duplicated
 timestamps at label transitions plus the non-stable default sort in `align_labels_to_data_by_time`. A
 stable sort reproduces the archive exactly for all 40 subjects. No published number is affected.
-Reported to Enam; whether to make the sort stable is his decision. The original note follows.
+Reported to Enam, who left the call to Claude; the sort was made stable in its own commit and the
+`preprocess_s1to3` golden reference recaptured (old one kept). The original note follows.
 
 Open finding (report to Enam before going further; it concerns the published data, not the refactor):
 the unmodified code produces 1,805 windows for subjects 1 to 3 where the published archive has 1,804.
