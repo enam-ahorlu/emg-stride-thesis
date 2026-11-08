@@ -121,3 +121,17 @@ Also seen on the first launch under the new setting: d6_advc_placeholder became 
 in 5 s with exit 1, because its command is a comment ('#' is not a command); it is a marker for a manual step (run
 src/kc23_d6_advc_job_gen.py to append the ADV-C rows once ADV's collapse point is known, plan 6.2), not a fault in a job. The failure is
 recorded in queue_state.json; the runner will not retry it. Decision pending with Enam.
+
+Desktop programs closed, 8 November 2026 (Enam gave permission from his phone, session running on the laptop). Closed: Chrome (14 processes, one
+GitHub tab), ChatGPT Classic, Grammarly, Dropbox (windowed apps asked to close, then force-closed after 12 s). Left alone on purpose: the Claude
+app (it carries the remote-control session), the Cowork virtual machine (vmmem, 2.1 GB hot, 4 GB commit; part of the Claude app, so not closed
+without asking), Edge webview components (they belong to other apps), OneDrive, Phone Link, Teams, WhatsApp, the network and GPU utilities.
+Effect: RAM available 1.65 GB to about 2.2 GB, commit headroom 5.1 GB to about 7.7 GB, pages written to disk 0 per second in the sample. Dropbox
+restarted itself within a minute (it has its own watchdog); the others stayed closed. The memory logger was restarted at 09:05 with a clean
+CSV format (the first file, logs/kc23/memory_trace_first_try_bad_format.csv, has thousands separators in its numbers and is unusable).
+d6_advc_placeholder: Enam left the decision to me. Best course is to leave it. ADV-C's lambda_max is the ADV collapse point (plan,
+EXPERIMENT_PLAN_KC23_DEEP.md line 355: realization-mean F1 at least 2 pts below the ADV peak), a realization mean needs ADV at seeds 42, 7 and
+123, and seeds 7 and 123 only exist after the Stage 2 generator runs, which waits for d6_sfc_w1000_s42 and its gate. So the ADV-C generator
+(src/kc23_d6_advc_job_gen.py) runs after Stage 2, not now; the failed record of the marker is expected and harmless, and
+d6_stage2_placeholder will fail the same way when d6_sfc_w1000_s42 finishes. The Stage 2 generator, then the ADV-C generator, are mine to run
+at those points (each appends GPU rows to jobs/kc23_jobs_gpu.csv and needs a runner restart to be loaded).
