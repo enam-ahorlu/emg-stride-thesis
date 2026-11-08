@@ -135,3 +135,12 @@ EXPERIMENT_PLAN_KC23_DEEP.md line 355: realization-mean F1 at least 2 pts below 
 (src/kc23_d6_advc_job_gen.py) runs after Stage 2, not now; the failed record of the marker is expected and harmless, and
 d6_stage2_placeholder will fail the same way when d6_sfc_w1000_s42 finishes. The Stage 2 generator, then the ADV-C generator, are mine to run
 at those points (each appends GPU rows to jobs/kc23_jobs_gpu.csv and needs a runner restart to be loaded).
+
+Paused, 8 November 2026 at about 22:12 (Enam: "pause everything"). The KC23Queue task is disabled; the runner and the four live jobs
+(c2_geometry_w400, c3_svm_per_subject, c3_svm_global, d6_advps_l1_s42) were stopped; the memory logger was stopped. No failures, no halts
+(queue_state.json holds only the d6_advc_placeholder marker). Work kept: SVM per subject 13 of 40 subjects saved, SVM global 7 of 40, geometry
+rungs 3, 0, 4b, 4c, 4d, 4lw saved in ladder_geometry.csv. Work lost: SVM per subject about 2.8 h (subject 14, last save 19:26), SVM global
+about 1.2 h (last save 21:02), c2_geometry_w400 rung 4o about 12.9 h (running since 09:20; a rung is saved only when it ends), d6_advps_l1_s42
+up to 2 h (started 20:14, on fold Sub14; whatever folds the job saved are kept by --resume). To resume: Enable-ScheduledTask KC23Queue then
+Start-ScheduledTask KC23Queue. After a resume the runner puts the first heavy job in slot 1 at Normal and the others at BELOW_NORMAL, so the
+two SVMs need raising to Normal again by hand (Enam's standing decision), and the memory logger needs restarting.
