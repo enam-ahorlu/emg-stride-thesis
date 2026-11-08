@@ -90,3 +90,12 @@ used 0.89 core straight after. c3_svm_per_subject, at Normal since 5 Nov, now ta
 times 9,450 to 14,549 s across configs), so the 2% rule cannot be applied cleanly; compare each D6 config's seed 7 and seed 123 rows with its
 seed 42 row once they exist, and compare the D1B and D3 rows by seed. Revert: (Get-Process -Id <pid>).PriorityClass = 'BelowNormal' on the two
 train_classical_loso.py processes (the pids change if the jobs are relaunched; the runner starts the extra slot at BELOW_NORMAL).
+
+Correction of the SVM projections, 8 November 2026. The earlier projections for c3_svm_per_subject and c3_svm_global (ends of 9 and 10 Nov) assumed
+18 held-out subjects. That was wrong: SIAT-LLMD has 40 (SIAT_N = 40; the C3 meta file holds 40 subjects). Progress at 08:30: per-subject 11 of 40 done
+(fit hours per subject: 8.14, 8.66, 7.09, 5.61, 4.95, 4.95, 4.98, 4.91, 4.88, 5.70, 5.58), global 4 of 40 (7.71, 8.69, 8.89, 5.87). The two SVMs
+both at Normal run slower each than the per-subject one alone did (5.6 against 4.9 h), but the global one gained more (5.9 against 8.9 h). Projected
+ends at those paces: per-subject about 15 Nov early, global about 17 Nov. The CPU queue also holds four more extended-grid SVM jobs over 40
+subjects (c4_tdpsd54 and c4_rich126, per-subject and global), none started, plus c3_svm_per_subject_proba (a cheap refit), the C5 rows and
+S3; their duration is not measured (extrapolation from the C3 pace and the feature counts 54 and 126 against 72 gives roughly 150 to 350 h each).
+GPU lane for comparison: about 20 to 25 h of D6 plus D1B (15 rows) and D3 (12 rows). The CPU lane, not the GPU lane, sets the finish date.
