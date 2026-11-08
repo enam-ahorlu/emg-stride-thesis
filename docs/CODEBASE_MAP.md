@@ -248,3 +248,4 @@ precision rule.
 | 4 | Feature extraction batched across windows, one shared FFT; byte-identical on the full set; full-extraction golden references captured first | done, 7 Nov 2026 |
 | 5 | Windowing in `preprocess_emg.window_trial`: arrays converted once and sliced per window (2.12 s to 0.61 s on subjects 1 to 3, byte-identical); the 1,805 against 1,804 window finding explained (label alignment ties, see `docs/REFACTOR_LOG.md`) and fixed with a stable sort, so preprocessing reproduces the published archive's windows | done, 8 Nov 2026 |
 | 6 | Bootstrap CIs: the five BCa variants in `stats_lib` draw their resamples as one array; random stream and results byte-identical; about 20 times faster per CI | done, 8 Nov 2026 |
+| 7 | `p9_attenuation_stats`: golden reference captured in pieces; the shuffle-null, subject-swap and bootstrap loops rank once and use `np.corrcoef` on ranks (about 13 min to 35 s, byte-identical) | done, 8 Nov 2026 |

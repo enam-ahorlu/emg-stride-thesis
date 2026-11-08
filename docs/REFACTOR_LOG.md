@@ -22,6 +22,9 @@ Baseline: tag `refactor-base` = commit `008037b` (7 November 2026).
 | 7 Nov 2026 | block 4 | the same, everything on (entropy, wavelet, frequency) | 44.0 s | 23.0 s | byte-identical |
 | 8 Nov 2026 | block 5 | `preprocess_emg.window_trial`: subjects 1 to 3, four movements, 250 ms windows (1,805 windows) | 2.12 s | 0.61 s | byte-identical |
 | 8 Nov 2026 | block 6 | one BCa bootstrap CI, each of the five variants in `stats_lib` (n = 40, 10,000 draws) | 105 to 118 ms | 5.2 to 5.9 ms | byte-identical |
+| 8 Nov 2026 | block 7 | `p9_attenuation_stats.py`, whole script (four transfer tests, each with two 10,000-draw shuffle nulls, a 10,000-draw subject-swap test and a 5,000-draw bootstrap) | about 13 min (about 15 min wall time in pieces) | 35 s in the regression harness | byte-identical |
+| 8 Nov 2026 | block 7 | one within-subject shuffle null (10,000 draws) | 49 s | 2.0 s | byte-identical |
+| 8 Nov 2026 | block 7 | one subject-swap test (10,000 draws) | 53 s | 2.1 s | byte-identical |
 
 Timings are from the sandbox (2 cores), extraction step only, excluding reading the archive and
 writing the outputs.
@@ -124,6 +127,37 @@ Not changed in block 6: other resampling loops that do more per resample than ta
 `boot_ratio_ci`, `investigate_e1_icc_finding`), and the `scipy.stats.bootstrap` calls in `d2c_analysis`
 and `d2e_analysis`. `p9_attenuation_stats` stays a block of its own.
 
+Block 7 notes. `p9_attenuation_stats.py` spent nearly all its time in three loops that call
+`mean_pairwise_spearman` (scipy's `spearmanr` on a 40 by 9 matrix) once per draw: each call took about
+2.6 ms, of which `np.corrcoef` is 44 microseconds, and the shuffle null and the bootstrap also re-ranked
+the whole matrix each time (2.0 ms). Two exact identities remove that work: ranking a row whose values
+were permuted or resampled gives the permuted or resampled ranks, so the matrix is ranked once and its
+ranks indexed; and `spearmanr` ranks each row again, which leaves a row of ranks unchanged (ties keep
+the same average rank), so its statistic is `np.corrcoef` of the rank matrix. A new helper,
+`_mean_pairwise_corr_of_ranks`, does the latter. It is used in the shuffle null, the subject-swap loop
+and the bootstrap of the un-augmented arm's agreement; `mean_pairwise_spearman` itself is unchanged and
+still used for the single observed values and in the shrink control (200 draws, about 1 s). No random
+draw changed: the permutations, swaps and resampling indices are drawn by the same calls, in the same
+order, as before.
+
+Verification. The unchanged script's 20 heavy calls (four transfer tests, each with two shuffle nulls,
+a swap test and a shrink control) were cached from a run of the `refactor-base` source; the changed
+script then ran `main()` with each of those calls compared, bit for bit, against the cached result for
+the same inputs: all 20 identical (every null array, every p-value, every result dictionary, including
+the bootstrap interval). Its three output files are byte-identical to the unchanged script's, and the
+regression check (`p9_attenuation_stats` against its golden reference, and `unit_stats`) is identical.
+
+Golden reference for `p9_attenuation_stats` (captured 8 November 2026, block 7). The unchanged script
+takes about 13 minutes here, and the sandbox stops every command after about three, with no surviving
+background process. It was therefore run in pieces from a `git archive` of `refactor-base`: a driver
+(kept outside the repository) wraps the script's four heavy functions with a disk cache, each result
+computed by the script's own function and pickled (floats round-trip exactly); `main()` is rerun until
+nothing remains to compute, and the final run writes the outputs. Since every random generator in the
+script is local and seeded from fixed values (there is no global random state), the outputs are those
+of one uninterrupted run. Six commands, about 15 minutes in all. The outputs were registered with a
+new helper, `tests/regression/register_golden.py`, which writes the same manifest fields as `capture`
+(the source fingerprint is that of the `refactor-base` source).
+
 ## Function moves
 
 | Date | Commit | Function | From | To | Old import path kept |
@@ -203,8 +237,7 @@ the per-subject against global SVM differences (n = 40), the fixed-seed copies (
 [0.055329, 0.083648]. They differ at the fourth decimal, so the copies cannot be merged into one
 function without each call site keeping its own seeding and clamp.
 
-Not yet captured: `p9_attenuation_stats` (full tier; longer than the sandbox's three-minute command
-limit), and every case in the main Windows venv (deferred while the KC23 queue holds the machine's
+Not yet captured: every case in the main Windows venv (deferred while the KC23 queue holds the machine's
 memory). `extract_freq72` and `extract_ext54` were captured in block 4, before its change, and match
 the published matrices exactly.
 
@@ -251,3 +284,9 @@ elsewhere: on another platform or numpy build, the unmodified preprocessing can 
 of the 26,347 windows. The sort was made stable later in block 5 (notes above; Enam left the decision to Claude), so
 the output is now the same as the archive on every platform tested.
 
+`p9_attenuation_stats` baseline (8 November 2026). Against the published files in `results/locus/`:
+`p9_attenuation_thresholds.csv` identical; `p9_outcome.json` and `p9_verdict.md` differ only in the arm
+labels, which the published files spell `results_p9_atten_...` and the code now writes as
+`results/p9_atten_...`. With that one substitution both are identical (every number, every line). The
+published copies were last changed by the 30 September restructure (`b7b7dd1`), so the committed
+outputs are stale in their labels only, like the window-ablation verdict above. The code is right.

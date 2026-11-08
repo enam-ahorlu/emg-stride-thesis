@@ -50,6 +50,11 @@ which reproduces the published archive. Its original reference is kept beside it
 `_regress/golden/linux/preprocess_s1to3__refactor-base/`. A deliberate change of output gets the
 same treatment: log it, keep the old reference, recapture only the affected cases.
 
+A case too long for one sandbox command (`p9_attenuation_stats` before block 7) can be captured
+outside the runner, from `refactor-base`, and registered with `register_golden.py`, which writes the
+same manifest fields as `capture`. How the p9 reference was made is in `docs/REFACTOR_LOG.md` (block 7).
+`--cases` only selects within the tier, so a `full` case needs `--tier full`.
+
 ## Tiers and cases
 
 | Tier | Cases | Cost |

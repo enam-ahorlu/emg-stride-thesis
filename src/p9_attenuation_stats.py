@@ -131,6 +131,18 @@ def mean_pairwise_spearman(rank_mat):
     return float(np.nanmean(r[iu]))
 
 
+def _mean_pairwise_corr_of_ranks(rank_mat):
+    """mean_pairwise_spearman for a matrix that already holds row ranks, without spearmanr's overhead.
+
+    spearmanr ranks each row again, and ranking a row of ranks returns the same values (ties keep
+    the same average rank), so its statistic is np.corrcoef of the matrix itself. Refactor block 7
+    (8 November 2026): byte-identical on every call the script makes; see docs/REFACTOR_LOG.md.
+    """
+    r = np.corrcoef(rank_mat)
+    iu = np.triu_indices_from(r, k=1)
+    return float(np.nanmean(r[iu]))
+
+
 def per_subject_consistency(rank_mat):
     r = np.asarray(stats.spearmanr(rank_mat, axis=1).statistic, float)
     np.fill_diagonal(r, np.nan)
@@ -140,8 +152,13 @@ def per_subject_consistency(rank_mat):
 def within_shuffle_null(mat, n_perm=N_PERM, seed=SEED):
     rng = np.random.default_rng(seed)
     n, c = mat.shape
-    return np.array([mean_pairwise_spearman(rank_rows(np.stack([mat[i, rng.permutation(c)]
-                    for i in range(n)]))) for _ in range(n_perm)])
+    # Ranking a row whose values were permuted gives the same permutation of the row's ranks, so
+    # the matrix is ranked once and its ranks are permuted. The permutations are drawn exactly as
+    # before (one rng.permutation(c) per row, rows in order, shuffles in order).
+    ranks = rank_rows(mat)
+    rows = np.arange(n)[:, None]
+    return np.array([_mean_pairwise_corr_of_ranks(ranks[rows, np.stack([rng.permutation(c) for i in range(n)])])
+                     for _ in range(n_perm)])
 
 
 def subject_swap_p(cd_r, base_r, n_perm=N_PERM, seed=SEED):
@@ -152,7 +169,7 @@ def subject_swap_p(cd_r, base_r, n_perm=N_PERM, seed=SEED):
         sw = rng.random(n) < 0.5
         a = np.where(sw[:, None], base_r, cd_r)
         b = np.where(sw[:, None], cd_r, base_r)
-        if abs(mean_pairwise_spearman(a) - mean_pairwise_spearman(b)) >= abs(obs) - 1e-15:
+        if abs(_mean_pairwise_corr_of_ranks(a) - _mean_pairwise_corr_of_ranks(b)) >= abs(obs) - 1e-15:
             hits += 1
     return hits / (n_perm + 1)
 
@@ -209,7 +226,8 @@ def transfer_within_backbone(base_dir, cd_dir, label, drop_crit):
     # bootstrap CI of the un-augmented arm's agreement, for the P-8 benchmark
     rng = np.random.default_rng(SEED)
     arr, n = na_f.to_numpy(), na_f.shape[0]
-    boot = [mean_pairwise_spearman(rank_rows(arr[rng.integers(0, n, n)])) for _ in range(5000)]
+    arr_ranks = rank_rows(arr)   # ranks of resampled rows are the resampled rows of the ranks
+    boot = [_mean_pairwise_corr_of_ranks(arr_ranks[rng.integers(0, n, n)]) for _ in range(5000)]
     na_lo, na_hi = float(np.quantile(boot, 0.025)), float(np.quantile(boot, 0.975))
 
     censor_x = cd_c > CENSOR_LIMIT

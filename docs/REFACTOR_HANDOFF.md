@@ -117,9 +117,9 @@ is much faster than `run_regression.py sandbox`).
 
 ## Still deferred
 
-- `p9_attenuation_stats` golden reference (longer than the sandbox command limit).
 - Every case in the main Windows venv, after the queue.
 - Merging back: merge `main` into `refactor` first (the queue keeps committing), rerun the check, then
   merge. Worktree files have CRLF endings and the live copies LF; content is identical (see the map).
-- Possible later blocks (the bootstrap loops were done in block 6): `p9_attenuation_stats`' permutation loops, the 29 unreferenced scripts
+- Possible later blocks (bootstrap loops done in block 6, `p9_attenuation_stats` in block 7; `p2_rank_transfer_stats`
+  and `p8_informativeness_stats` have the same `spearmanr`-per-draw pattern): the 29 unreferenced scripts
   (each checked before archiving), and the near-duplicate script families listed in the map.

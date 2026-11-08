@@ -131,6 +131,36 @@
     },
     "seconds": 2
    },
+   "p9_attenuation_stats": {
+    "captured": "20261108_174320",
+    "env": {
+     "commit": "outside the runner; see docs/REFACTOR_LOG.md",
+     "numpy": "2.2.6",
+     "pandas": "2.3.3",
+     "platform": "linux",
+     "python": "3.10.12",
+     "pywt": "1.8.0",
+     "scipy": "1.15.3",
+     "sklearn": "1.7.2",
+     "src_sha256": "235825bf1dc30a0ce6085cb120c4c0120b6364d49a419b83677ec39355e1e702",
+     "torch": "2.14.1+cpu"
+    },
+    "files": {
+     "results/locus/p9_attenuation_thresholds.csv": {
+      "sha256": "3ae55016bcb48e36dc0f3509fbc8b55ea47ee9966b19496af85a3554d4cd4775",
+      "vs_published": "IDENTICAL"
+     },
+     "results/locus/p9_outcome.json": {
+      "sha256": "037138005136a46a6d1b854db65881e4cf43e4fa9aa2590c27539881bfc96602",
+      "vs_published": "FAIL"
+     },
+     "results/locus/p9_verdict.md": {
+      "sha256": "cb1a09775ee41c4b1d275a30b81a0dac4691999bf7c91f19e0097c7bd4476988",
+      "vs_published": "FAIL"
+     }
+    },
+    "seconds": 930
+   },
    "preprocess_s1to3": {
     "captured": "20261108_162259",
     "env": {
