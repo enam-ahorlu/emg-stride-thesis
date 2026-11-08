@@ -194,8 +194,8 @@ On the `refactor` branch these can be changed freely; the constraint is on mergi
 - `extract_features.extract_features` looped over every window in Python (about 26,000 windows by 9 channels)
   and computed the FFT three times per channel. Block 4 batched it (Freq-72 15.5 s to 3.6 s in the sandbox,
   byte-identical); entropy alone is still per window.
-- `preprocess_emg.window_trial` slices pandas frames with `.iloc` once per window, then converts to NumPy.
-  Converting once and slicing arrays (or using strided views) removes most of the cost.
+- `preprocess_emg.window_trial` sliced pandas frames with `.iloc` once per window, then converted to NumPy.
+  Block 5 converts once and slices arrays (2.12 s to 0.61 s on subjects 1 to 3, byte-identical).
 - Every bootstrap CI is a 10,000-iteration Python loop, repeated across hundreds of comparisons. It vectorizes
   to one draw of shape `(n_boot, n)`, but whether NumPy's `Generator.choice` produces the same stream either
   way must be checked before the change, under the precision rule.
@@ -246,4 +246,4 @@ precision rule.
 | 2 | Regression check (`tests/regression/`); baseline captured from `refactor-base`; check verified against planted changes | done, 7 Nov 2026 |
 | 3 | Statistics helpers: 55 copies into `src/stats_lib.py` as 28 variants, call sites import their own variant under the old name | done, 7 Nov 2026 |
 | 4 | Feature extraction batched across windows, one shared FFT; byte-identical on the full set; full-extraction golden references captured first | done, 7 Nov 2026 |
-| 5 | Windowing in `preprocess_emg.window_trial`: profiled, regression case and golden reference added; code change not started (see `docs/REFACTOR_HANDOFF.md`) | in progress |
+| 5 | Windowing in `preprocess_emg.window_trial`: arrays converted once and sliced per window (2.12 s to 0.61 s on subjects 1 to 3, byte-identical); the 1,805 against 1,804 window finding explained (label alignment ties, see `docs/REFACTOR_LOG.md`) | done, 8 Nov 2026 |

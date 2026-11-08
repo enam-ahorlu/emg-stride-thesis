@@ -18,6 +18,7 @@ Baseline: tag `refactor-base` = commit `008037b` (7 November 2026).
 | 7 Nov 2026 | block 4 | `extract_features.extract_features`: Freq-72, full SIAT 250 ms set (26,347 windows) | 15.5 s | 3.6 s | byte-identical |
 | 7 Nov 2026 | block 4 | the same, Ext-54 (default configuration, wavelet energy) | 7.8 s | 2.7 s | byte-identical |
 | 7 Nov 2026 | block 4 | the same, everything on (entropy, wavelet, frequency) | 44.0 s | 23.0 s | byte-identical |
+| 8 Nov 2026 | block 5 | `preprocess_emg.window_trial`: subjects 1 to 3, four movements, 250 ms windows (1,805 windows) | 2.12 s | 0.61 s | byte-identical |
 
 Timings are from the sandbox (2 cores), extraction step only, excluding reading the archive and
 writing the outputs.
@@ -41,6 +42,21 @@ and a chunk boundary. Regression check: `unit_features`, `extract_freq72` and `e
 to the golden reference, and the full Base-36, Ext-54 and Freq-72 outputs identical to the published
 matrices. The golden references for the two full extraction cases were captured in this block, on
 `extract_features.py` as it stood at `refactor-base`, before the change.
+
+Block 5 timings are the windowing step alone, best of three runs, on frames already filtered and
+enveloped. Over 40 subjects the saving is roughly 20 to 25 s per full preprocessing run.
+
+Block 5 notes. `window_trial` now converts the filtered and envelope EMG columns to float32 once per
+trial and slices those arrays per window, instead of slicing the two DataFrames with `.iloc` and
+converting each slice. The cast is elementwise, so the values are the same either way. The label vote
+(`majority_label_with_conf`) still runs on a slice of the Status Series, so `mode` and its
+tie-breaking are unchanged. What remains of the time is that vote. Reading the CSVs is left as it is,
+because a faster parser can round a float differently in the last bit.
+
+Verification: all 12 trials of subjects 1 to 3 byte-identical to the original function in memory
+(both arrays, dtype, shape and every meta field); regression check `unit_preprocess` and
+`preprocess_s1to3` identical to the golden reference. Against the published archive,
+`preprocess_s1to3` still shows the known 1,805 against 1,804 windows (baseline notes below).
 
 ## Function moves
 
@@ -127,9 +143,47 @@ memory). `extract_freq72` and `extract_ext54` were captured in block 4, before i
 the published matrices exactly.
 
 Preprocessing baseline (block 5 preparation, 7 November 2026). Re-windowing subjects 1 to 3 from the
-raw recordings with the unmodified code gives 1,805 windows; the published 250 ms archive has 1,804 for
-those subjects. All 1,804 published windows are reproduced; the extra one is subject 1, DNS, `t_start`
-10.371875 s, with label confidence exactly 0.6, the `min_label_conf` threshold (a window is dropped only
-below it). Under investigation; reported to Enam. The refactor is checked against the golden
-reference, which is unaffected.
+raw recordings with the unmodified code, in the sandbox, gives 1,805 windows; the published 250 ms
+archive has 1,804 for those subjects. The extra one is subject 1, DNS, `t_start` 10.371875 s, with label
+confidence exactly 0.6, the `min_label_conf` threshold (a window is dropped only below it). The
+refactor is checked against the golden reference, which is unaffected. (The note first written here
+said every other window matched. The signal arrays do, but 82 of the 1,804 shared windows have a
+different `confidence` in the meta file; the harness compares the meta file as a whole, so the row
+count difference hid them.)
+
+Cause (investigated 8 November 2026). The raw recordings repeat a timestamp at label transitions.
+Every subject has 31 such pairs across the four movements, at the same rows in the data file and the
+label file: for example rows 20112 and 20113 of Sub01 DNS, both at 10.471874998546875 s, labelled 2
+then 1. `align_labels_to_data_by_time` sorts both frames with `sort_values`, whose default quicksort
+is not stable, and `merge_asof` with `nearest` then gives both data rows the label of whichever
+duplicate comes first after the sort. The sandbox's numpy (2.2.6, Linux, no AVX-512 visible) orders
+these ties differently from the Windows builds that made the archives, so at some transitions both rows
+take the later label instead of the earlier one and the transition moves by two samples. For the window
+at 10.371875 s this turns 286 of 480 into 288 of 480, which is exactly 0.6 and passes. The threshold
+itself behaves the same everywhere: the archive keeps 35 windows at exactly 0.6.
+
+Evidence. With a stable sort (`kind="mergesort"`) in place of the default, the sandbox reproduces the
+published archive's windows and label counts for all 40 subjects: 26,347 windows, none extra or
+missing, every label count the same. With the code as written, the sandbox gives 6 extra and 6
+missing windows (subjects 1, 7, 8, 10, 26, 30, 32, 33, 35 and 38) and 693 windows whose label count
+differs by one or two samples. The 3 September A-only archive, built on Windows with the committed
+code, agrees with the 15 January archive on all 11,661 shared non-STDUP windows, every confidence
+bit-identical, and it also drops the Sub01 DNS window. `preprocess_emg.py` has had no change to the
+alignment, the majority vote or the sample counts since the first commit (17 March 2026); the January
+archive predates that commit, but the September rebuild shows the code that built it behaves the same.
+
+A second, separate difference. With the label counts matching, 40 of the 1,804 confidences for
+subjects 1 to 3 still differ from the archive in the last bit of the float (469/480 is stored as
+0.9770833333333332 and computed here as 0.9770833333333333). The stored value is a fixed function of
+the count and the window size (231 count pairs, one stored value each), so it comes from how that
+environment computes the mean, not from the labels. It never changes a count, and the archive stores
+288/480 as exactly 0.6, so it decides no window.
+
+Reading. No published number is affected: the models were trained on the archive, and the Windows
+environment rebuilt it identically in September. The sensitivity is in rebuilding the archive
+elsewhere: on another platform or numpy build, the unmodified preprocessing can move about a dozen
+of the 26,347 windows. Making the sort stable would make the output the same on every platform and
+equal to the archive, but it changes what the code produces in the sandbox, so it is Enam's decision
+and is not part of the windowing change. The `preprocess_s1to3` golden reference stays valid for the
+refactor, since it was captured in the same sandbox and the windowing change does not touch alignment.
 

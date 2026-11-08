@@ -308,6 +308,13 @@ def window_trial(
 
     t = df_raw_filt["Time"].to_numpy(dtype=float)
 
+    # Convert once and slice per window. The float32 cast is elementwise, so casting the
+    # whole trial and then slicing gives the same values as slicing and then casting.
+    # The label vote stays on the Status Series slice so its tie-breaking is unchanged.
+    raw_arr = df_raw_filt[emg_cols].to_numpy(dtype=np.float32)
+    env_arr = df_env[emg_cols].to_numpy(dtype=np.float32)
+    status = df_raw_filt["Status"]
+
     X_raw_list = []
     X_env_list = []
     meta_rows: List[Dict] = []
@@ -315,10 +322,7 @@ def window_trial(
     for start in range(0, len(df_raw_filt) - win_samples + 1, step):
         end = start + win_samples
 
-        win_raw = df_raw_filt.iloc[start:end]
-        win_env = df_env.iloc[start:end]
-
-        mode_label, conf = majority_label_with_conf(win_raw["Status"])
+        mode_label, conf = majority_label_with_conf(status.iloc[start:end])
         status_mode = normalize_status_mode(mode_label)
 
 
@@ -342,8 +346,8 @@ def window_trial(
                 continue
 
 
-        X_raw_list.append(win_raw[emg_cols].to_numpy(dtype=np.float32))
-        X_env_list.append(win_env[emg_cols].to_numpy(dtype=np.float32))
+        X_raw_list.append(raw_arr[start:end])
+        X_env_list.append(env_arr[start:end])
 
         meta_rows.append({
             "subject": int(subject),

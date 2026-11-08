@@ -67,6 +67,11 @@ Done:
   (`REGRESS_RAW_SIAT`), `stream_rows`, `published_subset`, and output folders created for explicit cases.
 - Golden reference captured for `preprocess_s1to3` on `preprocess_emg.py` identical to `refactor-base`.
 
+Finding explained (8 November 2026; details in `docs/REFACTOR_LOG.md`, baseline notes): duplicated
+timestamps at label transitions plus the non-stable default sort in `align_labels_to_data_by_time`. A
+stable sort reproduces the archive exactly for all 40 subjects. No published number is affected.
+Reported to Enam; whether to make the sort stable is his decision. The original note follows.
+
 Open finding (report to Enam before going further; it concerns the published data, not the refactor):
 the unmodified code produces 1,805 windows for subjects 1 to 3 where the published archive has 1,804.
 The one extra window is subject 1, DNS, `t_start` 10.371875 s, label confidence exactly 0.6, which is
@@ -93,13 +98,20 @@ Decision (Enam, 8 November): investigate the finding first, then do the windowin
    (one window out of 26,347 at the threshold; the trained models used the published archive, so their
    numbers stand as published either way). Escalate rather than decide anything that changes a claim.
 
-Then the windowing change:
+Then the windowing change (done 8 November 2026, see `docs/REFACTOR_LOG.md`):
 1. Rewrite `window_trial` to convert the filtered and envelope frames to float32 arrays once and slice
    arrays per window, keeping `majority_label_with_conf` on the Status Series slice so its tie-breaking
    is unchanged. The float32 cast is elementwise, so whole-array conversion then slicing gives the same
    values.
 2. Require `preprocess_s1to3` and `unit_preprocess` identical to the golden reference; time before and
    after; log in `docs/REFACTOR_LOG.md`; update the map; commit.
+
+## Sandbox state on 8 November
+
+The sandbox's local disk was empty at the start of the 8 November session. Reinstalled: scipy 1.15.3,
+scikit-learn 1.7.2, PyWavelets 1.8.0 (numpy 2.2.6 and pandas 2.3.3 were present). Raw recordings for
+subjects 1 to 3 copied to `$HOME/rawsub` again. Not yet redone: torch 2.14.1+cpu and the regression
+mirror (`run_regression.py sandbox`).
 
 ## Still deferred
 
