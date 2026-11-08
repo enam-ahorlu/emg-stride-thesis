@@ -78,7 +78,22 @@ that window's label counts under the sandbox and, once the queue allows, under t
 not block the refactor itself, because the refactor is checked against the golden reference
 (unmodified code, same environment), not against the published archive.
 
-Next, once Enam has seen the finding:
+Decision (Enam, 8 November): investigate the finding first, then do the windowing change. Plan:
+1. Recompute subject 1 DNS at `t_start` 10.371875 s step by step in the sandbox: the aligned Status
+   values in the window, the majority count, and the confidence as a float (`repr`, to see whether it is
+   0.6 exactly or 0.6 plus or minus one unit in the last place). Do the same for every window of subjects
+   1 to 3 whose confidence lies within 1e-9 of 0.6, to see whether this is the only knife-edge case.
+2. Find which step could tip it in the environment that built the archive (15 January 2026, per the
+   archive's file date): the label alignment (`merge_asof` with nearest and a half-sample tolerance),
+   `majority_label_with_conf`, or the time-based sample count. Check the git history of
+   `preprocess_emg.py` for changes to these since January.
+3. When the queue allows, repeat step 1 in the main Windows venv, which is likely closer to the
+   environment that built the archive.
+4. Report the cause to Enam with the evidence, and say whether any thesis number could be affected
+   (one window out of 26,347 at the threshold; the trained models used the published archive, so their
+   numbers stand as published either way). Escalate rather than decide anything that changes a claim.
+
+Then the windowing change:
 1. Rewrite `window_trial` to convert the filtered and envelope frames to float32 arrays once and slice
    arrays per window, keeping `majority_label_with_conf` on the Status Series slice so its tie-breaking
    is unchanged. The float32 cast is elementwise, so whole-array conversion then slicing gives the same
