@@ -238,6 +238,27 @@ Not done in block 3, deliberately: unifying variants that differ (for example th
 families), and removing imports the scripts no longer need (`hashlib`, `norm`); both change more than
 location and belong to separate, logged decisions.
 
+## Script moves
+
+| Date | Commit | Script | From | To | Why |
+|---|---|---|---|---|---|
+| 8 Nov 2026 | block 9 | `analyze_subject_metadata.py` | `src/` | `archive/scripts/` | referenced nowhere; its outputs (`results/loso_light/error_analysis/metadata/`) exist in neither folder; the thesis has no subject-metadata or sex analysis |
+| 8 Nov 2026 | block 9 | `dataset_balance_analysis.py` | `src/` | `archive/scripts/` | referenced nowhere; its per-subject class-balance outputs exist in neither folder; the thesis's Table 3.1 is the dataset-level distribution, not this per-subject breakdown |
+| 8 Nov 2026 | block 9 | `compare_easy_hard_confusion.py` | `src/` | `archive/scripts/` | referenced nowhere; its confusion matrices exist in neither folder; the thesis's confusion matrices (Figures C.1, C.2) come from `make_frontier_figs` and `compare_external_validation` |
+
+Block 9 notes. The 29 scripts the map lists as referenced nowhere were checked against every text file in
+both folders, `main`'s newer commits, the outputs each script writes, and the thesis (`MSc Thesis
+v2.docx`, 27 September 2026, the latest version in `01_Thesis`). For the thesis, each of its 20 embedded
+images was compared byte for byte with every committed image (18 match a committed file), and its text
+was searched for what each candidate computed. Only the three scripts above have no surviving output and
+no trace in the thesis; they moved with `git mv`, so their history follows them, and nothing imported
+them. The other 26 stay (grouped in `docs/CODEBASE_MAP.md`, section 6.3). At least two of them feed the
+final thesis directly, and neither is named in `REPRODUCE.md`: `plot_window_comparison.py` writes
+Figure A.2 (`figures/report_figs/window_comparison_bar.png`, byte-identical to the embedded image), and
+`compare_feature_sets_4way.py` writes the table behind Appendix A.2's four-way comparison (Freq-72 0.874
+against Combined-81 0.873 for the SVM; Combined-81 0.848 against Freq-72 0.845 for the RF). Adding the 26
+to `REPRODUCE.md` is left to Enam, since it changes what that document claims.
+
 ## Baseline notes
 
 Differences between the golden reference (unrefactored code, run on 7 November 2026) and the

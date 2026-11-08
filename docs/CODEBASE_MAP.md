@@ -226,10 +226,11 @@ On the `refactor` branch these can be changed freely; the constraint is on mergi
   | Experiment orchestrators (3) | run_classical_featsel_globnorm_loso, run_cnn_aug_globnorm_loso, run_cnn_norm_ablation_loso | their result folders exist (the four `loso_freq_*_globnorm` folders in the live folder only); `cnn_loso_norm_persubj` is cited in `REPRODUCE.md` |
   | Checks and tools (3) | w5_inertness, validate_npz, batch_save_plot | the W-5 inertness gate (its pass is cited in `EXPERIMENT_PLAN_CD_PARITY.md`); the window-archive checker; `.gitignore` says the 183 MB of raw-EMG plots regenerate from `batch_save_plot` |
   | MyoLens deployment (2) | compute_ood_stats, make_demo_sessions | write deployment artefacts outside the repository; siblings of `prepare_deployment_artifacts` and `verify_onnx_equivalence` |
-  | No surviving output (3) | analyze_subject_metadata, dataset_balance_analysis, compare_easy_hard_confusion | their default output folders exist in neither folder; the only archive candidates, pending a check against the thesis text, which is not in the repository |
+  | No surviving output (3) | analyze_subject_metadata, dataset_balance_analysis, compare_easy_hard_confusion | their default output folders exist in neither folder and the thesis has no trace of them; **moved to `archive/scripts/` in block 9** |
 
-  Nothing has been moved. Whether to archive the last three, and whether to add the other 26 to `REPRODUCE.md`
-  (which needs the thesis figure and table numbers), are Enam's decisions.
+  Checked against the thesis (`MSc Thesis v2.docx`): `plot_window_comparison` writes Figure A.2 and
+  `compare_feature_sets_4way` the numbers of Appendix A.2, neither named in `REPRODUCE.md`. The other 26 stay;
+  adding them to `REPRODUCE.md` is Enam's decision. `src/` now holds 203 scripts.
 - 48 scripts have no `if __name__ == "__main__":` guard, so importing one runs it.
 - `d2e_contrasts.py` begins with a UTF-8 byte-order mark; Python runs it, but `ast` and some tools reject it.
 - `src/__pycache__/` (1.2 MB) sits in the source folder.
@@ -267,4 +268,4 @@ precision rule.
 | 6 | Bootstrap CIs: the five BCa variants in `stats_lib` draw their resamples as one array; random stream and results byte-identical; about 20 times faster per CI | done, 8 Nov 2026 |
 | 7 | `p9_attenuation_stats`: golden reference captured in pieces; the shuffle-null, subject-swap and bootstrap loops rank once and use `np.corrcoef` on ranks (about 13 min to 35 s, byte-identical) | done, 8 Nov 2026 |
 | 8 | `p2_rank_transfer_stats`, `p8_informativeness_stats`: regression cases and golden references added; same rank-once loops as block 7 (152 s to 10 s, 43 s to 11 s, byte-identical) | done, 8 Nov 2026 |
-| 9 | The 29 unreferenced scripts: checked (section 6.3); 26 produced committed outputs or are checks and tools, 3 have no surviving output; nothing moved, decisions with Enam | findings reported, 8 Nov 2026 |
+| 9 | The 29 unreferenced scripts: checked against both folders and the thesis (section 6.3); 3 with no surviving output moved to `archive/scripts/`, 26 kept | done, 8 Nov 2026 |
