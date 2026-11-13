@@ -1,125 +1,128 @@
 # Refactor handoff
 
-Written 8 November 2026, at a pause in block 5, so the refactor can continue in a new session.
-Read this first, then `docs/CODEBASE_MAP.md` (ground rules in section 2, progress at the end),
-`docs/REFACTOR_LOG.md` and `tests/regression/README.md`.
+Rewritten 13 November 2026, after block 10, so the work can continue in a new session. Every block the
+map planned is done; what remains is checking in the main Windows venv and merging back. Read this
+first, then `docs/CODEBASE_MAP.md` (ground rules in section 2, progress table at the end),
+`docs/REFACTOR_LOG.md` (every change, every check, every baseline finding) and `tests/regression/README.md`.
 
 ## Where things are
 
 | What | Where |
 |---|---|
-| Refactor worktree (all work happens here) | `C:\dev\emg-stride-thesis-refactor`, branch `refactor` |
-| Live repository (KC23 queue runs from it; do not edit) | `C:\dev\emg-stride-thesis`, branch `main`; it was at `008037b` when the refactor began and keeps receiving KC23 status commits (`d01566f` on 8 November) |
+| Refactor worktree (all work happens here) | `C:\dev\emg-stride-thesis-refactor`, branch `refactor`, last commit `9e5dffd` |
+| Live repository | `C:\dev\emg-stride-thesis`, branch `main`, at `134c2ec` on 13 November (six KC23 commits after `refactor-base`) |
 | Baseline tag | `refactor-base` = `008037b` |
-| Golden references | `_regress/golden/linux/` in the worktree (gitignored); manifest `tests/regression/golden_manifest.json` |
+| Golden references (sandbox) | `_regress/golden/linux/` in the worktree (gitignored); manifest `tests/regression/golden_manifest.json` |
+| The thesis | `C:\Users\enama\OneDrive\Desktop\Documents\MSc CS\FInal Project\01_Thesis\MSc Thesis v2.docx` (27 September 2026, the latest version); a session needs folder access to `01_Thesis` to read it |
 
-Commits on `refactor` so far: `97e3cc8` (map), `abc34c5` (regression check), `369af04` (block 3,
-statistics helpers into `src/stats_lib.py`), `77f7c2a` (block 4, batched feature extraction), and the
-commit that adds this file (block 5 preparation).
+KC23 queue state on 13 November: paused since 8 November at 22:12 on Enam's instruction. The
+`KC23Queue` scheduled task is Disabled, no project Python process is running, and commit charge is
+27.4 of 40.9 GB. The pause note in `docs/kc23/KC23_STATUS_NOTES.md` (commit `134c2ec`) says what was
+kept, what was lost, and how to resume (including raising the two SVM jobs to Normal by hand and
+restarting the memory logger). Resuming is Enam's decision, not the refactor's.
 
-## Working rules carried over
+## Blocks done
+
+| Block | Commit(s) | What |
+|---|---|---|
+| 1 | `97e3cc8` | worktree and codebase map |
+| 2 | `abc34c5` | regression harness (`tests/regression/`), baseline captured from `refactor-base` |
+| 3 | `369af04` | 55 statistics-helper copies into `src/stats_lib.py` as 28 variants |
+| 4 | `77f7c2a` | feature extraction batched (Freq-72 15.5 s to 3.6 s) |
+| 5 | `9463f24`, `6f02298` | `window_trial` slices arrays (2.12 s to 0.61 s); label alignment sort made stable, so preprocessing now reproduces the published archive's windows for all 40 subjects |
+| 6 | `afe9665` | bootstrap CIs drawn as one array (about 20 times faster per CI) |
+| 7 | `3cae91d` | `p9_attenuation_stats` rank-once loops (about 13 min to 35 s); its golden reference captured in pieces |
+| 8 | `93554d9` | the same for `p2_rank_transfer_stats` (152 s to 10 s) and `p8_informativeness_stats` (43 s to 11 s); both added as regression cases |
+| 9 | `dc9d859`, `08de015` | the 29 unreferenced scripts checked against both folders and the thesis; 3 archived, 26 kept |
+| 10 | `9e5dffd` | near-duplicates: the two `globnorm` orchestrators made thin wrappers; one rank-correlation helper in `stats_lib`; the other families left, with reasons |
+
+Every change is byte-identical to the golden reference in the sandbox except the deliberate stable sort
+(block 5), whose output now equals the published archive. Details and evidence are in the log.
+
+## Working rules
 
 - One block at a time: do it, report, tick it off, wait for Enam's go-ahead.
 - No em dashes in anything written, documents or chat.
+- On document work, make the edit first and then report; escalate anything that changes what a
+  document claims (for example adding entries to `REPRODUCE.md` or refreshing committed result files).
 - Commits authored by Enam Ahorlu alone, with no co-author or session lines.
 - Run git with the native Windows git (PowerShell on the machine), never over the Linux mount: git
-  over the mount leaves lock files it cannot delete. Read-only use (`git rev-parse`) is harmless.
-- Deleting files over the mount is not permitted; the harness was written so it never needs to.
-- Do not touch `C:\dev\emg-stride-thesis` while the KC23 queue runs. Read its untracked data only.
-- Precision rule and verification standard: `docs/CODEBASE_MAP.md` section 2; enforced by
-  `tests/regression/precision.py`. Every change so far has been byte-identical.
+  over the mount leaves lock files it cannot delete. Read-only use (`git log`, `git show`, `git grep`,
+  `git archive` with `--no-optional-locks`) is harmless.
+- Deleting files over the mount is not permitted; nothing in the harness needs it.
+- Do not edit `C:\dev\emg-stride-thesis` while the KC23 queue runs. Read its untracked data only.
+- Precision rule and verification standard: `docs/CODEBASE_MAP.md` section 2, enforced by
+  `tests/regression/precision.py`. Every `WITHIN_RULE` result is logged before committing.
 
-## How the checks are run
+## The sandbox, and what was learned about it
 
-The checks run in the Linux sandbox, because the Windows machine's commit charge is nearly full while
-the queue runs (38 of 42 GB on 7 November). The sandbox is a fixed 4 GB VM whose memory is already
-reserved, so it costs the queue nothing. Constraints learned the hard way:
+The day-to-day checks ran in the Linux VM reached through the device shell. It is a fixed 4 GB VM, so it
+costs the queue nothing. Its local disk does not persist between sessions: expect to rebuild it.
 
-- Each sandbox command is cut off after about three minutes, and background processes die when a
-  command ends. Run cases a few at a time with `--cases`; the manifest is saved after every case.
-- The golden references were captured with these sandbox versions: numpy 2.2.6, scipy 1.15.3,
-  pandas 2.3.3, scikit-learn 1.7.2, PyWavelets 1.8.0, torch 2.14.1+cpu (CPU wheel from
-  `https://download.pytorch.org/whl/cpu`), Python 3.10.12. A new session's sandbox may not have
-  them. Install exactly these (`pip install --user ...==...`), or, if that is not possible, recapture
-  the golden references from a checkout of `refactor-base` before checking any refactored code.
-  Comparing code captured under one set of versions with code run under another is not a valid check.
-- Sandbox setup used on 7 November (all on the sandbox's local disk, which may not persist):
-  - `export REGRESS_SANDBOX=$HOME/regress_sandbox`, then
-    `python3 tests/regression/run_regression.py sandbox` repeated until it reports completion (the
-    mirror is about 440 MB and copies over the mount in several passes). After that use `--skip-mirror`.
-  - Raw recordings for subjects 1 to 3 copied to `$HOME/rawsub/Sub0{1,2,3}/{Data,Labels}/` (224 MB)
-    from `C:\dev\emg-stride-thesis\data\raw\SIAT_LLMD20230404`, and `export REGRESS_RAW_SIAT=$HOME/rawsub`.
-- The final check in the main Windows venv (the environment of record) is deferred until the queue
-  has finished: capture there from `refactor-base`, then check the refactored code, before merging.
+- Versions the golden references were captured with: Python 3.10.12, numpy 2.2.6, pandas 2.3.3, scipy
+  1.15.3, scikit-learn 1.7.2, PyWavelets 1.8.0, torch 2.14.1+cpu (`--index-url
+  https://download.pytorch.org/whl/cpu`). Install exactly these with `pip install --user`; pytest is
+  needed for the KC23 tests. Checking code under other versions against these references is not valid.
+- Every command is cut off after about three minutes, and background processes die when a command
+  ends (`setsid nohup` does not help). Run cases a few at a time with `--cases`; `--cases` only
+  selects within the tier, so `full` cases need `--tier full`.
+- The mount is slow per file. Rebuild the regression mirror (`$HOME/regress_sandbox`, about 440 MB,
+  10,000 files) by listing what is missing and copying in parallel (`xargs -P 16 cp --parents
+  --preserve=timestamps`), then verify sizes and timestamps; that took about 10 minutes, against much
+  longer for `run_regression.py sandbox`. After that, always pass `--skip-mirror`.
+- Searching or statting many files over the mount times out; search the local mirror instead, and
+  copy `src` and `tests` locally for code searches.
+- Environment for checks: `export REGRESS_SANDBOX=$HOME/regress_sandbox REGRESS_RAW_SIAT=$HOME/rawsub
+  PYTHONDONTWRITEBYTECODE=1`. Raw recordings for subjects 1 to 3 (WAK, UPS, DNS, STDUP; 224 MB) go in
+  `$HOME/rawsub/Sub0{1,2,3}/{Data,Labels}/`, copied from the live folder's `data/raw/SIAT_LLMD20230404`.
+- The KC23 tests take longer than one command; run them file by file and keep state between commands.
+  Two queue tests always fail in the sandbox because they need Windows; the `statsmodels` test file is
+  left out (no statsmodels there).
+- A case too long for one command can be captured in pieces (block 7: a driver caches each heavy
+  function's result, valid because every random generator in the script is local and seeded) and
+  registered with `tests/regression/register_golden.py`.
+- Read CSV floats exactly when comparing by hand: pandas' default parser misreads the last bit of some
+  values; use `float_precision="round_trip"` or compare text. (This caused a wrong finding on
+  8 November, corrected in the log.)
 
-## Block 5: where it stopped
+## What comes next
 
-Goal: speed up `preprocess_emg.window_trial`, which slices pandas frames once per window.
+1. **Decision for Enam: when to run the main-venv check.** The queue is paused, so the main venv
+   (`C:\dev\emg-stride-thesis\.venv`, Python 3.14, numpy 2.4.1, pandas 2.3.3, scipy 1.17.0) is free
+   now. The alternative is to resume the queue first and check after it finishes.
+2. **Main-venv check (the environment of record).**
+   - Capture golden references there from the unrefactored code: add a temporary worktree of
+     `refactor-base` (for example `git worktree add C:\dev\emg-stride-thesis-base refactor-base`, which
+     writes only git metadata) and run `run_regression.py capture --tier full` from it with the main
+     venv's Python. Windows has no three-minute limit, so `p9_attenuation_stats` captures normally.
+   - Then run `check --tier full` from the refactor worktree against those references.
+   - Expected: everything identical. Two cases to read with care: `unit_stats` decides block 6, whose
+     exactness rests on numpy's `Generator` drawing bounded integers from one continuous stream (true
+     in 2.2.6; to be confirmed in 2.4.1); and `preprocess_s1to3`, where the stable sort (block 5) should
+     change nothing on Windows, because the Windows builds already broke the ties in file order (the
+     September archive reproduced January's exactly). If it differs, log it and stop.
+   - The sandbox's last-bit differences from the published files (16th-digit null means, float32 last
+     bits in the 250 ms arrays, the window-ablation figure's size) should disappear or be explained.
+   - Run the KC23 tests in the main venv too (`python -m pytest tests/kc23`), including the two queue
+     tests that need Windows.
+3. **Merge `main` into `refactor`.** `main`'s six commits since `refactor-base` change
+   `src/kc23_queue.py` (up to four heavy CPU slots, memory guards), add
+   `tests/kc23/test_kc23_queue_memory_guards.py`, and add KC23 status notes. The refactor never touched
+   those files, so the merge should be clean. Rerun the regression check and the KC23 tests after it.
+   Line endings: worktree files are CRLF and the live copies LF, with identical content; compare with
+   endings ignored.
+4. **Merge `refactor` into `main`**, with Enam's go-ahead, at a point where the queue is not running.
 
-Done:
-- Profile, one subject, four movements: `window_trial` 1.01 s, reading the CSVs 0.77 s, label
-  alignment 0.08 s, bandpass and envelope 0.11 s. Over 40 subjects that is about 40 s of windowing per
-  full preprocessing run. CSV reading is left alone on purpose: faster parsers can round a float
-  differently in the last bit.
-- New regression case `preprocess_s1to3`: re-windows subjects 1 to 3 from the raw recordings with the
-  published 250 ms archive's settings, and compares with those subjects' rows of the published archive
-  (streamed out of it, never loaded whole). Harness additions: `{RAW_SIAT}` placeholder
-  (`REGRESS_RAW_SIAT`), `stream_rows`, `published_subset`, and output folders created for explicit cases.
-- Golden reference captured for `preprocess_s1to3` on `preprocess_emg.py` identical to `refactor-base`.
+## Open decisions for Enam (not blocking the merge)
 
-Finding explained (8 November 2026; details in `docs/REFACTOR_LOG.md`, baseline notes): duplicated
-timestamps at label transitions plus the non-stable default sort in `align_labels_to_data_by_time`. A
-stable sort reproduces the archive exactly for all 40 subjects. No published number is affected.
-Reported to Enam, who left the call to Claude; the sort was made stable in its own commit and the
-`preprocess_s1to3` golden reference recaptured (old one kept). The original note follows.
-
-Open finding (report to Enam before going further; it concerns the published data, not the refactor):
-the unmodified code produces 1,805 windows for subjects 1 to 3 where the published archive has 1,804.
-The one extra window is subject 1, DNS, `t_start` 10.371875 s, label confidence exactly 0.6, which is
-the `min_label_conf` threshold; the code keeps a window unless confidence is below 0.6. Every other
-window matches. Likely causes to check: the confidence for that window coming out marginally below 0.6
-when the archive was built (a different pandas or numpy version in the label alignment or the
-majority count), or a different alignment of one sample's label at a boundary. Next step: recompute
-that window's label counts under the sandbox and, once the queue allows, under the main venv. This does
-not block the refactor itself, because the refactor is checked against the golden reference
-(unmodified code, same environment), not against the published archive.
-
-Decision (Enam, 8 November): investigate the finding first, then do the windowing change. Plan:
-1. Recompute subject 1 DNS at `t_start` 10.371875 s step by step in the sandbox: the aligned Status
-   values in the window, the majority count, and the confidence as a float (`repr`, to see whether it is
-   0.6 exactly or 0.6 plus or minus one unit in the last place). Do the same for every window of subjects
-   1 to 3 whose confidence lies within 1e-9 of 0.6, to see whether this is the only knife-edge case.
-2. Find which step could tip it in the environment that built the archive (15 January 2026, per the
-   archive's file date): the label alignment (`merge_asof` with nearest and a half-sample tolerance),
-   `majority_label_with_conf`, or the time-based sample count. Check the git history of
-   `preprocess_emg.py` for changes to these since January.
-3. When the queue allows, repeat step 1 in the main Windows venv, which is likely closer to the
-   environment that built the archive.
-4. Report the cause to Enam with the evidence, and say whether any thesis number could be affected
-   (one window out of 26,347 at the threshold; the trained models used the published archive, so their
-   numbers stand as published either way). Escalate rather than decide anything that changes a claim.
-
-Then the windowing change (done 8 November 2026, see `docs/REFACTOR_LOG.md`):
-1. Rewrite `window_trial` to convert the filtered and envelope frames to float32 arrays once and slice
-   arrays per window, keeping `majority_label_with_conf` on the Status Series slice so its tie-breaking
-   is unchanged. The float32 cast is elementwise, so whole-array conversion then slicing gives the same
-   values.
-2. Require `preprocess_s1to3` and `unit_preprocess` identical to the golden reference; time before and
-   after; log in `docs/REFACTOR_LOG.md`; update the map; commit.
-
-## Sandbox state on 8 November
-
-The sandbox's local disk was empty at the start of the 8 November session. Reinstalled: scipy 1.15.3,
-scikit-learn 1.7.2, PyWavelets 1.8.0 (numpy 2.2.6 and pandas 2.3.3 were present). Raw recordings for
-subjects 1 to 3 copied to `$HOME/rawsub` again. Later the same day: torch 2.14.1+cpu and pytest installed,
-and the regression mirror rebuilt (the mount is slow per file; copying in parallel with `xargs -P 16 cp`
-is much faster than `run_regression.py sandbox`).
-
-## Still deferred
-
-- Every case in the main Windows venv, after the queue.
-- Merging back: merge `main` into `refactor` first (the queue keeps committing), rerun the check, then
-  merge. Worktree files have CRLF endings and the live copies LF; content is identical (see the map).
-- Possible later blocks (bootstrap loops done in block 6, the `spearmanr`-per-draw loops of `p9`, `p2` and `p8`
-  in blocks 7 and 8): the unreferenced scripts
-  (done in block 9: three archived, 26 kept; adding the 26 to `REPRODUCE.md` is Enam's call), and the near-duplicate script families (done in block 10).
+- `REPRODUCE.md`: whether to add the 26 kept "unreferenced" scripts (`docs/CODEBASE_MAP.md` section
+  6.3). Two of them feed the final thesis directly and are named nowhere: `plot_window_comparison.py`
+  writes Figure A.2, and `compare_feature_sets_4way.py` writes the table behind Appendix A.2's four-way
+  comparison.
+- Stale committed outputs whose text, not numbers, is out of date since the 30 September restructure:
+  `results/locus/p9_outcome.json` and `p9_verdict.md` (arm labels `results_p9_atten_...` against the
+  code's `results/p9_atten_...`) and `results/window_ablation/window_ablation_verdict.md` (plan path).
+  Refreshing them would be a change to recorded results.
+- Optional further speed-ups, not started: the resampling loops in `kc23_c1_nested_selection` and
+  `investigate_e1_icc_finding` (they do more per draw than take a mean, so each needs its own exactness
+  argument).
