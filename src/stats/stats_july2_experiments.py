@@ -26,14 +26,13 @@ Outputs (figures/report_figs/new_experiments/):
 import sys as _sys; from pathlib import Path as _P; _sys.path.insert(0, str(_P(__file__).resolve().parents[1]))  # restructure: src on sys.path
 from pathlib import Path
 import numpy as np, pandas as pd
-import hashlib
-from scipy.stats import wilcoxon, norm
+from scipy.stats import wilcoxon
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "figures/report_figs" / "new_experiments"; OUT.mkdir(parents=True, exist_ok=True)
 
 
-from common.stats_lib import bca_hashseed_np as bca  # moved to src/common/stats_lib.py (refactor block 3)
+from common.paired_stats import ci_table, family_table  # shared paired-comparison step (refactor block R10)
 
 
 def dp(a, b):
@@ -80,11 +79,7 @@ for k, v in V.items():
     assert len(v) == 40, f"{k} has n={len(v)}, expected 40"
 
 # ---- BCa CIs for every reported mean ----
-ci_rows = []
-for name, v in V.items():
-    lo, hi = bca(v)
-    ci_rows.append(dict(quantity=name, mean=round(v.mean(), 4), ci_lo=round(lo, 3), ci_hi=round(hi, 3), n=len(v)))
-pd.DataFrame(ci_rows).to_csv(OUT / "july2_cis.csv", index=False)
+ci_table(V).to_csv(OUT / "july2_cis.csv", index=False)
 
 # ---- comparison family ----
 tests = [
@@ -98,17 +93,7 @@ tests = [
     ("STDUP-class F1 balanced vs imbalanced, SVM", V["STDUP_SVM_bal"], V["STDUP_SVM_imb"]),
     ("STDUP-class F1 balanced vs imbalanced, RF",  V["STDUP_RF_bal"],  V["STDUP_RF_imb"]),
 ]
-lab = [t[0] for t in tests]; delt = []; ds = []; ps = []
-for _, a, b in tests:
-    w, p = wilcoxon(a, b); delt.append((a.mean() - b.mean()) * 100); ds.append(dp(a, b)); ps.append(p)
-ps = np.array(ps); mfam = len(ps)
-holm = np.empty(mfam); hm = 0
-for r, i in enumerate(np.argsort(ps)): hm = max(hm, min(1, (mfam - r) * ps[i])); holm[i] = hm
-bh = np.empty(mfam); prev = 1
-for r, i in enumerate(np.argsort(ps)[::-1]): prev = min(prev, ps[i] * mfam / (mfam - r)); bh[i] = prev
-fdr = pd.DataFrame(dict(comparison=lab, delta_pp=np.round(delt, 2), cohens_d=np.round(ds, 2),
-                        p=np.round(ps, 4), p_holm=np.round(holm, 4), p_BH=np.round(bh, 4),
-                        sig_BH=np.where(bh < 0.05, "Yes", "No")))
+fdr = family_table(tests, delta_dec=2, d_dec=2); mfam = len(tests)
 fdr.to_csv(OUT / "july2_stats_fdr.csv", index=False)
 print(f"July-2 family (m={mfam}):")
 print(fdr.to_string(index=False))

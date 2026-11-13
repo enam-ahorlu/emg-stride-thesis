@@ -19,25 +19,17 @@ Output: figures/report_figs/new_experiments/g1_ext_stats.csv
 import sys as _sys; from pathlib import Path as _P; _sys.path.insert(0, str(_P(__file__).resolve().parents[1]))  # restructure: src on sys.path
 from pathlib import Path
 import numpy as np, pandas as pd
-from scipy.stats import wilcoxon
 from sklearn.metrics import f1_score
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "figures/report_figs" / "new_experiments"; OUT.mkdir(parents=True, exist_ok=True)
 SUBS = [156, 185, 186, 188, 189, 190, 191, 192, 193, 194]
 
-from common.stats_lib import d_paired_unguarded as d_paired  # moved to src/common/stats_lib.py (refactor block 3)
+from common.paired_stats import paired_row as row, subject_vector  # shared paired-comparison step (refactor block R10)
 
-def row(comparison, a, b):
-    w, p = wilcoxon(a, b)
-    return dict(comparison=comparison,
-                delta_pp=round((np.mean(a) - np.mean(b)) * 100, 2),
-                cohens_d=round(d_paired(a, b), 3),
-                p=p)
-
-persubj = pd.read_csv(ROOT / "results/ext_resnet_se_persubj" / "cnn_arch_subjectwise.csv").sort_values("subject")["f1_macro"].to_numpy(float)
-glob    = pd.read_csv(ROOT / "results/ext_resnet_se_global"  / "cnn_arch_subjectwise.csv").sort_values("subject")["f1_macro"].to_numpy(float)
-coral   = pd.read_csv(ROOT / "results/ext_deepcoral" / "deep_coral_subjectwise.csv").sort_values("subject")["f1_macro"].to_numpy(float)
+persubj = subject_vector(ROOT / "results/ext_resnet_se_persubj" / "cnn_arch_subjectwise.csv")
+glob    = subject_vector(ROOT / "results/ext_resnet_se_global"  / "cnn_arch_subjectwise.csv")
+coral   = subject_vector(ROOT / "results/ext_deepcoral" / "deep_coral_subjectwise.csv")
 adabn   = pd.read_csv(ROOT / "results/ext_adabn" / "adabn_subjectwise.csv").sort_values("subject")
 adabn_post = adabn["f1_macro"].to_numpy(float)
 adabn_pre  = adabn["f1_pre_adabn"].to_numpy(float)

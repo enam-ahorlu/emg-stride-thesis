@@ -29,9 +29,7 @@ Output: figures/report_figs/new_experiments/g9_chandrop_stats.csv
 """
 import sys as _sys; from pathlib import Path as _P; _sys.path.insert(0, str(_P(__file__).resolve().parents[1]))  # restructure: src on sys.path
 from pathlib import Path
-import hashlib
 import numpy as np, pandas as pd
-from scipy.stats import wilcoxon, norm
 from sklearn.metrics import f1_score
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -40,16 +38,7 @@ SIAT_SUBS = list(range(1, 41))
 EXT_SUBS = [156, 185, 186, 188, 189, 190, 191, 192, 193, 194]
 
 
-from common.stats_lib import d_paired_unguarded as d_paired  # moved to src/common/stats_lib.py (refactor block 3)
-
-
-def row(comparison, a, b):
-    a, b = np.asarray(a, float), np.asarray(b, float)
-    w, p = wilcoxon(a, b)
-    return dict(comparison=comparison,
-                delta_pp=round((a.mean() - b.mean()) * 100, 2),
-                cohens_d=round(d_paired(a, b), 3),
-                p=p)
+from common.paired_stats import paired_row as row, subject_vector  # shared paired-comparison step (refactor block R10)
 
 
 def proba_f1_vec(proba_dir, tag, subs):
@@ -66,10 +55,8 @@ def proba_f1_vec(proba_dir, tag, subs):
 rows = []
 
 # ---------------- SIAT (n=40) ----------------
-cd_persubj = pd.read_csv(ROOT / "results/cnn_aug_resnet_se_chandrop_proba" / "cnn_arch_subjectwise.csv") \
-    .sort_values("subject")["f1_macro"].to_numpy(float)
-base_persubj = pd.read_csv(ROOT / "results/cnn_aug_resnet_se_none" / "cnn_arch_subjectwise.csv") \
-    .sort_values("subject")["f1_macro"].to_numpy(float)
+cd_persubj = subject_vector(ROOT / "results/cnn_aug_resnet_se_chandrop_proba" / "cnn_arch_subjectwise.csv")
+base_persubj = subject_vector(ROOT / "results/cnn_aug_resnet_se_none" / "cnn_arch_subjectwise.csv")
 
 svm_siat = proba_f1_vec(ROOT / "results/ensemble_v2" / "proba", "SVM", SIAT_SUBS)
 rf_siat = proba_f1_vec(ROOT / "results/ensemble_v2" / "proba", "RF", SIAT_SUBS)
@@ -83,7 +70,7 @@ old_ens_ref = pd.read_csv(ROOT / "results/ensemble_v2" / "ensemble_v2_subjectwis
 rows.append(row("New best ensemble (SVM+RESNET_SE [stacking], chandrop) vs old best-ensemble reference (0.815)",
                 new_ens, old_ens_ref))
 
-coral_cd = pd.read_csv(ROOT / "results/deep_coral_chandrop" / "deep_coral_subjectwise.csv").sort_values("subject")["f1_macro"].to_numpy(float)
+coral_cd = subject_vector(ROOT / "results/deep_coral_chandrop" / "deep_coral_subjectwise.csv")
 rows.append(row("ResNet-SE+CD per-subject vs Deep CORAL (CD backbone, SIAT)", cd_persubj, coral_cd))
 
 adabn_cd = pd.read_csv(ROOT / "results/adabn_chandrop" / "adabn_subjectwise.csv").sort_values("subject")
@@ -93,10 +80,8 @@ rows.append(row("ResNet-SE+CD per-subject vs AdaBN post (CD backbone, SIAT)", cd
 rows.append(row("AdaBN post vs pre (CD backbone, SIAT)", adabn_cd_post, adabn_cd_pre))
 
 # ---------------- ENABL3S (n=10) ----------------
-ext_persubj = pd.read_csv(ROOT / "results/ext_chandrop_resnet_se_persubj" / "cnn_arch_subjectwise.csv") \
-    .sort_values("subject")["f1_macro"].to_numpy(float)
-ext_global = pd.read_csv(ROOT / "results/ext_chandrop_resnet_se_global" / "cnn_arch_subjectwise.csv") \
-    .sort_values("subject")["f1_macro"].to_numpy(float)
+ext_persubj = subject_vector(ROOT / "results/ext_chandrop_resnet_se_persubj" / "cnn_arch_subjectwise.csv")
+ext_global = subject_vector(ROOT / "results/ext_chandrop_resnet_se_global" / "cnn_arch_subjectwise.csv")
 rows.append(row("ResNet-SE+CD ENABL3S per-subject vs global norm", ext_persubj, ext_global))
 
 ext_ens = pd.read_csv(ROOT / "results/ext_ensemble_v2_chandrop" / "ensemble_v2_subjectwise.csv")

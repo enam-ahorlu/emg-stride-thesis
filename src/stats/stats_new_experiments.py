@@ -26,8 +26,6 @@ Outputs (figures/report_figs/new_experiments/):
 import sys as _sys; from pathlib import Path as _P; _sys.path.insert(0, str(_P(__file__).resolve().parents[1]))  # restructure: src on sys.path
 from pathlib import Path
 import numpy as np, pandas as pd
-import hashlib
-from scipy.stats import wilcoxon, norm
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "figures/report_figs" / "new_experiments"; OUT.mkdir(parents=True, exist_ok=True)
@@ -39,7 +37,7 @@ def f1_of(df):
     return (df.sort_values(key[0]) if key else df)[c].to_numpy(float)
 def vec(g):
     p=sorted(ROOT.glob(g)); assert p, f"no file: {g}"; return f1_of(pd.read_csv(p[0]))
-from common.stats_lib import bca_hashseed_np as bca  # moved to src/common/stats_lib.py (refactor block 3)
+from common.paired_stats import ci_table, family_table  # shared paired-comparison step (refactor block R10)
 def dp(a,b): d=np.asarray(a,float)-np.asarray(b,float); return d.mean()/d.std(ddof=1)
 
 # ---- load vectors ----
@@ -67,10 +65,7 @@ cal = pd.read_csv(ROOT/"results/cnn_calibration_ftepochs3"/"cnn_calibration_subj
 kv = lambda K: cal[cal.K_per_class==K].sort_values("subject")["f1_macro"].to_numpy(float)
 
 # ---- BCa CIs for every reported mean ----
-ci_rows=[]
-for name,v in list(V.items())+[("calib3ep_K0",kv(0)),("calib3ep_K10",kv(10)),("calib3ep_K20",kv(20))]:
-    lo,hi=bca(v); ci_rows.append(dict(quantity=name, mean=round(v.mean(),4), ci_lo=round(lo,3), ci_hi=round(hi,3), n=len(v)))
-pd.DataFrame(ci_rows).to_csv(OUT/"new_experiments_cis.csv", index=False)
+ci_table(list(V.items())+[("calib3ep_K0",kv(0)),("calib3ep_K10",kv(10)),("calib3ep_K20",kv(20))]).to_csv(OUT/"new_experiments_cis.csv", index=False)
 
 # ---- 11-comparison family ----
 tests=[
@@ -86,17 +81,7 @@ tests=[
  ("Calibration (3 ep) K=10 vs K=0", kv(10), kv(0)),
  ("Calibration (3 ep) K=20 vs K=0", kv(20), kv(0)),
 ]
-lab=[t[0] for t in tests]; delt=[]; ds=[]; ps=[]
-for _,a,b in tests:
-    w,p=wilcoxon(a,b); delt.append((a.mean()-b.mean())*100); ds.append(dp(a,b)); ps.append(p)
-ps=np.array(ps); mfam=len(ps)
-holm=np.empty(mfam); hm=0
-for r,i in enumerate(np.argsort(ps)): hm=max(hm,min(1,(mfam-r)*ps[i])); holm[i]=hm
-bh=np.empty(mfam); prev=1
-for r,i in enumerate(np.argsort(ps)[::-1]): prev=min(prev,ps[i]*mfam/(mfam-r)); bh[i]=prev
-fdr=pd.DataFrame(dict(comparison=lab, delta_pp=np.round(delt,1), cohens_d=np.round(ds,2),
-                      p=np.round(ps,4), p_holm=np.round(holm,4), p_BH=np.round(bh,4),
-                      sig_BH=np.where(bh<0.05,"Yes","No")))
+fdr=family_table(tests, delta_dec=1, d_dec=2); mfam=len(tests)
 fdr.to_csv(OUT/"new_experiments_stats_fdr.csv", index=False)
 print("Table 4.17 (FDR family, m=%d):"%mfam); print(fdr.to_string(index=False))
 

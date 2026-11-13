@@ -17,9 +17,7 @@ Output: figures/report_figs/new_experiments/critique_stats_fdr.csv
 """
 import sys as _sys; from pathlib import Path as _P; _sys.path.insert(0, str(_P(__file__).resolve().parents[1]))  # restructure: src on sys.path
 from pathlib import Path
-import hashlib
 import numpy as np, pandas as pd
-from scipy.stats import wilcoxon, norm
 from sklearn.metrics import f1_score
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -29,14 +27,12 @@ OUT = ROOT / "figures/report_figs" / "new_experiments"; OUT.mkdir(parents=True, 
 from common.stats_lib import bca_hashseed_np as bca  # moved to src/common/stats_lib.py (refactor block 3)
 
 
+from common.paired_stats import paired_row
 from common.stats_lib import cohens_d_paired_nan_if_flat as d_paired  # moved to src/common/stats_lib.py (refactor block 3)
 
 
 def row(comparison, a, b):
-    a, b = np.asarray(a, float), np.asarray(b, float)
-    w, p = wilcoxon(a, b)
-    return dict(comparison=comparison, delta_pp=round((a.mean() - b.mean()) * 100, 2),
-               cohens_d=round(d_paired(a, b), 3), p=float(p), n=len(a))
+    return paired_row(comparison, a, b, d_fn=d_paired, with_n=True)
 
 
 rows = []
