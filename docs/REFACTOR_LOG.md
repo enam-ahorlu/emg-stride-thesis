@@ -454,3 +454,24 @@ comparisons with the published files are the same as in block R0. Job CSVs regen
 ones in every row once the interpreter path is normalised. KC23 tests: 640 passed, 7 skipped, 0 failed. One test needed a change:
 `test_kc23_queue_hardening.py` launches subprocesses whose embedded code imported `kc23_queue` by its flat name; it now imports
 `kc23.queue.kc23_queue`. (The skip count moved from 8 to 7 against block R0 because one environment-dependent test ran this time.)
+
+## Block R5: merges and shortening, verdict (13 November 2026)
+
+Rechecked by parsing every function in `src` and comparing function bodies as syntax trees. Functions of eight or more lines
+that are identical in more than one file: three pairs, 42 redundant lines in all (`build_search` in `run_coral_loso` and
+`run_streaming_norm_loso`; `pick_first_existing_column` in `extract_features` and `train_classical_patched`; `fingerprint` in
+`w3_inertness` and `w5_inertness`). The large duplication was the statistics helpers, already merged into `src/common/stats_lib.py`
+in block 3, plus the near-duplicate families examined in block 10 and left with reasons. No scripts were merged or shortened in
+this restructure beyond those, because the long scripts are long for the reasons recorded in `docs/RESTRUCTURE_PLAN.md` (the
+fail-closed queue logic, declarative job tables, straight-line analyses). The three exact pairs are left as they are: 42 lines is
+not worth touching scripts whose outputs only a multi-hour regression run could vouch for.
+
+## Block R6: `main` merged into `refactor` (13 November 2026)
+
+`git merge main` was clean (the queue file's rename was followed, so the six KC23 commits applied to
+`src/kc23/queue/kc23_queue.py`). Three paths then needed updating: the merged `test_kc23_queue_memory_guards.py` (import, a path built
+from pieces, docstring) and `KC23_STATUS_NOTES.md` (new text still naming `src/kc23_queue.py` and `src/kc23_d6_advc_job_gen.py`).
+`check_refs.py`: 0 broken. Note for after the merge into `main`: the status notes record the scheduled task's arguments as
+`-u src/kc23_queue.py --redirect-output --cpu-slots 3 --min-free-gb 1.5`; reinstalling the task from `scripts/kc23_queue_task.ps1`
+gives the new path, and the `--cpu-slots` and `--min-free-gb` arguments need adding back if you want them.
+KC23 tests on the merged tree: 649 passed, 7 skipped, 0 failed (the nine new tests are the memory-guard file from `main`).
