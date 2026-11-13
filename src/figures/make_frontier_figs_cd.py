@@ -102,8 +102,7 @@ plt.tight_layout(); plt.savefig(f"{OUT}/calibration_resnet_se.png"); plt.close()
 
 # ---- 5. optimization journey to 0.858 ----
 stg=["Global-norm\nbaseline","+ Per-subject\nnormalization","+ Hard-vote\nensemble","+ Soft vote\n& ResNet-SE","+ Channel-dropout\nResNet-SE"]
-val=[headline("siat_global_svm")[0],headline("siat_svm")[0],0.792,   # 0.792 (hard-vote step): typed, not reproduced from the current result files
-     headline("ens_svm_rf_resnet_se_soft")[0],headline("ens_cd_svm_resnet_soft")[0]]
+val=[headline(k)[0] for k in ["siat_global_svm","siat_svm","ens_hard_svm_rf_cnn","ens_svm_rf_resnet_se_soft","ens_cd_svm_resnet_soft"]]
 fig,ax=plt.subplots(figsize=(8.2,4.3)); x=np.arange(len(val))
 ax.plot(x,val,marker="o",ms=8,lw=2,color="#3a923a")
 for i,v in enumerate(val): ax.text(i,v+0.006,f"{v:.3f}",ha="center",fontsize=9)
