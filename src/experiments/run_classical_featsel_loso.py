@@ -2,7 +2,9 @@
 """
 Orchestrator: runs classical LOSO (SVM + RF) with feature selection across
 four conditions (rfe_36, rfe_27, mi_36, mi_27) using per-subject z-score
-normalization and freq-72 features.
+normalization and freq-72 features. The loop is common/run_matrix.py; this file
+holds the condition table and the flags. run_classical_featsel_globnorm_loso.py
+calls main() with the global-normalization settings.
 
 Usage
 -----
@@ -13,12 +15,10 @@ Usage
 from __future__ import annotations
 
 import argparse
-import subprocess
 import sys
-import time
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
+import sys as _sys; from pathlib import Path as _P; _sys.path.insert(0, str(_P(__file__).resolve().parents[1]))  # restructure: src on sys.path
+from common.run_matrix import ROOT, command, run_matrix, select
 
 # Fixed feature / meta paths (freq-72 extended feature set)
 FEATURES = str(ROOT / "data/features_out" /
@@ -34,59 +34,15 @@ CONDITIONS: dict[str, tuple[str, int]] = {
     "mi27":  ("mi",  27),
 }
 
-
-def run_condition(
-    condition_name: str,
-    feat_sel: str,
-    n_features: int,
-    models: str,
-    skip_set: set[str],
-    norm_mode: str = "per_subject",
-    out_suffix: str = "",
-) -> float:
-    """Launch one condition and return wall-clock seconds elapsed."""
-    if condition_name in skip_set:
-        print(f"[skip] condition '{condition_name}' is in --skip-conditions list")
-        return 0.0
-
-    out_dir = ROOT / f"results/loso_freq_{condition_name}{out_suffix}"
-    cmd = [
-        sys.executable, str(ROOT / "src/train/train_classical_loso.py"),
-        "--features",    FEATURES,
-        "--meta",        META,
-        "--out",         str(out_dir),
-        "--models",      models,
-        "--norm-mode",   norm_mode,
-        "--inner-splits", "5",
-        "--feat-sel",    feat_sel,
-        "--n-features",  str(n_features),
-        "--resume",
-    ]
-
-    print(f"\n{'='*70}")
-    print(f"[run] condition={condition_name}  feat_sel={feat_sel}  n_features={n_features}")
-    norm_note = "" if norm_mode == "per_subject" else f"  norm={norm_mode}"
-    print(f"[run] models={models}{norm_note}  out={out_dir}")
-    print(f"[cmd] {' '.join(cmd)}")
-    print(f"{'='*70}\n")
-
-    t0 = time.perf_counter()
-    result = subprocess.run(cmd, check=False)
-    elapsed = time.perf_counter() - t0
-
-    if result.returncode != 0:
-        print(f"[WARN] condition '{condition_name}' exited with code {result.returncode}")
-    else:
-        print(f"[done] condition '{condition_name}' finished in {elapsed/60:.1f} min")
-
-    return elapsed
+TEMPLATE = ["--features", "{features}", "--meta", "{meta}", "--out", "{out}", "--models", "{models}",
+            "--norm-mode", "{norm_mode}", "--inner-splits", "5", "--feat-sel", "{feat_sel}",
+            "--n-features", "{n_features}", "--resume"]
 
 
 def main(norm_mode: str = "per_subject", out_suffix: str = "", norm_label: str = "per_subject",
          done_note: str = "") -> None:
     """Run every condition. The defaults are this script's own run (per-subject normalization);
-    src/experiments/run_classical_featsel_globnorm_loso.py calls main() with the global-normalization settings
-    (merged in refactor block 10; the commands and messages of both scripts are unchanged)."""
+    run_classical_featsel_globnorm_loso.py passes the global-normalization settings."""
     ap = argparse.ArgumentParser(
         description=f"Orchestrate classical LOSO with feature selection (freq-72, {norm_label} norm)."
     )
@@ -102,32 +58,18 @@ def main(norm_mode: str = "per_subject", out_suffix: str = "", norm_label: str =
         help="Comma-separated models to pass to src/train/train_classical_loso.py (default: SVM,RF)",
     )
     args = ap.parse_args()
+    skip = [c.strip() for c in args.skip_conditions.split(",") if c.strip()]
 
-    skip_set = {c.strip() for c in args.skip_conditions.split(",") if c.strip()}
-
-    total_start = time.perf_counter()
-    timings: dict[str, float] = {}
-
-    for cond_name, (feat_sel, n_feat) in CONDITIONS.items():
-        elapsed = run_condition(
-            condition_name=cond_name,
-            feat_sel=feat_sel,
-            n_features=n_feat,
-            models=args.models,
-            skip_set=skip_set,
-            norm_mode=norm_mode,
-            out_suffix=out_suffix,
-        )
-        timings[cond_name] = elapsed
-
-    total_elapsed = time.perf_counter() - total_start
-    print(f"\n{'='*70}")
-    print("[summary] Per-condition timing:")
-    for cond_name, secs in timings.items():
-        print(f"  {cond_name:<12} {secs/60:6.1f} min")
-    print(f"  {'TOTAL':<12} {total_elapsed/60:6.1f} min")
-    print(f"{'='*70}")
-    print(f"DONE — feature selection ablation{done_note} complete.")
+    table = [{"name": k, "feat_sel": fs, "n_features": n} for k, (fs, n) in CONDITIONS.items()]
+    runs = []
+    for c in select(table, skip=skip):
+        out = ROOT / f"results/loso_freq_{c['name']}{out_suffix}"
+        note = "" if norm_mode == "per_subject" else f"  norm={norm_mode}"
+        runs.append((c["name"], command(sys.executable, ROOT / "src/train/train_classical_loso.py", TEMPLATE,
+                                        features=FEATURES, meta=META, out=out, models=args.models,
+                                        norm_mode=norm_mode, feat_sel=c["feat_sel"], n_features=c["n_features"]),
+                     [f"feat_sel={c['feat_sel']}  n_features={c['n_features']}  models={args.models}{note}  out={out}"]))
+    run_matrix(runs, done_note=f" (feature selection ablation{done_note})")
 
 
 if __name__ == "__main__":
