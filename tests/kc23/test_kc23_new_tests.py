@@ -13,7 +13,7 @@ import pytest
 sys.path.insert(0, str((Path(__file__).resolve().parents[2] / "src")))
 import kc23_new_tests as nt
 from kc23_c4_feature_stats import classify_set, mark_norm_gain
-from kc23_stats_common import paired_test
+from common.kc23_stats_common import paired_test
 
 PLAN_COLUMNS = ["stage", "contrast", "n", "statistic", "raw_p", "dz", "BCa_lo", "BCa_hi", "subjects_improved", "source_dir"]
 RNG = np.random.default_rng(11)

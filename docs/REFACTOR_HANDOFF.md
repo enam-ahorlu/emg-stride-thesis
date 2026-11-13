@@ -27,7 +27,7 @@ restarting the memory logger). Resuming is Enam's decision, not the refactor's.
 |---|---|---|
 | 1 | `97e3cc8` | worktree and codebase map |
 | 2 | `abc34c5` | regression harness (`tests/regression/`), baseline captured from `refactor-base` |
-| 3 | `369af04` | 55 statistics-helper copies into `src/stats_lib.py` as 28 variants |
+| 3 | `369af04` | 55 statistics-helper copies into `src/common/stats_lib.py` as 28 variants |
 | 4 | `77f7c2a` | feature extraction batched (Freq-72 15.5 s to 3.6 s) |
 | 5 | `9463f24`, `6f02298` | `window_trial` slices arrays (2.12 s to 0.61 s); label alignment sort made stable, so preprocessing now reproduces the published archive's windows for all 40 subjects |
 | 6 | `afe9665` | bootstrap CIs drawn as one array (about 20 times faster per CI) |

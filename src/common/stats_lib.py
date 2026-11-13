@@ -1,5 +1,5 @@
 """
-src/stats_lib.py
+src/common/stats_lib.py
 
 The statistical helpers that used to be copied into individual scripts, gathered in one place
 (refactor block 3, 7 November 2026). Each function here is one behavioural variant, copied
@@ -61,7 +61,7 @@ def bca_hashseed_np(x, n=10000):
 
 
 # BCa CI at level 1-alpha. Fixed seed (default 42); clamp [1/n_boot, 1-1/n_boot]; quantile-based; (nan, nan) below 2 values.
-# Was: `bca_ci` in src/kc23_stats_common.py
+# Was: `bca_ci` in src/common/kc23_stats_common.py
 def bca_ci_fixedseed(diff: np.ndarray, n_boot: int = N_BOOT, alpha: float = 0.05, seed: int = SEED):
     """Bias-corrected and accelerated bootstrap CI for the mean of `diff`."""
     diff = np.asarray(diff, float)
@@ -187,7 +187,7 @@ def cohens_d_paired_nan_if_flat(a, b):
 
 
 # Paired Cohen's d of a - b (converted to float arrays); 0.0 when there is no spread.
-# Was: `cohens_d_paired` in src/kc23_stats_common.py
+# Was: `cohens_d_paired` in src/common/kc23_stats_common.py
 def cohens_d_paired_zero_if_flat(a: np.ndarray, b: np.ndarray) -> float:
     diff = np.asarray(a, float) - np.asarray(b, float)
     sd = diff.std(ddof=1)
@@ -269,7 +269,7 @@ def holm_list(ps):
 
 
 # Holm over row dicts with configurable keys (default p_raw -> p_holm), in place.
-# Was: `holm` in src/kc23_stats_common.py
+# Was: `holm` in src/common/kc23_stats_common.py
 def holm_rows(rows: list[dict], p_key: str = "p_raw", out_key: str = "p_holm") -> list[dict]:
     """Holm-Bonferroni within one family. Adds out_key, monotonic, capped at 1."""
     order = sorted(range(len(rows)), key=lambda i: rows[i][p_key])
@@ -397,7 +397,7 @@ def paired_test_basic(a: np.ndarray, b: np.ndarray, label: str, family: str) -> 
 
 
 # Wilcoxon + BCa (bca_ci_fixedseed) + Cohen's dz (cohens_d_paired_zero_if_flat), with W and n_improved.
-# Was: `paired_test` in src/kc23_stats_common.py
+# Was: `paired_test` in src/common/kc23_stats_common.py
 def paired_test_full(a: np.ndarray, b: np.ndarray, label: str = "", family: str = "") -> dict:
     a, b = np.asarray(a, float), np.asarray(b, float)
     diff = a - b

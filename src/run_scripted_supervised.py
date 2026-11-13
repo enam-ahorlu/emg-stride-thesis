@@ -134,7 +134,7 @@ def train_cnn_base(X3d, y, subjects, heldout, device, seed, hp):
     NOT src/run_cnn_calibration_loso.py's defaults (25/5), which V6 showed
     produces a materially different (81.8%) run if used by mistake."""
     from train_cnn_loso import per_subject_zscore_3d, choose_val_subjects
-    from cnn_architectures import build_model
+    from common.cnn_architectures import build_model
     from run_cnn_arch_loso import train_fold
     te = (subjects == heldout); tr = ~te
     in_ch = X3d.shape[1]
@@ -284,7 +284,7 @@ def run(out_dir: Path, args) -> int:
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print(f"[S1] seed={args.seed} device={device}", flush=True)
 
-    from run_config_dump import dump_run_config
+    from common.run_config_dump import dump_run_config
     dump_run_config(out_dir, args)
 
     csv_path = out_dir / "s1_subjectwise.csv"

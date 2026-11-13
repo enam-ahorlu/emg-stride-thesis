@@ -12,7 +12,7 @@ OUT = os.path.join(PROJ, "results/analysis_results.json")
 results = {}
 
 # --- Wilcoxon signed-rank test via scipy (two-sided) ---
-from stats_lib import wilcoxon_tuple as wilcoxon_signed_rank  # moved to src/stats_lib.py (refactor block 3)
+from common.stats_lib import wilcoxon_tuple as wilcoxon_signed_rank  # moved to src/common/stats_lib.py (refactor block 3)
 
 # --- Pearson and Spearman correlation ---
 def pearson_r(x, y):

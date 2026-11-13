@@ -45,13 +45,13 @@ PUB_SVM, PUB_RF = 0.7767, 0.7732
 NONDET_PP = 0.5
 
 
-from stats_lib import bca_ci_hashseed as bca_ci  # moved to src/stats_lib.py (refactor block 3)
+from common.stats_lib import bca_ci_hashseed as bca_ci  # moved to src/common/stats_lib.py (refactor block 3)
 
 
-from stats_lib import cohen_dz_of_diff as cohen_dz  # moved to src/stats_lib.py (refactor block 3)
+from common.stats_lib import cohen_dz_of_diff as cohen_dz  # moved to src/common/stats_lib.py (refactor block 3)
 
 
-from stats_lib import holm_array as holm  # moved to src/stats_lib.py (refactor block 3)
+from common.stats_lib import holm_array as holm  # moved to src/common/stats_lib.py (refactor block 3)
 
 
 def meta_path(arm):

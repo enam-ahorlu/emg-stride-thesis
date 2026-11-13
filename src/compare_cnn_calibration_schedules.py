@@ -37,7 +37,7 @@ Ks = sorted(naive)
 
 sw = pd.read_csv(ROOT/"results/cnn_calibration_ftepochs3"/"cnn_calibration_subjectwise.csv")
 def kvec(K): return sw[sw.K_per_class==K].sort_values("subject")["f1_macro"].to_numpy(float)
-from stats_lib import bca_hashseed_np as bca  # moved to src/stats_lib.py (refactor block 3)
+from common.stats_lib import bca_hashseed_np as bca  # moved to src/common/stats_lib.py (refactor block 3)
 
 t = pd.DataFrame([{"schedule":"naive_15ep", **{f"K{K}":round(naive[K],4) for K in Ks}},
                   {"schedule":"regularised_3ep", **{f"K{K}":round(reg[K],4) for K in Ks}}])

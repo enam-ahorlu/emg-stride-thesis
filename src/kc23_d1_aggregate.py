@@ -43,7 +43,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from kc23_run_loader import check_config, load_f1, load_instr, N_SUBJECTS_SIAT, reduction_factor
+from common.kc23_run_loader import check_config, load_f1, load_instr, N_SUBJECTS_SIAT, reduction_factor
 
 ROOT = Path(__file__).resolve().parents[1]
 N_SUBJECTS = N_SUBJECTS_SIAT

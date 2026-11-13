@@ -106,7 +106,7 @@ def perm_spearman(x: np.ndarray, y: np.ndarray, n_perm: int = N_PERM,
     return float(rho_obs), hits / (n_perm + 1)
 
 
-from stats_lib import holm_dict as holm  # moved to src/stats_lib.py (refactor block 3)
+from common.stats_lib import holm_dict as holm  # moved to src/common/stats_lib.py (refactor block 3)
 
 
 # --------------------------------------------------------------------------

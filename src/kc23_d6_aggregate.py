@@ -50,7 +50,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from kc23_run_loader import read_config
+from common.kc23_run_loader import read_config
 
 FAMILY_KNOBS = {
     "adv_marginal": [0, 0.03, 0.1, 0.3, 1, 3, 10],

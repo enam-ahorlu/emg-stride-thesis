@@ -25,7 +25,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "figures/report_figs" / "new_experiments"; OUT.mkdir(parents=True, exist_ok=True)
 SUBS = [156, 185, 186, 188, 189, 190, 191, 192, 193, 194]
 
-from stats_lib import d_paired_unguarded as d_paired  # moved to src/stats_lib.py (refactor block 3)
+from common.stats_lib import d_paired_unguarded as d_paired  # moved to src/common/stats_lib.py (refactor block 3)
 
 def row(comparison, a, b):
     w, p = wilcoxon(a, b)

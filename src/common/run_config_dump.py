@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-src/run_config_dump.py
+src/common/run_config_dump.py
 ==================
 B1 section 1.5 of EXPERIMENT_PLAN_AUDIT_REMEDIATION.md. A single guarded helper
 that writes `run_config.json` into a run's output directory so provenance stops
@@ -17,7 +17,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-_HERE = Path(__file__).resolve().parents[1]
+_HERE = Path(__file__).resolve().parents[2]
 
 
 def _git_commit() -> str | None:

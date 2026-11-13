@@ -13,7 +13,7 @@ realizations), per-subject normalization, instrumented:
   R4 resnet    none            R5 resnet    chandrop 0.2
 
 Per subject, per arm and realization, three summed drops (KC-D1's C17 definition,
-"per-subject summed drop", NO clipping of negative drops; src/kc23_run_loader.py):
+"per-subject summed drop", NO clipping of negative drops; src/common/kc23_run_loader.py):
   occlusion_sum    sum over the channels of the F1 drop (pp) when the channel is zeroed
   attenuation_sum  the same when the channel is multiplied by alpha = 0.5
   permutation_sum  the same, in pp, when the channel is permuted across the subject's windows (mean over R = 5)
@@ -28,7 +28,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from kc23_run_loader import load_run
+from common.kc23_run_loader import load_run
 
 SEEDS = [42, 7, 123, 1001, 2026]
 ARMS = {   # arm -> (directory pattern, arch, augmentation, expected kwargs)

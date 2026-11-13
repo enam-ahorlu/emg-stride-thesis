@@ -31,7 +31,7 @@ import numpy as np
 import pandas as pd
 
 import kc23_s2_transitions as s2
-from kc23_stats_common import write_no_outcome_verdict
+from common.kc23_stats_common import write_no_outcome_verdict
 
 GAP_250_S = 0.25
 GAP_400_S = 0.40

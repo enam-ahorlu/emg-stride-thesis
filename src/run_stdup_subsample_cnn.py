@@ -25,7 +25,7 @@ from train_cnn_loso import (
     WindowsDataset, per_subject_zscore_3d, choose_val_subjects, normalize_label_to_str, LABELS,
 )
 from run_cnn_arch_loso import train_fold, evaluate_with_proba
-from cnn_architectures import build_model
+from common.cnn_architectures import build_model
 from run_stdup_subsample import balance_training
 
 LABEL_TO_IDX = {lab: i for i, lab in enumerate(LABELS)}

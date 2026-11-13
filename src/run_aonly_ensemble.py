@@ -63,13 +63,13 @@ def crit_err(yt, yp):
     return float(np.mean(yp[m] == WAK)) if m.any() else np.nan
 
 
-from stats_lib import bca_ci_hashseed_dropnan as bca_ci  # moved to src/stats_lib.py (refactor block 3)
+from common.stats_lib import bca_ci_hashseed_dropnan as bca_ci  # moved to src/common/stats_lib.py (refactor block 3)
 
 
-from stats_lib import cohen_dz  # moved to src/stats_lib.py (refactor block 3)
+from common.stats_lib import cohen_dz  # moved to src/common/stats_lib.py (refactor block 3)
 
 
-from stats_lib import holm_array as holm  # moved to src/stats_lib.py (refactor block 3)
+from common.stats_lib import holm_array as holm  # moved to src/common/stats_lib.py (refactor block 3)
 
 
 def load_pred_folds(model):

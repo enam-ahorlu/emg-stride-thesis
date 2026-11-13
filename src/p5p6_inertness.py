@@ -48,7 +48,7 @@ def aug_fingerprint() -> dict:
 
 
 def model_fingerprint(arch: str, seed: int = 42) -> dict:
-    from cnn_architectures import build_model, count_params
+    from common.cnn_architectures import build_model, count_params
     torch.manual_seed(seed); np.random.seed(seed); random.seed(seed)
     m = build_model(arch, 9, 4)
     rng_bytes = torch.get_rng_state().numpy().tobytes()

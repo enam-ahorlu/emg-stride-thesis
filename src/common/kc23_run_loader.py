@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-src/kc23_run_loader.py
+src/common/kc23_run_loader.py
 ====================
 One fail-closed loader for the per-fold outputs of an instrumented
 `src/run_cnn_arch_loso.py` run, shared by the KC-D2, KC-D3 and KC-D4 aggregators

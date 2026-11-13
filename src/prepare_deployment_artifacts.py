@@ -210,7 +210,7 @@ def train_resnet(Xtr, ytr, Xva, yva, *, epochs, batch, lr, patience, seed,
     import torch
     import torch.nn as nn
     from torch.utils.data import DataLoader, TensorDataset
-    from cnn_architectures import build_model, count_params
+    from common.cnn_architectures import build_model, count_params
 
     torch.manual_seed(seed)
     model = build_model("resnet_se", in_ch=N_CHANNELS, n_classes=N_CLASSES).to(device)

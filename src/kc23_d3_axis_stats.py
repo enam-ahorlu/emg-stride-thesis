@@ -31,7 +31,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from kc23_stats_common import print_gate_header, write_no_outcome_verdict
+from common.kc23_stats_common import print_gate_header, write_no_outcome_verdict
 
 ARMS = ["R1", "R3", "X1", "X2", "X3", "X4"]
 N_REALIZATIONS = 3

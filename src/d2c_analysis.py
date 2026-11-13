@@ -43,7 +43,7 @@ def paired(a, b, name, scale):
             "bca_lo": ci.low, "bca_hi": ci.high, "n_b_lower": int((d < 0).sum()), "p": p}
 
 
-from stats_lib import holm_array_cap_last as holm  # moved to src/stats_lib.py (refactor block 3)
+from common.stats_lib import holm_array_cap_last as holm  # moved to src/common/stats_lib.py (refactor block 3)
 
 
 def contrast(lo, hi):

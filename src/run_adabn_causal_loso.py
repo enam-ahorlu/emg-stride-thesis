@@ -42,7 +42,7 @@ from train_cnn_loso import (
     WindowsDataset, compute_train_norm, apply_norm, choose_val_subjects,
     evaluate, normalize_label_to_str, LABELS,
 )
-from cnn_architectures import build_model, count_params
+from common.cnn_architectures import build_model, count_params
 from run_cnn_arch_loso import train_fold
 
 LABEL_TO_IDX = {lab: i for i, lab in enumerate(LABELS)}

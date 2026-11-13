@@ -62,7 +62,7 @@ from train_cnn_loso import (
     WindowsDataset, compute_train_norm, apply_norm, choose_val_subjects,
     class_weights_from_y, evaluate, normalize_label_to_str, LABELS, augment_batch,
 )
-from cnn_architectures import build_model, count_params
+from common.cnn_architectures import build_model, count_params
 from run_deep_coral_cnn_loso import logits_feat, coral_loss
 
 LABEL_TO_IDX = {lab: i for i, lab in enumerate(LABELS)}
@@ -295,7 +295,7 @@ def main():
         torch.cuda.manual_seed_all(args.seed)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     out_dir = Path(args.out); out_dir.mkdir(parents=True, exist_ok=True)
-    from run_config_dump import dump_run_config       # plan Section 0 rule 3; a new file only, no existing output changes
+    from common.run_config_dump import dump_run_config       # plan Section 0 rule 3; a new file only, no existing output changes
     dump_run_config(out_dir, args, resolved_paths={"npz": args.npz, "meta": args.meta})
     csv_path = out_dir / "deep_coral_subjectwise.csv"
     al_path = out_dir / "alignment_subjectwise.csv"

@@ -31,7 +31,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from kc23_stats_common import (paired_test, holm, print_gate_header, read_subjectwise, require_complete,
+from common.kc23_stats_common import (paired_test, holm, print_gate_header, read_subjectwise, require_complete,
                                write_no_outcome_verdict)
 
 ROOT = Path(__file__).resolve().parents[1]

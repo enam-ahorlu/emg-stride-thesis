@@ -18,7 +18,7 @@ Built by IMPORTING, not copying, from:
                                    class_weights_from_y, compute_train_norm,
                                    apply_norm, WindowsDataset, evaluate,
                                    normalize_label_to_str
-  src/cnn_architectures.py         -- build_model, count_params
+  src/common/cnn_architectures.py         -- build_model, count_params
 
 The training loop is the D2c/D2e Deep CORAL loop's structure (same harness:
 resnet_se, channel dropout 0.2, GLOBAL normalization, batch 256, epochs 40,
@@ -78,7 +78,7 @@ from train_cnn_loso import (
     WindowsDataset, compute_train_norm, apply_norm, choose_val_subjects,
     class_weights_from_y, evaluate, normalize_label_to_str, LABELS, augment_batch,
 )
-from cnn_architectures import build_model, count_params
+from common.cnn_architectures import build_model, count_params
 from run_deep_coral_align_loso import embed, alignment_metrics, cv_bacc
 
 LABEL_TO_IDX = {lab: i for i, lab in enumerate(LABELS)}
@@ -397,7 +397,7 @@ def main():
         torch.cuda.manual_seed_all(args.seed)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     out_dir = Path(args.out); out_dir.mkdir(parents=True, exist_ok=True)
-    from run_config_dump import dump_run_config       # plan Section 0 rule 3: every arm writes run_config.json
+    from common.run_config_dump import dump_run_config       # plan Section 0 rule 3: every arm writes run_config.json
     dump_run_config(out_dir, args, resolved_paths={"npz": args.npz, "meta": args.meta})
     csv_path = out_dir / "adv_subjectwise.csv"
     al_path = out_dir / "alignment_subjectwise.csv"

@@ -174,7 +174,7 @@ def stage_cnn(args):
     from train_cnn_loso import (per_subject_zscore_3d, choose_val_subjects, normalize_label_to_str,
                                  WindowsDataset, LABELS as CNN_LABELS)
     from torch.utils.data import DataLoader
-    from cnn_architectures import build_model, count_params
+    from common.cnn_architectures import build_model, count_params
     from run_cnn_arch_loso import train_fold, evaluate_with_proba
 
     assert CNN_LABELS == LABELS

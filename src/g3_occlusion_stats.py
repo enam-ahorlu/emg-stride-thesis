@@ -135,7 +135,7 @@ def paired_row(label: str, cd: np.ndarray, base: np.ndarray) -> dict:
             "pos": int((d > 0).sum()), "neg": int((d < 0).sum())}
 
 
-from stats_lib import holm_rows_p as holm  # moved to src/stats_lib.py (refactor block 3)
+from common.stats_lib import holm_rows_p as holm  # moved to src/common/stats_lib.py (refactor block 3)
 
 
 def show(r: dict, scale: float = 1.0, unit: str = "") -> None:

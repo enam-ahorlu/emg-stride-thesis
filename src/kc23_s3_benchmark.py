@@ -32,7 +32,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from kc23_stats_common import write_no_outcome_verdict
+from common.kc23_stats_common import write_no_outcome_verdict
 
 ROOT = Path(__file__).resolve().parents[1]
 N_SUBJECTS = 40

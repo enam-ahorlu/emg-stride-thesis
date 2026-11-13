@@ -136,7 +136,7 @@ def test_x2_when_the_dip_is_smaller_than_two_points_even_if_significant():
 
 
 def test_x2_when_a_fall_of_two_points_or_more_is_not_significant():
-    from kc23_invariance_common import peak_then_fall
+    from common.kc23_invariance_common import peak_then_fall
     rng = np.random.default_rng(7)
     f1 = np.full((N, 5), 0.85) + rng.normal(0, 0.10, (N, 5))
     f1[:, 2] += 0.03                                     # a 3 pt bump in the mean, buried in fold-to-fold noise

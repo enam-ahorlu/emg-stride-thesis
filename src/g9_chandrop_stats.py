@@ -39,7 +39,7 @@ SIAT_SUBS = list(range(1, 41))
 EXT_SUBS = [156, 185, 186, 188, 189, 190, 191, 192, 193, 194]
 
 
-from stats_lib import d_paired_unguarded as d_paired  # moved to src/stats_lib.py (refactor block 3)
+from common.stats_lib import d_paired_unguarded as d_paired  # moved to src/common/stats_lib.py (refactor block 3)
 
 
 def row(comparison, a, b):

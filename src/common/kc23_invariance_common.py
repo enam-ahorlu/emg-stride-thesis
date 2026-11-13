@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-src/kc23_invariance_common.py
+src/common/kc23_invariance_common.py
 ===========================
 The statistics KC-D4 (T1 to T3) and KC-D6 (the manipulation gate and X1 to X4)
 share, written once so the two gates cannot drift apart. Added 26 September
@@ -25,11 +25,12 @@ Operationalisations (Enam, 26 September 2026; the plan's own wording is verbal):
   tracks invariance         the same, against the negated subject probe
 """
 from __future__ import annotations
+import sys as _sys; from pathlib import Path as _P; _sys.path.insert(0, str(_P(__file__).resolve().parents[1]))  # restructure: src on sys.path
 
 import numpy as np
 from scipy import stats
 
-from kc23_stats_common import page_trend_test
+from common.kc23_stats_common import page_trend_test
 
 ALPHA = 0.05
 

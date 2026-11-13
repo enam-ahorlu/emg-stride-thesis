@@ -128,7 +128,7 @@ def mean_pairwise_spearman(mat: np.ndarray) -> float:
     return float(np.nanmean(r[iu]))
 
 
-from stats_lib import mean_pairwise_corr_of_ranks as _corr_of_ranks  # moved to src/stats_lib.py (refactor block 10)
+from common.stats_lib import mean_pairwise_corr_of_ranks as _corr_of_ranks  # moved to src/common/stats_lib.py (refactor block 10)
 
 
 def within_subject_shuffle_null(mat: np.ndarray, n_perm=N_PERM, seed=SEED) -> np.ndarray:
@@ -145,7 +145,7 @@ def within_subject_shuffle_null(mat: np.ndarray, n_perm=N_PERM, seed=SEED) -> np
     return out
 
 
-from stats_lib import holm2  # moved to src/stats_lib.py (refactor block 3)
+from common.stats_lib import holm2  # moved to src/common/stats_lib.py (refactor block 3)
 
 
 def main() -> int:

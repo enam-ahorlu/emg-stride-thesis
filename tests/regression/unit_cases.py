@@ -83,7 +83,8 @@ def load_functions(path: Path, names: set[str]) -> dict:
     """Execute only a file's imports, literal constants and function/class definitions, so
     helpers can be taken from scripts that run their work at import time (no __main__ guard)."""
     tree = ast.parse(path.read_text(encoding="utf-8-sig"))
-    siblings = {p.stem for p in SRC.glob("*.py")}
+    siblings = {p.stem for p in SRC.rglob("*.py") if p.name != "__init__.py"}
+    siblings |= {p.name for p in SRC.iterdir() if p.is_dir() and (p / "__init__.py").exists()}   # role folders (restructure)
     ns = {"__name__": "_regress_" + path.stem, "__file__": str(path)}
     for node in tree.body:
         keep = False
@@ -92,7 +93,7 @@ def load_functions(path: Path, names: set[str]) -> dict:
         elif isinstance(node, ast.ImportFrom):
             mod = (node.module or "").split(".")[0]
             # stats_lib is a pure library (refactor block 3): its imports are safe to execute
-            keep = node.level == 0 and (mod not in siblings or mod == "stats_lib")
+            keep = node.level == 0 and (mod not in siblings or (node.module or "").split(".")[-1] == "stats_lib")
         elif isinstance(node, (ast.Assign, ast.AnnAssign)):
             keep = not any(isinstance(n, ast.Call) for n in ast.walk(node))
         elif isinstance(node, (ast.FunctionDef, ast.ClassDef)):
@@ -291,7 +292,7 @@ def group_torch(data_root):
     torch.set_num_threads(1)
     torch.use_deterministic_algorithms(True)
     import train_cnn_loso as tcn
-    import cnn_architectures as ca
+    import common.cnn_architectures as ca
     import run_cnn_arch_loso as rca
     out = {}
     _, X_env, meta = fixture_windows(data_root)
@@ -362,12 +363,12 @@ def group_stats(data_root):
         "page_trend_test": [lambda f: f(np.column_stack([b, (a + b) / 2, a]))],
     }
     out = {}
-    for path in sorted(SRC.glob("*.py")):
+    for path in sorted(p for p in SRC.rglob("*.py") if p.name != "__init__.py"):
         if path.stem == "stats_lib":
             continue          # the library itself is exercised through every call site below
         text = path.read_text(encoding="utf-8-sig")
         names = {n for n in STAT_NAMES
-                 if f"def {n}(" in text or re.search(rf"^from stats_lib import (?:{n}|\w+ as {n})\b", text, re.M)}
+                 if f"def {n}(" in text or re.search(rf"^from (?:common\.)?stats_lib import (?:{n}|\w+ as {n})\b", text, re.M)}
         if not names:
             continue
         funcs = load_functions(path, names)

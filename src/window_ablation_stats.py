@@ -115,16 +115,16 @@ def load_arm(dirname: str, model: str) -> np.ndarray:
 # --------------------------------------------------------------------------
 # Statistics
 # --------------------------------------------------------------------------
-from stats_lib import cohens_d_paired_zero_if_flat_raw as cohens_d_paired  # moved to src/stats_lib.py (refactor block 3)
+from common.stats_lib import cohens_d_paired_zero_if_flat_raw as cohens_d_paired  # moved to src/common/stats_lib.py (refactor block 3)
 
 
-from stats_lib import bca_ci_fixedseed_noguard as bca_ci  # moved to src/stats_lib.py (refactor block 3)
+from common.stats_lib import bca_ci_fixedseed_noguard as bca_ci  # moved to src/common/stats_lib.py (refactor block 3)
 
 
-from stats_lib import paired_test_basic as paired_test  # moved to src/stats_lib.py (refactor block 3)
+from common.stats_lib import paired_test_basic as paired_test  # moved to src/common/stats_lib.py (refactor block 3)
 
 
-from stats_lib import holm_rows_p_raw as holm  # moved to src/stats_lib.py (refactor block 3)
+from common.stats_lib import holm_rows_p_raw as holm  # moved to src/common/stats_lib.py (refactor block 3)
 
 
 # --------------------------------------------------------------------------

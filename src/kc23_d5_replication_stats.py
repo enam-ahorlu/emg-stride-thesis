@@ -42,7 +42,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from kc23_stats_common import print_gate_header, write_no_outcome_verdict
+from common.kc23_stats_common import print_gate_header, write_no_outcome_verdict
 
 N_SUBJECTS = 10
 SVM_ENABL3S = 0.657

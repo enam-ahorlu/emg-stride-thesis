@@ -28,7 +28,7 @@ from sklearn.ensemble import RandomForestClassifier
 
 from train_classical_loso import load_features_npz, encode_labels
 from run_streaming_norm_loso import per_subject_transductive
-from cnn_architectures import build_model
+from common.cnn_architectures import build_model
 
 
 def timed(fn, x, warmup, reps):

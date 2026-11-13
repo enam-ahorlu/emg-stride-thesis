@@ -31,9 +31,9 @@ def vec(aug):
     df = pd.read_csv(ROOT / f"results/cnn_aug_resnet_se_{aug}" / "cnn_arch_subjectwise.csv")
     return df.sort_values("subject")["f1_macro"].to_numpy(float)
 
-from stats_lib import d_paired_unguarded as d_paired  # moved to src/stats_lib.py (refactor block 3)
+from common.stats_lib import d_paired_unguarded as d_paired  # moved to src/common/stats_lib.py (refactor block 3)
 
-from stats_lib import bca_hashseed_np as bca  # moved to src/stats_lib.py (refactor block 3)
+from common.stats_lib import bca_hashseed_np as bca  # moved to src/common/stats_lib.py (refactor block 3)
 
 V = {a: vec(a) for a in AUGS}
 base = V["none"]

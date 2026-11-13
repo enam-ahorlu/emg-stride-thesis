@@ -56,7 +56,7 @@ def load(dirname: str) -> pd.Series:
     return df.set_index("subject")["f1_macro"].sort_index().rename(dirname)
 
 
-from stats_lib import holm2_primary_secondary as holm2  # moved to src/stats_lib.py (refactor block 3)
+from common.stats_lib import holm2_primary_secondary as holm2  # moved to src/common/stats_lib.py (refactor block 3)
 
 
 def contrast(base: pd.Series, cd: pd.Series, label: str) -> dict:

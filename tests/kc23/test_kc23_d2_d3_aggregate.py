@@ -19,7 +19,7 @@ import kc23_d2_reliance_stats as d2s
 import kc23_d3_aggregate as d3a
 import kc23_d3_axis_stats as d3s
 from kc23_fixtures import make_run
-from kc23_run_loader import load_run, reduction_factor
+from common.kc23_run_loader import load_run, reduction_factor
 
 LETTER_RE = re.compile(r"\*\*[^*\n]*:\s*[A-Za-z0-9][^*\n]*\*\*")
 

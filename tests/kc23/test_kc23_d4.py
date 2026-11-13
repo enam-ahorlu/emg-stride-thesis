@@ -82,13 +82,13 @@ def test_peak_at_the_lowest_dose_counts_as_peak_then_fall():
 
 def test_blocks_are_the_folds_not_the_realizations():
     # 3 blocks (the old design) could never exceed p = 1/6 for a perfect trend; 40 folds can be decisive
-    from kc23_invariance_common import page_falls
+    from common.kc23_invariance_common import page_falls
     perfect = np.tile(np.array([0.9, 0.8, 0.7, 0.6, 0.5]), (40, 1)) + np.random.default_rng(0).normal(0, 0.001, (40, 5))
     assert page_falls(perfect)["p"] < 1e-6 and page_falls(perfect)["n_blocks"] == 40
 
 
 def test_holm_across_the_two_meters_uses_the_subject_probe_adjusted_p():
-    from kc23_invariance_common import holm_adjust
+    from common.kc23_invariance_common import holm_adjust
     assert holm_adjust([0.01, 0.04]) == pytest.approx([0.02, 0.04])
     assert holm_adjust([0.04, 0.01]) == pytest.approx([0.04, 0.02])
 

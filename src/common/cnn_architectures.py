@@ -1,4 +1,4 @@
-# src/cnn_architectures.py
+# src/common/cnn_architectures.py
 # ---------------------------------------------------------------------------
 # Stronger-but-still-lightweight CNN baselines for the LOSO comparison.
 #

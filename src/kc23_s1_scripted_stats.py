@@ -53,7 +53,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from kc23_stats_common import paired_test, print_gate_header, require_complete, write_no_outcome_verdict
+from common.kc23_stats_common import paired_test, print_gate_header, require_complete, write_no_outcome_verdict
 from run_scripted_supervised import reproduction_gate, K_LIST
 
 ROOT = Path(__file__).resolve().parents[1]

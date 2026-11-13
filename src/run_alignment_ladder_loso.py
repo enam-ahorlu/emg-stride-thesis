@@ -146,7 +146,7 @@ def build_rungs_ext(y):
     return ext
 
 
-from stats_lib import cohens_d_paired_nan_if_flat as cohens_d_paired  # moved to src/stats_lib.py (refactor block 3)
+from common.stats_lib import cohens_d_paired_nan_if_flat as cohens_d_paired  # moved to src/common/stats_lib.py (refactor block 3)
 
 
 def run_rung(rung_id, X, y, subjects, out_dir, seed, inner_splits, verbose, subj_filter=None,

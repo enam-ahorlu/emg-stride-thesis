@@ -136,13 +136,13 @@ def short_vote_flags(trial, k):
     return flags
 
 
-from stats_lib import bca_ci_hashseed_dropnan as bca_ci  # moved to src/stats_lib.py (refactor block 3)
+from common.stats_lib import bca_ci_hashseed_dropnan as bca_ci  # moved to src/common/stats_lib.py (refactor block 3)
 
 
-from stats_lib import cohen_dz_dropnan as cohen_dz  # moved to src/stats_lib.py (refactor block 3)
+from common.stats_lib import cohen_dz_dropnan as cohen_dz  # moved to src/common/stats_lib.py (refactor block 3)
 
 
-from stats_lib import holm_array_pvals as holm  # moved to src/stats_lib.py (refactor block 3)
+from common.stats_lib import holm_array_pvals as holm  # moved to src/common/stats_lib.py (refactor block 3)
 
 
 # ----------------------------------------------------------------------------

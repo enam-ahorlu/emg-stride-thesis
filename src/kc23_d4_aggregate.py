@@ -28,7 +28,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from kc23_run_loader import load_run
+from common.kc23_run_loader import load_run
 
 SEEDS = [42, 7, 123]
 MPCHANDROP_DOSES = [0.40, 0.50, 0.60, 0.80, 1.00]

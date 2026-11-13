@@ -33,7 +33,7 @@ from train_cnn_loso import (
     class_weights_from_y, evaluate, normalize_label_to_str, LABELS,
     compute_train_norm, apply_norm, augment_batch,
 )
-from cnn_architectures import build_model, count_params, SEBlock1d
+from common.cnn_architectures import build_model, count_params, SEBlock1d
 
 LABEL_TO_IDX = {lab: i for i, lab in enumerate(LABELS)}
 
@@ -397,7 +397,7 @@ def main():
     csv_path = out_dir / "cnn_arch_subjectwise.csv"
 
     # B1 section 1.5: provenance. Guarded, additive, RNG-inert (asserted inside).
-    from run_config_dump import dump_run_config
+    from common.run_config_dump import dump_run_config
     dump_run_config(out_dir, args, resolved_paths={"npz": args.npz, "meta": args.meta})
 
     meta = pd.read_csv(args.meta); data = np.load(args.npz)

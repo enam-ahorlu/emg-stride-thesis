@@ -15,7 +15,7 @@ import pytest
 sys.path.insert(0, str((Path(__file__).resolve().parents[2] / "src")))
 from kc23_c3_tuning_stats import (classify_p, classify_n, classify_e, run, load_ensemble_column,
                                   FAMILY_DIRS, RESNET_CD_DIR, ENSEMBLE_COLUMN)
-from kc23_stats_common import read_subjectwise, require_complete
+from common.kc23_stats_common import read_subjectwise, require_complete
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 BEFORE_PERSUBJ = REPO_ROOT / "results/kc23_c3_before_persubj"

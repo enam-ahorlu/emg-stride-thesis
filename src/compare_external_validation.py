@@ -45,9 +45,9 @@ def vec(path_glob):
     assert p, f"no file matches {path_glob}"
     return f1_of(pd.read_csv(p[0]))
 
-from stats_lib import bca_hashseed_np as bca  # moved to src/stats_lib.py (refactor block 3)
+from common.stats_lib import bca_hashseed_np as bca  # moved to src/common/stats_lib.py (refactor block 3)
 
-from stats_lib import d_paired_unguarded as d_paired  # moved to src/stats_lib.py (refactor block 3)
+from common.stats_lib import d_paired_unguarded as d_paired  # moved to src/common/stats_lib.py (refactor block 3)
 
 SIAT = {
  "SVM": (vec("results/loso_freq_persubj/*SVM_nested_loso_subjectwise.csv"), vec("results/loso_freq/*SVM_nested_loso_subjectwise.csv")),

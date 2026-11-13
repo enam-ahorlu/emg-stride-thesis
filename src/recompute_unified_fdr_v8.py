@@ -65,7 +65,7 @@ def bh(p):
         prev = min(prev, p[i] * m / (m - rank)); out[i] = prev
     return out
 
-from stats_lib import holm_array as holm  # moved to src/stats_lib.py (refactor block 3)
+from common.stats_lib import holm_array as holm  # moved to src/common/stats_lib.py (refactor block 3)
 
 for name, mask in (("A_all_reported", df.reported), ("B_bearing", df.bears)):
     prev = pd.read_csv(os.path.join(OUT, "unified_fdr_family_v7_%s.csv" % name))

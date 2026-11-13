@@ -13,7 +13,10 @@ REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "src"))
 import train_classical_loso as t
 
-ENV = dict(os.environ, PYTHONPATH=str(REPO / "src"), CUDA_VISIBLE_DEVICES="-1", OMP_NUM_THREADS="1")
+# src/common is on the path too: the "old script" in the git-HEAD comparison below predates the src/common layout
+# and imports run_config_dump by its flat name
+ENV = dict(os.environ, PYTHONPATH=os.pathsep.join([str(REPO / "src"), str(REPO / "src" / "common")]),
+           CUDA_VISIBLE_DEVICES="-1", OMP_NUM_THREADS="1")
 
 
 def test_extended_grid_is_48_multiplicative_cells():

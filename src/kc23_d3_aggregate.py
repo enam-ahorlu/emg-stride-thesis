@@ -28,7 +28,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from kc23_run_loader import load_run
+from common.kc23_run_loader import load_run
 
 SEEDS = [42, 7, 123]
 ARMS = {   # arm -> (directory pattern, augmentation, expected kwargs)
@@ -49,7 +49,7 @@ def build(root: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
             d = root / pattern.format(seed=seed)
             r = load_run(d, instrumented=False, augmentation=aug, seed=seed, **kw)
             if arm in SIGMA:
-                from kc23_run_loader import read_config
+                from common.kc23_run_loader import read_config
                 sg = float(read_config(d).get("aug_sigma", -1))
                 if abs(sg - SIGMA[arm]) > 1e-9:
                     raise ValueError(f"{d.name}: aug_sigma={sg}, expected {SIGMA[arm]}")

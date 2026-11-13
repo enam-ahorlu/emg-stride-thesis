@@ -85,7 +85,7 @@ def paired(a: pd.Series, b: pd.Series, label: str) -> dict:
             "pos": int((d > 0).sum()), "neg": int((d < 0).sum())}
 
 
-from stats_lib import holm2  # moved to src/stats_lib.py (refactor block 3)
+from common.stats_lib import holm2  # moved to src/common/stats_lib.py (refactor block 3)
 
 
 def show(r: dict) -> None:

@@ -118,7 +118,7 @@ def run_smoke_fold(npz_path: Path, meta_path: Path, device: torch.device,
         WindowsDataset, per_subject_zscore_3d, choose_val_subjects,
         normalize_label_to_str, LABELS,
     )
-    from cnn_architectures import build_model
+    from common.cnn_architectures import build_model
     from run_cnn_arch_loso import train_fold, evaluate_with_proba, instrument_fold
     from torch.utils.data import DataLoader
     from sklearn.metrics import f1_score, balanced_accuracy_score

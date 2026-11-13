@@ -34,7 +34,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from kc23_stats_common import read_subjectwise, require_complete, print_gate_header, write_no_outcome_verdict
+from common.kc23_stats_common import read_subjectwise, require_complete, print_gate_header, write_no_outcome_verdict
 
 N_SUBJECTS = 10
 CENTERING_FRACTION = 0.5

@@ -54,8 +54,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from kc23_invariance_common import (ALPHA, holm_adjust, page_falls, peak_then_fall, tracks, tracks_invariance)
-from kc23_stats_common import print_gate_header, write_no_outcome_verdict
+from common.kc23_invariance_common import (ALPHA, holm_adjust, page_falls, peak_then_fall, tracks, tracks_invariance)
+from common.kc23_stats_common import print_gate_header, write_no_outcome_verdict
 
 MPCHANDROP_DOSES = [0.40, 0.50, 0.60, 0.80, 1.00]
 GAINJITTER_DOSES = [0.30, 0.40, 0.50, 0.80, 1.00]

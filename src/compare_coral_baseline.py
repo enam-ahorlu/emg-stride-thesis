@@ -31,7 +31,7 @@ def f1_of(df):
     return (df.sort_values(key[0]) if key else df)[c].to_numpy(float)
 def vec(g):
     p = sorted(ROOT.glob(g)); assert p, f"no file: {g}"; return f1_of(pd.read_csv(p[0]))
-from stats_lib import d_paired_unguarded as d_paired  # moved to src/stats_lib.py (refactor block 3)
+from common.stats_lib import d_paired_unguarded as d_paired  # moved to src/common/stats_lib.py (refactor block 3)
 
 D = {
  "SVM": dict(glob=vec("results/loso_freq/*SVM_nested_loso_subjectwise.csv"),

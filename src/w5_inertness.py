@@ -15,7 +15,7 @@ from __future__ import annotations
 import argparse, hashlib, json, random, sys
 import numpy as np
 import torch
-from cnn_architectures import build_model, count_params
+from common.cnn_architectures import build_model, count_params
 
 ARCHS = ["resnet", "resnet_se", "resnet_nores"]
 

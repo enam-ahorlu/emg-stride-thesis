@@ -168,7 +168,7 @@ On the `refactor` branch these can be changed freely; the constraint is on mergi
 ### 6.1 Duplication
 
 - 116 function names are defined in more than one file; 61 of those copies are AST-identical.
-- Statistics helpers were the worst case. Block 3 moved all 55 copies into `src/stats_lib.py` as 28
+- Statistics helpers were the worst case. Block 3 moved all 55 copies into `src/common/stats_lib.py` as 28
   behavioural variants (see `docs/REFACTOR_LOG.md`); the counts below describe the code before that:
   - `holm`: 16 copies in 11 variants; the two-test `holm2`: 5 more copies in 3 variants.
   - Bootstrap CIs (`bca_ci`, `bca`): 14 copies. Two seeding schemes coexist: a fixed seed (42, in
@@ -266,7 +266,7 @@ precision rule.
 |---|---|---|
 | 1 | Create the `refactor` worktree; write this map | done, 7 Nov 2026 |
 | 2 | Regression check (`tests/regression/`); baseline captured from `refactor-base`; check verified against planted changes | done, 7 Nov 2026 |
-| 3 | Statistics helpers: 55 copies into `src/stats_lib.py` as 28 variants, call sites import their own variant under the old name | done, 7 Nov 2026 |
+| 3 | Statistics helpers: 55 copies into `src/common/stats_lib.py` as 28 variants, call sites import their own variant under the old name | done, 7 Nov 2026 |
 | 4 | Feature extraction batched across windows, one shared FFT; byte-identical on the full set; full-extraction golden references captured first | done, 7 Nov 2026 |
 | 5 | Windowing in `preprocess_emg.window_trial`: arrays converted once and sliced per window (2.12 s to 0.61 s on subjects 1 to 3, byte-identical); the 1,805 against 1,804 window finding explained (label alignment ties, see `docs/REFACTOR_LOG.md`) and fixed with a stable sort, so preprocessing reproduces the published archive's windows | done, 8 Nov 2026 |
 | 6 | Bootstrap CIs: the five BCa variants in `stats_lib` draw their resamples as one array; random stream and results byte-identical; about 20 times faster per CI | done, 8 Nov 2026 |

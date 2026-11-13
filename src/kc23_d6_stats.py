@@ -21,7 +21,7 @@ Mode is chosen by the out_dir name (the queue passes only --out):
   *secondary*     d6_secondary.csv (ADV at its best lambda against R2, R10, R11; ADV-PS at each lambda against R2)
 
 Statistics (operationalised by Enam, 26 September 2026, matching KC-D4; see
-src/kc23_invariance_common.py). Matrices are (40 folds, knobs), realization-averaged
+src/common/kc23_invariance_common.py). Matrices are (40 folds, knobs), realization-averaged
 per fold, and the FOLDS are the Page blocks:
   the two invariance meters   the source-target domain probe and the unseen-subject probe
   meters fall / rise          Page trend across the knob, Holm-adjusted across the two meters
@@ -67,8 +67,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from kc23_invariance_common import (ALPHA, holm_adjust, page_falls, peak_then_fall, tracks, tracks_invariance)
-from kc23_stats_common import paired_test, print_gate_header, write_no_outcome_verdict
+from common.kc23_invariance_common import (ALPHA, holm_adjust, page_falls, peak_then_fall, tracks, tracks_invariance)
+from common.kc23_stats_common import paired_test, print_gate_header, write_no_outcome_verdict
 
 SANITY_PUBLISHED_F1 = 0.830
 SANITY_TOL = 0.015

@@ -36,7 +36,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from kc23_stats_common import print_gate_header
+from common.kc23_stats_common import print_gate_header
 
 TRANSITION_TYPES = [("LW", "SA"), ("SA", "LW"), ("LW", "SD"), ("SD", "LW")]  # WAK<->UPS, WAK<->DNS
 RETAINED_CODES = {"LW", "SA", "SD"}  # STDUP is not a transition endpoint (a sit-to-stand window, not a mode)

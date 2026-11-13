@@ -27,7 +27,7 @@ from torch.utils.data import Dataset, DataLoader
 from sklearn.metrics import accuracy_score, balanced_accuracy_score, f1_score
 from sklearn.model_selection import StratifiedKFold
 
-from cnn_architectures import build_model, count_params
+from common.cnn_architectures import build_model, count_params
 from train_cnn_loso import normalize_label_to_str, LABELS
 
 LABEL_TO_IDX = {lab: i for i, lab in enumerate(LABELS)}

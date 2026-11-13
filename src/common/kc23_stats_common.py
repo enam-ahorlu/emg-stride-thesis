@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-src/kc23_stats_common.py
+src/common/kc23_stats_common.py
 ======================
 Shared statistical primitives for every KC23 stage stats/gate script, so the
 paired-test machinery is written once and each stage script only encodes its
@@ -14,6 +14,7 @@ Exit-code convention every gate script in tests/kc23/ follows:
   20 ESCALATE (halt dependents; the stage's own docstring says which letters)
 """
 from __future__ import annotations
+import sys as _sys; from pathlib import Path as _P; _sys.path.insert(0, str(_P(__file__).resolve().parents[1]))  # restructure: src on sys.path
 
 import sys
 from pathlib import Path
@@ -26,16 +27,16 @@ SEED = 42
 N_BOOT = 10_000
 
 
-from stats_lib import cohens_d_paired_zero_if_flat as cohens_d_paired  # moved to src/stats_lib.py (refactor block 3)
+from common.stats_lib import cohens_d_paired_zero_if_flat as cohens_d_paired  # moved to src/common/stats_lib.py (refactor block 3)
 
 
-from stats_lib import bca_ci_fixedseed as bca_ci  # moved to src/stats_lib.py (refactor block 3)
+from common.stats_lib import bca_ci_fixedseed as bca_ci  # moved to src/common/stats_lib.py (refactor block 3)
 
 
-from stats_lib import paired_test_full as paired_test  # moved to src/stats_lib.py (refactor block 3)
+from common.stats_lib import paired_test_full as paired_test  # moved to src/common/stats_lib.py (refactor block 3)
 
 
-from stats_lib import holm_rows as holm  # moved to src/stats_lib.py (refactor block 3)
+from common.stats_lib import holm_rows as holm  # moved to src/common/stats_lib.py (refactor block 3)
 
 
 def tost_equivalence(a: np.ndarray, b: np.ndarray, bound_pp: float = 1.0, alpha: float = 0.05) -> dict:

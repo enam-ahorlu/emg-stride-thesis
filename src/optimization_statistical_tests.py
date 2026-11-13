@@ -35,7 +35,7 @@ RPT_DIR.mkdir(parents=True, exist_ok=True)
 # Wilcoxon signed-rank using scipy
 # ============================================================
 
-from stats_lib import wilcoxon_dict as wilcoxon_signed_rank  # moved to src/stats_lib.py (refactor block 3)
+from common.stats_lib import wilcoxon_dict as wilcoxon_signed_rank  # moved to src/common/stats_lib.py (refactor block 3)
 
 
 def cohen_d_paired(x, y):

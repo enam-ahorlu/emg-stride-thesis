@@ -35,7 +35,7 @@ from train_cnn_loso import (
     WindowsDataset, per_subject_zscore_3d, choose_val_subjects,
     class_weights_from_y, evaluate, normalize_label_to_str, LABELS, augment_batch,
 )
-from cnn_architectures import build_model
+from common.cnn_architectures import build_model
 
 LABEL_TO_IDX = {lab: i for i, lab in enumerate(LABELS)}
 

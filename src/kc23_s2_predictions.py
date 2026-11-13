@@ -98,7 +98,7 @@ def run_subject(heldout, X_feat, X_env, y, subjects, circuits, t_end_s, fs, mode
     from run_streaming_norm_loso import per_subject_transductive
     from run_buffer_composition import norm_2d, norm_3d
     from train_cnn_loso import per_subject_zscore_3d, choose_val_subjects
-    from cnn_architectures import build_model
+    from common.cnn_architectures import build_model
     from run_cnn_arch_loso import train_fold, evaluate_with_proba
     from torch.utils.data import DataLoader
     from train_cnn_loso import WindowsDataset

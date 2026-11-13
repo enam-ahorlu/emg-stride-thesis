@@ -416,3 +416,22 @@ and the worktree has no `.venv`, so the gate subprocess could not start. With a 
 pointing at the main venv (gitignored, a link only, nothing copied or installed) all 28 queue tests pass, including the two
 that need Windows. The count is 639 plus 8 skipped, not the 554 the map gave on 7 November, because `main`'s later commits
 added test files.
+
+## Restructure block R2: shared libraries into `src/common/` (13 November 2026)
+
+Moved `stats_lib`, `cnn_architectures`, `kc23_stats_common`, `kc23_run_loader`, `kc23_invariance_common` and
+`run_config_dump` into `src/common/` with `tools/restructure/apply_map.py` (plan: `docs/RESTRUCTURE_PLAN.md`; folder map:
+`docs/restructure/file_map_proposed.csv`). 91 files changed. Every importing script differs by its import line (and any
+`src/<name>.py` path in a comment); the moved scripts also had `parents[1]` changed to `parents[2]` where they locate the
+repository root (`run_config_dump`). Package folders have an empty `__init__.py`.
+
+Harness changes recorded as its interface contract requires: `tests/regression/unit_cases.py` scans `src` recursively
+(`rglob`), treats the role folders as project packages when deciding which imports to skip, and recognizes
+`from common.stats_lib import`; `run_regression.py` hashes `src` recursively. `tests/kc23/test_kc23_c3_grid.py` puts
+`src/common` on `PYTHONPATH` for its subprocesses, because its "old script" comparison runs a copy of
+`train_classical_loso.py` from before commit `d613a06`, which imports `run_config_dump` by its flat name.
+
+Checks: `tools/restructure/check_refs.py` reports 0 broken references and no root idiom off the repository root.
+Regression `standard` tier in the main venv: 26 of 26 comparisons against the golden references identical, none skipped;
+the comparisons with the published files are the same as in block R0. KC23 tests: 639 passed, 7 skipped, 1 failed, the
+failure being the git-HEAD comparison above; after the `PYTHONPATH` change `test_kc23_c3_grid.py` passes (6 of 6).

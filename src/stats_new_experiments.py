@@ -38,7 +38,7 @@ def f1_of(df):
     return (df.sort_values(key[0]) if key else df)[c].to_numpy(float)
 def vec(g):
     p=sorted(ROOT.glob(g)); assert p, f"no file: {g}"; return f1_of(pd.read_csv(p[0]))
-from stats_lib import bca_hashseed_np as bca  # moved to src/stats_lib.py (refactor block 3)
+from common.stats_lib import bca_hashseed_np as bca  # moved to src/common/stats_lib.py (refactor block 3)
 def dp(a,b): d=np.asarray(a,float)-np.asarray(b,float); return d.mean()/d.std(ddof=1)
 
 # ---- load vectors ----

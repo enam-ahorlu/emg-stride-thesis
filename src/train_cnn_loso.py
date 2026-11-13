@@ -367,7 +367,7 @@ def main():
 
     # B1 section 1.5: provenance (also closes the "external CNN runs saved no
     # config" gap for future ENABL3S runs). Guarded, additive, RNG-inert.
-    from run_config_dump import dump_run_config
+    from common.run_config_dump import dump_run_config
     dump_run_config(outdir, args, resolved_paths={"npz": args.npz, "meta": args.meta})
 
     stem = Path(args.npz).stem

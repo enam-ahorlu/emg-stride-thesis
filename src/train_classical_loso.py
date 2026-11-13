@@ -326,7 +326,7 @@ def main():
     out_dir.mkdir(parents=True, exist_ok=True)
 
     # B1 section 1.5: provenance. Guarded, additive, RNG-inert (asserted inside).
-    from run_config_dump import dump_run_config
+    from common.run_config_dump import dump_run_config
     dump_run_config(out_dir, args, resolved_paths={"features": args.features, "meta": args.meta})
 
 

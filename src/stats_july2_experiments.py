@@ -32,7 +32,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "figures/report_figs" / "new_experiments"; OUT.mkdir(parents=True, exist_ok=True)
 
 
-from stats_lib import bca_hashseed_np as bca  # moved to src/stats_lib.py (refactor block 3)
+from common.stats_lib import bca_hashseed_np as bca  # moved to src/common/stats_lib.py (refactor block 3)
 
 
 def dp(a, b):

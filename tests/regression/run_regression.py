@@ -183,7 +183,7 @@ def free_gb():
 def code_fingerprint():
     """sha256 over src/*.py in name order: identifies the code under test without needing git."""
     h = hashlib.sha256()
-    for p in sorted((REPO / "src").glob("*.py")):
+    for p in sorted((REPO / "src").rglob("*.py")):
         h.update(p.name.encode()); h.update(p.read_bytes())
     return h.hexdigest()
 

@@ -66,8 +66,8 @@ from scipy import stats
 
 from kc23_d1_aggregate import (ALL_CONTRAST_IDS, DESCRIPTIVE_CONTRASTS, HEADLINE_ARMS, NULL_CONTRASTS,
                                REGISTERED_BH_FAMILY)
-from kc23_stats_common import cohens_d_paired, bca_ci, tost_equivalence, print_gate_header
-from kc23_stats_common import write_no_outcome_verdict
+from common.kc23_stats_common import cohens_d_paired, bca_ci, tost_equivalence, print_gate_header
+from common.kc23_stats_common import write_no_outcome_verdict
 
 PUBLISHED_R2 = 0.8395
 PUBLISHED_R1 = 0.782
