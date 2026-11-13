@@ -1,9 +1,11 @@
 """Deep-tier figures (CD frontier): model comparison, CNN adaptation, ensemble combiners."""
+import sys as _sys; from pathlib import Path as _P; _sys.path.insert(0, str(_P(__file__).resolve().parents[1]))  # restructure: src on sys.path
 import matplotlib; matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from common.plot_theme import thesis_style
 import numpy as np, os
 OUT="figures/report_figs/new_experiments"; os.makedirs(OUT, exist_ok=True)
-plt.rcParams.update({"font.size":11,"axes.spines.top":False,"axes.spines.right":False,"figure.dpi":200})
+thesis_style()
 
 # ---- Fig 4.3: model comparison (ResNet-SE+CD 0.840, Ensemble 0.858) ----
 models=["LDA","SimpleEMG\nCNN","ResNet\n(no SE)","RF","SVM","ResNet-SE","Ensemble\n(best: soft)"]

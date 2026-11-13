@@ -1,11 +1,12 @@
+import sys as _sys; from pathlib import Path as _P; _sys.path.insert(0, str(_P(__file__).resolve().parents[1]))  # restructure: src on sys.path
 from pathlib import Path
 import json, numpy as np, pandas as pd
 import matplotlib; matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from common.plot_theme import thesis_style
 ROOT = Path(__file__).resolve().parents[2]
 OUT  = ROOT / "figures/report_figs" / "new_experiments"
-plt.rcParams.update({"font.size": 11, "axes.spines.top": False,
-                     "axes.spines.right": False, "figure.dpi": 200})
+thesis_style()
 ORANGE, LORANGE = "#e07b39", "#f0a860"
 BLUE,  LBLUE    = "#2e6f9e", "#8fb8de"
 GREEN, GREY     = "#3a923a", "#9e9e9e"

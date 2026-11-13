@@ -1,9 +1,11 @@
 """Deep-tier figures for Results: model comparison, CNN adaptation, and ensemble combiners."""
+import sys as _sys; from pathlib import Path as _P; _sys.path.insert(0, str(_P(__file__).resolve().parents[1]))  # restructure: src on sys.path
 import matplotlib; matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from common.plot_theme import thesis_style
 import numpy as np, os
 OUT="figures/report_figs/new_experiments"; os.makedirs(OUT, exist_ok=True)
-plt.rcParams.update({"font.size":11,"axes.spines.top":False,"axes.spines.right":False,"figure.dpi":200})
+thesis_style()
 
 # ---- Figure 4.20: overall model comparison (ensemble bar now the NEW best 0.815) ----
 models=["LDA","SimpleEMG\nCNN","ResNet\n(no SE)","RF","SVM","ResNet-SE","Ensemble\n(best: soft)"]

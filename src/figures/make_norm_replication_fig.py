@@ -1,7 +1,9 @@
+import sys as _sys; from pathlib import Path as _P; _sys.path.insert(0, str(_P(__file__).resolve().parents[1]))  # restructure: src on sys.path
 import matplotlib; matplotlib.use("Agg")
 import matplotlib.pyplot as plt, numpy as np, os
+from common.plot_theme import thesis_style
 OUT="figures/report_figs/new_experiments/frontier"; os.makedirs(OUT,exist_ok=True)
-plt.rcParams.update({"font.size":11,"axes.spines.top":False,"axes.spines.right":False,"figure.dpi":200})
+thesis_style()
 models=["SVM","RF","CNN","ResNet-SE"]
 SIAT_g=[0.708,0.722,0.682,0.703]; SIAT_p=[0.777,0.773,0.754,0.782]
 EN_g  =[0.554,0.525,0.387,0.476]; EN_p  =[0.657,0.636,0.556,0.565]

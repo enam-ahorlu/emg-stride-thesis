@@ -386,8 +386,8 @@ def phase4(agg, trans_rows):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    plt.rcParams.update({"font.size": 11, "axes.spines.top": False,
-                         "axes.spines.right": False, "figure.dpi": 200})
+    from common.plot_theme import thesis_style
+    thesis_style()
     COLORS = {25: "#e07b39", 50: "#c9457b", 100: "#2e6f9e"}
     variant = "probavg"
     a = agg[agg.variant == variant]

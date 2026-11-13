@@ -1,10 +1,12 @@
 """Frontier figures, ResNet-SE+CD (channel-dropout) as deep model of record.
 Models of record = SVM, RF, ResNet-SE+CD, soft-vote ensemble (SVM+ResNet-SE+CD)."""
+import sys as _sys; from pathlib import Path as _P; _sys.path.insert(0, str(_P(__file__).resolve().parents[1]))  # restructure: src on sys.path
 import matplotlib; matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from common.plot_theme import thesis_style
 import numpy as np, glob, os, csv, re
 OUT="figures/report_figs/new_experiments/frontier"; os.makedirs(OUT,exist_ok=True)
-plt.rcParams.update({"font.size":11,"axes.spines.top":False,"axes.spines.right":False,"figure.dpi":200})
+thesis_style()
 C={"SVM":"#e07b39","RF":"#f0a860","ResNet-SE+CD":"#2e6f9e","Ensemble":"#3a923a"}
 classes=["DNS","STDUP","UPS","WAK"]
 DPROB="results/ensemble_v2/proba_aug_chandrop"
