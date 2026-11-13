@@ -377,3 +377,42 @@ files: the CSVs identical; in each `*_outcome.json` one null mean differs in its
 libraries; the verdicts are identical in text but are reported as differing, because the worktree's
 checked-out copies have CRLF line endings and the scripts write LF (the harness compares Markdown
 line by line with the endings included). Nothing to change.
+
+## Main-venv baseline (13 November 2026, block R0)
+
+The environment of record: `C:\dev\emg-stride-thesis\.venv`, Python 3.14.0, numpy 2.4.1, pandas 2.3.3, scipy 1.17.0,
+scikit-learn 1.8.0, torch 2.10.0+cu126 (CPU only for the harness). The KC23 queue was paused (task Disabled, no project
+Python running), so nothing under `C:\dev\emg-stride-thesis` was written; the data archives were read only.
+
+Capture. A temporary worktree of `refactor-base` (`C:\dev\emg-stride-thesis-base`, detached at `008037b`) with
+`tests/regression` copied in, because the tag predates the harness. `run_regression.py capture --tier full`, with the
+low-memory cases rerun one group at a time once memory was free. All 21 cases captured; the references are in
+`_regress/golden/win32/` and the `win32` section of `tests/regression/golden_manifest.json` (the `linux` section is unchanged).
+`p9_attenuation_stats` took 864 s unrefactored in this venv (a normal capture, no pieces needed).
+
+Check. `run_regression.py check --tier full` on `refactor` at `ece64fe`: every comparison against the golden reference
+is IDENTICAL (40 of 40), including the four SVM LOSO folds, both full extractions and `preprocess_s1to3`.
+
+- `unit_stats` (block 6): identical. numpy 2.4.1 draws bounded integers from one continuous stream, as 2.2.6 did, so the
+  one-array bootstrap is exact here too.
+- `preprocess_s1to3` (block 5): identical to the unrefactored output. The stable sort changes nothing on Windows, as
+  expected: the Windows builds already broke the label-alignment ties in file order.
+
+Against the published files, the unrefactored code in this venv gives the same picture as the refactored code:
+
+- `extract_freq72`: BOUNDARY against the published Freq-72 matrix. 30,915 values differ, 25 of them flip at four decimals,
+  maximum difference 9.54e-07. The unrefactored capture shows the same, so it comes from the numerical libraries (the
+  published matrix was built earlier, with other library versions), not from the refactor.
+- `ensemble_v2_combine`: one value differs in its last digit (0.905356476576248 against 0.9053564765762481), within the rule.
+- `p9_attenuation_stats` outcome and verdict and the window-ablation verdict: the stale-label and stale-path differences
+  already recorded above (the committed text spells the pre-restructure paths). The numbers are identical.
+- The sandbox's 16th-digit null-mean differences in the `p2` and `p8` outcomes do not appear in this venv.
+
+KC23 tests (`python -m pytest tests/kc23`, main venv, on `ece64fe`): 639 passed, 8 skipped, 0 failed; the run took 616 s.
+pytest is not in the main venv and nothing may be installed there, so it was installed into a separate folder
+(`C:\dev\_pytest_tmp`) and put on `PYTHONPATH`; the venv itself is unchanged. The first run showed one failure,
+`test_run_gate_end_to_end_crash_script_returns_nonzero` (`[WinError 2]`): `kc23_queue.PYTHON` is `ROOT/.venv/Scripts/python.exe`
+and the worktree has no `.venv`, so the gate subprocess could not start. With a directory junction `.venv` in the worktree
+pointing at the main venv (gitignored, a link only, nothing copied or installed) all 28 queue tests pass, including the two
+that need Windows. The count is 639 plus 8 skipped, not the 554 the map gave on 7 November, because `main`'s later commits
+added test files.
