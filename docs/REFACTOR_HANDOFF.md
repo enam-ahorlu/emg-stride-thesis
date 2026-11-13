@@ -93,7 +93,7 @@ costs the queue nothing. Its local disk does not persist between sessions: expec
 
 1. Main-venv check and restructure: done (blocks R0 to R4, see the log).
 2. Block R5, justified merges only: shared result loaders into `src/common`, helpers shared by `train_classical_loso` and `train_classical_patched`, library parts of `train_cnn_loso`. Each needs a line-level read and a regression case that proves it.
-3. Merge `main` into `refactor`. `main` has six KC23 commits touching `src/kc23/queue/kc23_queue.py` (moved here from `src/kc23_queue.py`), adding `tests/kc23/test_kc23_queue_memory_guards.py` and status notes. Compare with line endings ignored (worktree CRLF, live LF). Rerun the regression check and the KC23 tests after it.
+3. Merge `main` into `refactor`. `main` has six KC23 commits touching `src/kc23/queue/kc23_queue.py` (now in `src/kc23/queue/`), adding `tests/kc23/test_kc23_queue_memory_guards.py` and status notes. Compare with line endings ignored (worktree CRLF, live LF). Rerun the regression check and the KC23 tests after it.
 4. Merge `refactor` into `main` with Enam's go-ahead, when KC23 has finished and the queue is not running. Afterwards reinstall the `KC23Queue` scheduled task from `scripts/kc23_queue_task.ps1`.
 
 ## Open decisions for Enam (not blocking the merge)

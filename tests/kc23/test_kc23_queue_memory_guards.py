@@ -1,4 +1,4 @@
-"""src/kc23_queue.py --cpu-slots 3 and 4 (8 November 2026) and the memory guards that go with them. The laptop has 15.7 GB of RAM
+"""src/kc23/queue/kc23_queue.py --cpu-slots 3 and 4 (8 November 2026) and the memory guards that go with them. The laptop has 15.7 GB of RAM
 shared with the desktop, the GPU job holds 1.4 to 2.8 GB of it (10 GB of commit at its peak), and Windows pages hard when too much is
 hot at once, so an extra heavy CPU job starts only when (1) RAM is available, (2) commit headroom is left, (3) the machine is not
 already reading pages back from disk, and one extra job at a time, a ramp apart. Everything is redirected into tmp_path."""
@@ -12,7 +12,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
-import kc23_queue as q
+import kc23.queue.kc23_queue as q
 
 PY = sys.executable
 
@@ -127,10 +127,10 @@ def test_the_real_readings_are_plausible_on_this_machine():
 
 
 def test_the_parser_takes_up_to_four_slots_and_no_more():
-    ok = subprocess.run([PY, str(ROOT / "src" / "kc23_queue.py"), "--cpu-slots", "4", "--dry-run"], capture_output=True, text=True,
+    ok = subprocess.run([PY, str(ROOT / "src" / "kc23" / "queue" / "kc23_queue.py"), "--cpu-slots", "4", "--dry-run"], capture_output=True, text=True,
                         cwd=str(ROOT))
     assert ok.returncode == 0, ok.stderr[-300:]
-    bad = subprocess.run([PY, str(ROOT / "src" / "kc23_queue.py"), "--cpu-slots", "5", "--dry-run"], capture_output=True, text=True,
+    bad = subprocess.run([PY, str(ROOT / "src" / "kc23" / "queue" / "kc23_queue.py"), "--cpu-slots", "5", "--dry-run"], capture_output=True, text=True,
                          cwd=str(ROOT))
     assert bad.returncode != 0
 

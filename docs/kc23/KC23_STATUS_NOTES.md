@@ -108,10 +108,10 @@ job: the SVM jobs hold only 0.07 to 0.45 GB hot (peak 1.17 GB while loading) but
 1.4 to 2.8 GB hot and promised 6.3 GB, 10 GB at its peak. About 7 GB of the working sets are desktop programs, among them the Claude
 app (1.7 GB), the Cowork virtual machine (vmmem, 2.1 GB hot, 4 GB commit), Edge webview (0.8 GB), Chrome, Dropbox, ChatGPT, Grammarly.
 A BELOW_NORMAL python took 2.6 to 8 s just to start on this loaded machine, so the extra slots run well below one full core.
-Change (commit f61852e): src/kc23_queue.py --cpu-slots takes 1 to 4; an extra slot opens only while available RAM is at least --min-free-gb,
+Change (commit f61852e): src/kc23/queue/kc23_queue.py --cpu-slots takes 1 to 4; an extra slot opens only while available RAM is at least --min-free-gb,
 commit headroom at least --min-commit-gb (3), the page-in rate under --max-pagein (1,500 pages/s, from typeperf), and one extra job
 starts at a time, --slot-ramp-min (30) apart; a reading that cannot be taken never blocks; the reason a job is held back is logged once.
-Task arguments now: `-u src/kc23_queue.py --redirect-output --cpu-slots 3 --min-free-gb 1.5` (the RAM figure lowered from 2.5 because the
+Task arguments now: `-u src/kc23/queue/kc23_queue.py --redirect-output --cpu-slots 3 --min-free-gb 1.5` (the RAM figure lowered from 2.5 because the
 paging and commit checks are the direct signals and available RAM idles at 1.5 to 1.8 GB with the desktop open). Runner restarted twice
 (PIDs 23264, 27332), jobs adopted, none lost. Memory trace: logs/kc23/memory_trace.csv, one row a minute (available, commit, pages in
 and out, job working sets, GPU), started 09:00, to compare against. Baselines before the third slot: SVM per subject 5.58 to 5.70 h per
@@ -119,7 +119,7 @@ subject, SVM global 5.87 h, D6 sfc rows 14,453 to 17,029 s. Revert: put `--cpu-s
 Stop-Process the runner, Start-ScheduledTask.
 Also seen on the first launch under the new setting: d6_advc_placeholder became runnable (all seven ADV marginal seed 42 rows are done) and failed
 in 5 s with exit 1, because its command is a comment ('#' is not a command); it is a marker for a manual step (run
-src/kc23_d6_advc_job_gen.py to append the ADV-C rows once ADV's collapse point is known, plan 6.2), not a fault in a job. The failure is
+src/kc23/jobgen/kc23_d6_advc_job_gen.py to append the ADV-C rows once ADV's collapse point is known, plan 6.2), not a fault in a job. The failure is
 recorded in queue_state.json; the runner will not retry it. Decision pending with Enam.
 
 Desktop programs closed, 8 November 2026 (Enam gave permission from his phone, session running on the laptop). Closed: Chrome (14 processes, one
@@ -132,7 +132,7 @@ CSV format (the first file, logs/kc23/memory_trace_first_try_bad_format.csv, has
 d6_advc_placeholder: Enam left the decision to me. Best course is to leave it. ADV-C's lambda_max is the ADV collapse point (plan,
 EXPERIMENT_PLAN_KC23_DEEP.md line 355: realization-mean F1 at least 2 pts below the ADV peak), a realization mean needs ADV at seeds 42, 7 and
 123, and seeds 7 and 123 only exist after the Stage 2 generator runs, which waits for d6_sfc_w1000_s42 and its gate. So the ADV-C generator
-(src/kc23_d6_advc_job_gen.py) runs after Stage 2, not now; the failed record of the marker is expected and harmless, and
+(src/kc23/jobgen/kc23_d6_advc_job_gen.py) runs after Stage 2, not now; the failed record of the marker is expected and harmless, and
 d6_stage2_placeholder will fail the same way when d6_sfc_w1000_s42 finishes. The Stage 2 generator, then the ADV-C generator, are mine to run
 at those points (each appends GPU rows to jobs/kc23_jobs_gpu.csv and needs a runner restart to be loaded).
 
