@@ -40,7 +40,8 @@ from scipy import stats
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from stats.window_ablation_stats import bca_ci, cohens_d_paired
+import sys as _sys; from pathlib import Path as _P; _sys.path.insert(0, str(_P(__file__).resolve().parents[1]))  # restructure: src on sys.path
+from common.stats_lib import bca_ci_fixedseed_noguard as bca_ci, cohens_d_paired_zero_if_flat_raw as cohens_d_paired
 
 
 def simple(d: str) -> pd.Series:

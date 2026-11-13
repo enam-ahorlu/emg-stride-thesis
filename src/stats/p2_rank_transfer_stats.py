@@ -39,7 +39,7 @@ from scipy import stats
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from stats.window_ablation_stats import bca_ci, cohens_d_paired  # verified in W-1
+from common.stats_lib import bca_ci_fixedseed_noguard as bca_ci, cohens_d_paired_zero_if_flat_raw as cohens_d_paired  # verified in W-1
 
 OUT = ROOT / "results/parity"
 OUT.mkdir(parents=True, exist_ok=True)

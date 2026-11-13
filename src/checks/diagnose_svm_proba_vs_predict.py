@@ -40,6 +40,7 @@ import pandas as pd
 from sklearn.svm import SVC
 from sklearn.metrics import f1_score
 
+import sys as _sys; from pathlib import Path as _P; _sys.path.insert(0, str(_P(__file__).resolve().parents[1]))  # restructure: src on sys.path
 from experiments.run_causal_ensemble import load_common, buffer_mask, WARMUP, SEED, ROOT, OUT
 from experiments.run_streaming_norm_loso import per_subject_transductive, normalise_test_subject
 

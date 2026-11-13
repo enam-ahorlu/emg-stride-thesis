@@ -13,6 +13,7 @@ reproduced number is not acceptable (run-to-run SD 0.47 pp).
 from __future__ import annotations
 import argparse, hashlib, json, sys
 import torch
+import sys as _sys; from pathlib import Path as _P; _sys.path.insert(0, str(_P(__file__).resolve().parents[1]))  # restructure: src on sys.path
 
 MODES = ["none", "gaussian", "chandrop", "timemask", "combined"]
 

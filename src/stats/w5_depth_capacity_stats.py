@@ -22,7 +22,7 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
-from stats.window_ablation_stats import bca_ci, cohens_d_paired, holm
+from common.stats_lib import bca_ci_fixedseed_noguard as bca_ci, cohens_d_paired_zero_if_flat_raw as cohens_d_paired, holm_rows_p_raw as holm
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "results/w5"; OUT.mkdir(parents=True, exist_ok=True)
@@ -63,14 +63,7 @@ def onesample(vec: np.ndarray, label: str) -> dict:
             "ci_low_pp": lo * 100, "ci_high_pp": hi * 100, "n": len(vec)}
 
 
-def paired(a, b, label) -> dict:
-    d = (a - b).to_numpy()
-    p = 1.0 if np.allclose(d, 0) else float(
-        stats.wilcoxon(a, b, zero_method="wilcox", alternative="two-sided").pvalue)
-    lo, hi = bca_ci(d)
-    return {"comparison": label, "delta_pp": float(d.mean() * 100), "p_raw": p,
-            "cohens_d": cohens_d_paired(a.to_numpy(), b.to_numpy()),
-            "ci_low_pp": lo * 100, "ci_high_pp": hi * 100, "n": len(a)}
+from common.paired_stats import paired_ci_row as paired  # shared (refactor block R11)
 
 
 def main() -> int:

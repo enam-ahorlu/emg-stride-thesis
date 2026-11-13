@@ -29,7 +29,9 @@ from scipy import stats
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from stats.window_ablation_stats import bca_ci, cohens_d_paired
+from functools import partial
+from common.paired_stats import load_subjectwise_f1
+from common.stats_lib import bca_ci_fixedseed_noguard as bca_ci, cohens_d_paired_zero_if_flat_raw as cohens_d_paired
 
 OUT = ROOT / "results/parity"
 OUT.mkdir(parents=True, exist_ok=True)
@@ -41,16 +43,7 @@ FLOOR_PP = 2.0
 TRAIN_X_PP = 3.0
 
 
-def load(dirname: str) -> pd.Series:
-    p = ROOT / dirname / "cnn_arch_subjectwise.csv"
-    if not p.exists():
-        sys.exit(f"missing {p} (has scripts/run_p5_p6.sh finished the subset arm?)")
-    df = pd.read_csv(p)
-    sc = "subject" if "subject" in df.columns else "heldout_subject"
-    df = df[[sc, "f1_macro"]].dropna().rename(columns={sc: "subject"})
-    if df["subject"].duplicated().any():
-        sys.exit(f"{p} has duplicated subjects; a --resume double-appended")
-    return df.set_index("subject")["f1_macro"].sort_index().rename(dirname)
+load = partial(load_subjectwise_f1, hint=" (has scripts/run_p5_p6.sh finished the subset arm?)")  # shared loader (refactor block R11)
 
 
 from common.stats_lib import holm2  # moved to src/common/stats_lib.py (refactor block 3)

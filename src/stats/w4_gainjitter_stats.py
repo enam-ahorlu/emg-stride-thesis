@@ -25,19 +25,12 @@ from scipy import stats
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from stats.window_ablation_stats import bca_ci, cohens_d_paired
+from functools import partial
+from common.paired_stats import load_subjectwise_f1
+from common.stats_lib import bca_ci_fixedseed_noguard as bca_ci, cohens_d_paired_zero_if_flat_raw as cohens_d_paired
 
 
-def load(d: str) -> pd.Series:
-    p = ROOT / d / "cnn_arch_subjectwise.csv"
-    if not p.exists():
-        sys.exit(f"missing {p}")
-    df = pd.read_csv(p)
-    if df["subject"].duplicated().any():
-        sys.exit(f"{p} has duplicated subjects; a --resume has double-appended")
-    if len(df) != 40:
-        print(f"WARNING: {d} has {len(df)} subjects, expected 40", file=sys.stderr)
-    return df.set_index("subject")["f1_macro"].sort_index()
+load = partial(load_subjectwise_f1, dropna=False, named=False, expect_n=40, n_policy="warn")  # shared loader (refactor block R11)
 
 
 def line(label: str, diff: np.ndarray, a: np.ndarray, b: np.ndarray) -> dict:

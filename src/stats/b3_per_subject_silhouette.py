@@ -43,7 +43,7 @@ from sklearn.metrics import silhouette_score
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from stats.analyze_between_subject_variance import load_data, RUNGS, stratified_subsample  # noqa: E402
-from stats.window_ablation_stats import bca_ci, cohens_d_paired  # noqa: E402
+from common.stats_lib import bca_ci_fixedseed_noguard as bca_ci, cohens_d_paired_zero_if_flat_raw as cohens_d_paired  # noqa: E402
 
 OUT = ROOT / "results/locus"
 OUT.mkdir(parents=True, exist_ok=True)

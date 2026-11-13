@@ -36,7 +36,9 @@ from scipy import stats
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from stats.window_ablation_stats import bca_ci, cohens_d_paired
+from functools import partial
+from common.paired_stats import load_subjectwise_f1
+from common.stats_lib import bca_ci_fixedseed_noguard as bca_ci, cohens_d_paired_zero_if_flat_raw as cohens_d_paired
 
 OUT = ROOT / "results/locus"
 OUT.mkdir(parents=True, exist_ok=True)
@@ -57,18 +59,7 @@ ARMS = [
 RATE_SWEEP_MP = {0.1: "results/cd_rate_p0.1", 0.2: "results/cd_rate_p0.2", 0.3: "results/cd_rate_p0.3"}
 
 
-def load(dirname: str) -> pd.Series:
-    p = ROOT / dirname / "cnn_arch_subjectwise.csv"
-    if not p.exists():
-        sys.exit(f"missing {p} (has run_p10 finished this arm?)")
-    df = pd.read_csv(p)
-    sc = "subject" if "subject" in df.columns else "heldout_subject"
-    df = df[[sc, "f1_macro"]].dropna().rename(columns={sc: "subject"})
-    if df["subject"].duplicated().any():
-        sys.exit(f"{p} has duplicated subjects; a --resume double-appended")
-    if df["subject"].nunique() != 40:
-        sys.exit(f"{p} has {df['subject'].nunique()} subjects, expected 40")
-    return df.set_index("subject")["f1_macro"].sort_index().rename(dirname)
+load = partial(load_subjectwise_f1, hint=" (has run_p10 finished this arm?)", expect_n=40)  # shared loader (refactor block R11)
 
 
 from common.stats_lib import holm_list as holm  # moved to src/common/stats_lib.py (refactor block 3)

@@ -25,6 +25,7 @@ from sklearn.manifold import TSNE
 from sklearn.metrics import silhouette_score
 from sklearn.preprocessing import StandardScaler
 
+import sys as _sys; from pathlib import Path as _P; _sys.path.insert(0, str(_P(__file__).resolve().parents[1]))  # restructure: src on sys.path
 from train.train_classical_loso import load_features_npz, encode_labels, per_subject_zscore
 from stats.analyze_between_subject_variance import (
     FEAT, META, LABELS, SEED, rung0_global_z, rung3_mean_scale, rung4_full_whiten_recolor,

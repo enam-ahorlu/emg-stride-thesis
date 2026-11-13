@@ -43,6 +43,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import StratifiedKFold, cross_val_score
 from sklearn.metrics import silhouette_score
 
+import sys as _sys; from pathlib import Path as _P; _sys.path.insert(0, str(_P(__file__).resolve().parents[1]))  # restructure: src on sys.path
 from stats.analyze_between_subject_variance import (
     load_data, rung0_global_z, rung3_mean_scale, rung4_full_whiten_recolor,
     sym_sqrt, sym_invsqrt, stratified_subsample, rbf_mmd2, median_heuristic_gamma,

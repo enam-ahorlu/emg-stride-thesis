@@ -35,21 +35,16 @@ from scipy import stats
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from stats.window_ablation_stats import bca_ci, cohens_d_paired, holm  # verified in W-1
+from functools import partial
+from common.paired_stats import load_subjectwise_f1
+from common.stats_lib import bca_ci_fixedseed_noguard as bca_ci, cohens_d_paired_zero_if_flat_raw as cohens_d_paired, holm_rows_p_raw as holm  # verified in W-1
 
 PUBLISHED_P02 = 0.8395     # results/cnn_aug_resnet_se_chandrop, the model of record
 REPRO_GATE_PP = 1.5        # R-1: ~3 sigma on a measured run-to-run SD of 0.47 pp
 MIN_MARGIN_PP = 3.0        # §4.3, revised 1 September after R-1
 
 
-def load(d: str) -> pd.Series:
-    p = ROOT / d / "cnn_arch_subjectwise.csv"
-    if not p.exists():
-        sys.exit(f"missing {p}")
-    df = pd.read_csv(p)
-    if df["subject"].duplicated().any():
-        sys.exit(f"{p} has duplicated subjects; a --resume has double-appended")
-    return df.set_index("subject")["f1_macro"].sort_index()
+load = partial(load_subjectwise_f1, dropna=False, named=False)  # shared loader (refactor block R11)
 
 
 def main() -> int:

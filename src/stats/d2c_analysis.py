@@ -25,25 +25,14 @@ PRIMARY = [("domain_probe_bacc", 2.0), ("class_probe_tgt_bacc", 1.0)]
 CHECKS = [("coral_rel", None), ("f1_macro", 0.5)]
 
 
-def load(lam):
-    d = Path(DIRS[lam])
-    f = pd.read_csv(d / "deep_coral_subjectwise.csv").drop_duplicates("subject", keep="last")
-    a = pd.read_csv(d / "alignment_subjectwise.csv").drop_duplicates("subject", keep="last")
-    m = f[["subject", "f1_macro"]].merge(a, on="subject")
-    if len(m) != 40:
-        raise SystemExit(f"{d}: {len(m)} complete folds, expected 40. Report the arm as unfinished.")
-    return m.sort_values("subject").reset_index(drop=True)
+def load(key):
+    return load_deep_coral_arm(DIRS[key])
 
 
-def paired(a, b, name, scale):
-    d = (b - a) * scale
-    p = wilcoxon(b, a).pvalue if np.any(d != 0) else 1.0
-    ci = bootstrap((d,), np.mean, method="BCa", n_resamples=10000, random_state=42).confidence_interval
-    return {"metric": name, "mean_a": a.mean(), "mean_b": b.mean(), "delta": d.mean(),
-            "dz": d.mean() / d.std(ddof=1) if d.std(ddof=1) > 0 else np.nan,
-            "bca_lo": ci.low, "bca_hi": ci.high, "n_b_lower": int((d < 0).sum()), "p": p}
+from common.paired_stats import paired_bca as paired  # shared (refactor block R11)
 
 
+from common.paired_stats import load_deep_coral_arm
 from common.stats_lib import holm_array_cap_last as holm  # moved to src/common/stats_lib.py (refactor block 3)
 
 
