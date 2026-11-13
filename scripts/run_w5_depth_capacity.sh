@@ -16,7 +16,7 @@ BASE="--norm-mode per_subject --epochs 40 --batch 512 --lr 1e-3 --patience 7 --v
 run () {  # $1 name  $2 widths  $3 bps  $4 augflags
   local name=$1 widths=$2 bps=$3 augf=$4
   echo "--- [$name] $(date -u +%FT%TZ)  widths=$widths bps=$bps  $augf ---" | tee -a "$LOG"
-  "$PY" -u src/run_cnn_arch_loso.py --npz $NPZ --meta $META --arch resnet_nores \
+  "$PY" -u src/experiments/run_cnn_arch_loso.py --npz $NPZ --meta $META --arch resnet_nores \
     --widths "$widths" --blocks-per-stage "$bps" $augf $BASE \
     --out "results/w5_$name" >> "$LOG" 2>&1
   local rc=$?; echo "[$name] exit $rc at $(date -u +%FT%TZ)" | tee -a "$LOG"
@@ -30,7 +30,7 @@ for sm in "shallow 48,96,192 1" "narrow 21,42,84 2"; do
   set -- $sm; nm=$1; w=$2; b=$3
   rm -rf "_w5_smoke_$nm"
   echo "--- [smoke $nm] $(date -u +%FT%TZ) ---" | tee -a "$LOG"
-  "$PY" -u src/run_cnn_arch_loso.py --npz $NPZ --meta $META --arch resnet_nores \
+  "$PY" -u src/experiments/run_cnn_arch_loso.py --npz $NPZ --meta $META --arch resnet_nores \
     --widths "$w" --blocks-per-stage "$b" --augmentation none --norm-mode per_subject \
     --epochs 3 --batch 512 --lr 1e-3 --patience 7 --val-frac 0.15 --seed 42 --resume \
     --heldout 1 --out "_w5_smoke_$nm" >> "$LOG" 2>&1
@@ -46,5 +46,5 @@ run narrow_noaug     "21,42,84"  2 "--augmentation none"
 run narrow_chandrop  "21,42,84"  2 "--augmentation chandrop --aug-chandrop-p 0.2"
 
 echo "--- [analysis] $(date -u +%FT%TZ) ---" | tee -a "$LOG"
-"$PY" -u src/w5_depth_capacity_stats.py 2>&1 | tee -a "$LOG"
+"$PY" -u src/stats/w5_depth_capacity_stats.py 2>&1 | tee -a "$LOG"
 echo "==== W-5 END $(date -u +%FT%TZ) ====" | tee -a "$LOG"

@@ -34,32 +34,32 @@ LETTER_RE = re.compile(r"\*\*[^*\n]*:\s*[A-Za-z0-9][^*\n]*\*\*")
 
 # script -> argv (after the script path), {out} is the output dir under the sandbox
 SCRIPTS = {
-    "src/kc23_c1_nested_selection.py": [],
-    "src/kc23_c2_whitening_stats.py": ["--out", "{out}"],
-    "src/kc23_c3_merge_proba.py": ["--out", "{out}"],
-    "src/kc23_c3_tuning_stats.py": ["--out", "{out}"],
-    "src/kc23_c4_extract_rich.py": ["--out", "{out}"],
-    "src/kc23_c4_feature_stats.py": ["--out", "{out}"],
-    "src/kc23_c5_leak_stats.py": ["--out", "{out}"],
-    "src/kc23_c6_ladder_stats.py": ["--out", "{out}"],
-    "src/kc23_d1_aggregate.py": ["--root", ".", "--out", "{out}"],
-    "src/kc23_d1_replicate_stats.py": ["--out", "{out}"],
-    "src/kc23_d2_reliance_stats.py": ["--out", "{out}"],
-    "src/kc23_d3_axis_stats.py": ["--out", "{out}"],
-    "src/kc23_d4_invariance_stats.py": ["--out", "{out}"],
-    "src/kc23_d5_aggregate.py": ["--root", ".", "--out", "{out}"],
-    "src/kc23_d5_replication_stats.py": ["--out", "{out}"],
-    "src/kc23_d6_aggregate.py": ["--root", ".", "--out", "{out}"],
-    "src/kc23_d6_stats.py": ["--out", "{out}"],
-    "src/kc23_s1_scripted_stats.py": ["--out", "{out}"],
-    "src/kc23_s2_f0_feasibility.py": ["--out", "{out}", "--root", "nowhere"],
-    "src/kc23_s2_transition_table.py": ["--root", "nowhere", "--out", "{out}"],
-    "src/kc23_s2_transitions.py": ["--out", "{out}", "--preds-dir", "nowhere", "--table", "nowhere/t.csv"],
-    "src/kc23_s2_predictions.py": ["--root", ".", "--out", "{out}"],
-    "src/kc23_s3_inventory.py": ["--out", "{out}"],
+    "src/kc23/stats/kc23_c1_nested_selection.py": [],
+    "src/kc23/stats/kc23_c2_whitening_stats.py": ["--out", "{out}"],
+    "src/kc23/stats/kc23_c3_merge_proba.py": ["--out", "{out}"],
+    "src/kc23/stats/kc23_c3_tuning_stats.py": ["--out", "{out}"],
+    "src/kc23/stats/kc23_c4_extract_rich.py": ["--out", "{out}"],
+    "src/kc23/stats/kc23_c4_feature_stats.py": ["--out", "{out}"],
+    "src/kc23/stats/kc23_c5_leak_stats.py": ["--out", "{out}"],
+    "src/kc23/stats/kc23_c6_ladder_stats.py": ["--out", "{out}"],
+    "src/kc23/stats/kc23_d1_aggregate.py": ["--root", ".", "--out", "{out}"],
+    "src/kc23/stats/kc23_d1_replicate_stats.py": ["--out", "{out}"],
+    "src/kc23/stats/kc23_d2_reliance_stats.py": ["--out", "{out}"],
+    "src/kc23/stats/kc23_d3_axis_stats.py": ["--out", "{out}"],
+    "src/kc23/stats/kc23_d4_invariance_stats.py": ["--out", "{out}"],
+    "src/kc23/stats/kc23_d5_aggregate.py": ["--root", ".", "--out", "{out}"],
+    "src/kc23/stats/kc23_d5_replication_stats.py": ["--out", "{out}"],
+    "src/kc23/stats/kc23_d6_aggregate.py": ["--root", ".", "--out", "{out}"],
+    "src/kc23/stats/kc23_d6_stats.py": ["--out", "{out}"],
+    "src/kc23/stats/kc23_s1_scripted_stats.py": ["--out", "{out}"],
+    "src/kc23/stats/kc23_s2_f0_feasibility.py": ["--out", "{out}", "--root", "nowhere"],
+    "src/kc23/stats/kc23_s2_transition_table.py": ["--root", "nowhere", "--out", "{out}"],
+    "src/kc23/stats/kc23_s2_transitions.py": ["--out", "{out}", "--preds-dir", "nowhere", "--table", "nowhere/t.csv"],
+    "src/kc23/stats/kc23_s2_predictions.py": ["--root", ".", "--out", "{out}"],
+    "src/kc23/stats/kc23_s3_inventory.py": ["--out", "{out}"],
 }
 # d6_stats dispatches on the out_dir NAME; run it under both names it serves
-OUT_NAMES = {"src/kc23_d6_stats.py": ["results/kc23_d6_sanity_check", "results/kc23_d6_manipulation_check"]}
+OUT_NAMES = {"src/kc23/stats/kc23_d6_stats.py": ["results/kc23_d6_sanity_check", "results/kc23_d6_manipulation_check"]}
 
 
 def _cases():

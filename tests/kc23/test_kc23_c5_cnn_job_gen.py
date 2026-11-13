@@ -1,4 +1,4 @@
-"""Synthetic-classical-output tests for src/kc23_c5_cnn_job_gen.py (C5.3's
+"""Synthetic-classical-output tests for src/kc23/jobgen/kc23_c5_cnn_job_gen.py (C5.3's
 SimpleEMGCNN B/I-at-the-plateau-guard rows): read_g_star() reads a synthetic
 C5_decomposition.csv correctly, build_rows()/append_rows() generate exactly
 the right rows, idempotently, and g_star=None (L3) appends nothing."""
@@ -8,8 +8,8 @@ from pathlib import Path
 import pandas as pd
 
 sys.path.insert(0, str((Path(__file__).resolve().parents[2] / "src")))
-from kc23_c5_cnn_job_gen import read_g_star, build_rows, append_rows, main
-import kc23_c5_cnn_job_gen as mod
+from kc23.jobgen.kc23_c5_cnn_job_gen import read_g_star, build_rows, append_rows, main
+import kc23.jobgen.kc23_c5_cnn_job_gen as mod
 
 
 def _decomposition_csv(tmp_path, g_star):
@@ -61,7 +61,7 @@ def test_main_no_plateau_appends_nothing(tmp_path, monkeypatch, capsys):
     pd.DataFrame([{"g_star": None}]).to_csv(dcsv, index=False)
     gpu_csv = tmp_path / "jobs/kc23_jobs_gpu.csv"
     gpu_csv.parent.mkdir(parents=True, exist_ok=True)
-    monkeypatch.setattr(sys, "argv", ["src/kc23_c5_cnn_job_gen.py", "--decomposition-csv", str(dcsv),
+    monkeypatch.setattr(sys, "argv", ["src/kc23/jobgen/kc23_c5_cnn_job_gen.py", "--decomposition-csv", str(dcsv),
                                       "--gpu-csv", str(gpu_csv)])
     rc = main()
     assert rc == 0
@@ -74,7 +74,7 @@ def test_main_with_plateau_appends_two_rows(tmp_path, monkeypatch):
     gpu_csv.parent.mkdir(parents=True, exist_ok=True)
     gpu_csv.write_text("job_id,stage,seed,command,out_dir,depends_on,gate_script,expected_outputs\n",
                       encoding="utf-8")
-    monkeypatch.setattr(sys, "argv", ["src/kc23_c5_cnn_job_gen.py", "--decomposition-csv", str(dcsv),
+    monkeypatch.setattr(sys, "argv", ["src/kc23/jobgen/kc23_c5_cnn_job_gen.py", "--decomposition-csv", str(dcsv),
                                       "--gpu-csv", str(gpu_csv)])
     rc = main()
     assert rc == 0

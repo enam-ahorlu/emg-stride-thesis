@@ -1,4 +1,4 @@
-"""Synthetic tests for src/kc23_c3_merge_proba.py: the KC-C3 ensemble data-prep step."""
+"""Synthetic tests for src/kc23/stats/kc23_c3_merge_proba.py: the KC-C3 ensemble data-prep step."""
 import sys
 from pathlib import Path
 
@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 
 sys.path.insert(0, str((Path(__file__).resolve().parents[2] / "src")))
-from kc23_c3_merge_proba import merge
+from kc23.stats.kc23_c3_merge_proba import merge
 
 
 def _write_npz_set(d: Path, model: str, n_subjects: int):
@@ -51,7 +51,7 @@ def test_merge_raises_on_missing_svm(tmp_path):
 
 
 def test_merge_warns_on_mismatched_counts(tmp_path, capsys):
-    import kc23_c3_merge_proba as mod
+    import kc23.stats.kc23_c3_merge_proba as mod
     new_svm = tmp_path / "new_svm"
     published = tmp_path / "published"
     _write_npz_set(new_svm, "SVM", 39)  # one short

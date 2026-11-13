@@ -15,7 +15,7 @@ import pytest
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "src"))
-import kc23_queue as q
+import kc23.queue.kc23_queue as q
 
 HARNESS = Path(__file__).resolve().parent / "hardening_harness.py"
 WIN = os.name == "nt"
@@ -149,7 +149,7 @@ def test_a_console_less_runner_and_its_job_survive_closing_any_terminal(tmp_path
 def test_the_redirected_runner_ignores_ctrl_c_and_ctrl_break(tmp_path):
     code = ("import sys, signal, time\n"
             f"sys.path.insert(0, r'{REPO / 'src'}')\n"
-            "import kc23_queue as q\nfrom pathlib import Path\n"
+            "import kc23.queue.kc23_queue as q\nfrom pathlib import Path\n"
             f"q.LOG_DIR = Path(r'{tmp_path}')\nq.redirect_output_and_ignore_console_signals()\n"
             "signal.raise_signal(signal.SIGINT)\nsignal.raise_signal(signal.SIGBREAK)\nprint('still here', flush=True)\n")
     r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=60)
@@ -158,7 +158,7 @@ def test_the_redirected_runner_ignores_ctrl_c_and_ctrl_break(tmp_path):
 
 
 def test_without_the_flag_ctrl_c_still_stops_a_runner_started_by_hand():
-    code = ("import signal, sys\nsys.path.insert(0, r'%s')\nimport kc23_queue\n"
+    code = ("import signal, sys\nsys.path.insert(0, r'%s')\nimport kc23.queue.kc23_queue\n"
             "try:\n    signal.raise_signal(signal.SIGINT)\nexcept KeyboardInterrupt:\n    print('interrupted')\n" % (REPO / "src"))
     r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=60)
     assert "interrupted" in r.stdout

@@ -5,7 +5,7 @@ src/common/kc23_stats_common.py
 Shared statistical primitives for every KC23 stage stats/gate script, so the
 paired-test machinery is written once and each stage script only encodes its
 own outcome grid. Conventions match the codebase's existing house style
-(src/window_ablation_stats.py: paired Wilcoxon, paired Cohen's dz, BCa bootstrap
+(src/stats/window_ablation_stats.py: paired Wilcoxon, paired Cohen's dz, BCa bootstrap
 10,000 resamples, Holm within a family).
 
 Exit-code convention every gate script in tests/kc23/ follows:

@@ -10,10 +10,10 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str((Path(__file__).resolve().parents[2] / "src")))
-import kc23_d6_aggregate as agg
-import kc23_d6_advc_job_gen as advc
-import kc23_d6_cdan_job_gen as cdan
-import kc23_d6_retry_job_gen as retry
+import kc23.stats.kc23_d6_aggregate as agg
+import kc23.jobgen.kc23_d6_advc_job_gen as advc
+import kc23.jobgen.kc23_d6_cdan_job_gen as cdan
+import kc23.jobgen.kc23_d6_retry_job_gen as retry
 from test_kc23_d6 import make_arm
 from test_kc23_d6_mechanism import ADV_F1, KNOBS, SEEDS, build_adv
 
@@ -42,7 +42,7 @@ def test_advc_rows_at_the_collapse_and_the_next_value_up_with_the_oracle_flag(tm
     build_adv(tmp_path)
     gpu, cpu = tmp_path / "gpu.csv", tmp_path / "cpu.csv"
     _csv(gpu); _csv(cpu)
-    r = _run("src/kc23_d6_advc_job_gen.py", "--root", str(tmp_path), "--gpu-csv", str(gpu), "--cpu-csv", str(cpu))
+    r = _run("src/kc23/jobgen/kc23_d6_advc_job_gen.py", "--root", str(tmp_path), "--gpu-csv", str(gpu), "--cpu-csv", str(cpu))
     assert r.returncode == 0 and "collapse at 1, next value up 3: 6 ADV-C rows" in r.stdout
     rows = _rows(gpu)
     assert sorted(rows) == sorted(f"d6_advc_l{k}_s{sd}" for k in (1, 3) for sd in SEEDS)
@@ -55,14 +55,14 @@ def test_advc_rows_at_the_collapse_and_the_next_value_up_with_the_oracle_flag(tm
     assert set(light) == {"d6_mechanism_check", "d6_secondary_check"}
     assert set(light["d6_mechanism_check"]["depends_on"].split(";")) == set(rows)
     assert light["d6_mechanism_check"]["light"] == "1" and light["d6_mechanism_check"]["expected_outputs"] == "*_VERDICT.md|LETTER"
-    assert light["d6_mechanism_check"]["gate_script"] == "src/kc23_d6_stats.py"
+    assert light["d6_mechanism_check"]["gate_script"] == "src/kc23/stats/kc23_d6_stats.py"
 
 
 def test_advc_no_collapse_appends_no_advc_row_and_says_so_but_still_queues_the_check(tmp_path):
     build_adv(tmp_path, f1s=[0.80, 0.82, 0.84, 0.85, 0.86, 0.86, 0.855])
     gpu, cpu = tmp_path / "gpu.csv", tmp_path / "cpu.csv"
     _csv(gpu); _csv(cpu)
-    r = _run("src/kc23_d6_advc_job_gen.py", "--root", str(tmp_path), "--gpu-csv", str(gpu), "--cpu-csv", str(cpu))
+    r = _run("src/kc23/jobgen/kc23_d6_advc_job_gen.py", "--root", str(tmp_path), "--gpu-csv", str(gpu), "--cpu-csv", str(cpu))
     assert r.returncode == 0 and "NO COLLAPSE" in r.stdout and "ADV-C is not run" in r.stdout
     assert _rows(gpu) == {} and "d6_mechanism_check" in _rows(cpu)
 
@@ -72,7 +72,7 @@ def test_advc_generator_is_idempotent(tmp_path):
     gpu, cpu = tmp_path / "gpu.csv", tmp_path / "cpu.csv"
     _csv(gpu); _csv(cpu)
     for _ in range(2):
-        _run("src/kc23_d6_advc_job_gen.py", "--root", str(tmp_path), "--gpu-csv", str(gpu), "--cpu-csv", str(cpu))
+        _run("src/kc23/jobgen/kc23_d6_advc_job_gen.py", "--root", str(tmp_path), "--gpu-csv", str(gpu), "--cpu-csv", str(cpu))
     assert len(_rows(gpu)) == 6 and len(list(csv.DictReader(open(cpu, newline="", encoding="utf-8")))) == 2
 
 
@@ -80,7 +80,7 @@ def test_advc_generator_cannot_plan_from_an_incomplete_adv_and_appends_nothing(t
     build_adv(tmp_path, seeds=[42])
     gpu, cpu = tmp_path / "gpu.csv", tmp_path / "cpu.csv"
     _csv(gpu); _csv(cpu)
-    r = _run("src/kc23_d6_advc_job_gen.py", "--root", str(tmp_path), "--gpu-csv", str(gpu), "--cpu-csv", str(cpu))
+    r = _run("src/kc23/jobgen/kc23_d6_advc_job_gen.py", "--root", str(tmp_path), "--gpu-csv", str(gpu), "--cpu-csv", str(cpu))
     assert r.returncode == 2 and _rows(gpu) == {} and _rows(cpu) == {}
 
 
@@ -91,7 +91,7 @@ def test_advc_generator_refuses_while_an_adv_arm_diverged_without_a_retry(tmp_pa
                      loss=0.5 if i < 6 else 1.7)
     gpu, cpu = tmp_path / "gpu.csv", tmp_path / "cpu.csv"
     _csv(gpu); _csv(cpu)
-    r = _run("src/kc23_d6_advc_job_gen.py", "--root", str(tmp_path), "--gpu-csv", str(gpu), "--cpu-csv", str(cpu))
+    r = _run("src/kc23/jobgen/kc23_d6_advc_job_gen.py", "--root", str(tmp_path), "--gpu-csv", str(gpu), "--cpu-csv", str(cpu))
     assert r.returncode == 2 and "retry" in r.stderr
 
 
@@ -109,7 +109,7 @@ def test_cdan_rows_only_after_c_m1_without_the_oracle_flag(tmp_path):
     _mech_check(tmp_path, "- **mechanism: C-M1**")
     gpu, cpu = tmp_path / "gpu.csv", tmp_path / "cpu.csv"
     _csv(gpu); _csv(cpu)
-    r = _run("src/kc23_d6_cdan_job_gen.py", "--root", str(tmp_path), "--gpu-csv", str(gpu), "--cpu-csv", str(cpu))
+    r = _run("src/kc23/jobgen/kc23_d6_cdan_job_gen.py", "--root", str(tmp_path), "--gpu-csv", str(gpu), "--cpu-csv", str(cpu))
     assert r.returncode == 0 and "6 ADV-CDAN rows at lambda_max [1, 3]" in r.stdout
     rows = _rows(gpu)
     assert sorted(rows) == sorted(f"d6_cdan_l{k}_s{sd}" for k in (1, 3) for sd in SEEDS)
@@ -127,18 +127,18 @@ def test_cdan_is_not_run_unless_advc_landed_c_m1(tmp_path, line, phrase):
     _mech_check(tmp_path, line)
     gpu, cpu = tmp_path / "gpu.csv", tmp_path / "cpu.csv"
     _csv(gpu); _csv(cpu)
-    r = _run("src/kc23_d6_cdan_job_gen.py", "--root", str(tmp_path), "--gpu-csv", str(gpu), "--cpu-csv", str(cpu))
+    r = _run("src/kc23/jobgen/kc23_d6_cdan_job_gen.py", "--root", str(tmp_path), "--gpu-csv", str(gpu), "--cpu-csv", str(cpu))
     assert r.returncode == 0 and phrase in r.stdout and _rows(gpu) == {} and _rows(cpu) == {}
 
 
 def test_cdan_cannot_decide_without_a_mechanism_verdict_or_letter(tmp_path):
     gpu, cpu = tmp_path / "gpu.csv", tmp_path / "cpu.csv"
     _csv(gpu); _csv(cpu)
-    assert _run("src/kc23_d6_cdan_job_gen.py", "--root", str(tmp_path), "--gpu-csv", str(gpu), "--cpu-csv", str(cpu)).returncode == 2
+    assert _run("src/kc23/jobgen/kc23_d6_cdan_job_gen.py", "--root", str(tmp_path), "--gpu-csv", str(gpu), "--cpu-csv", str(cpu)).returncode == 2
     d = tmp_path / "results/kc23_d6_mechanism_check"
     d.mkdir(parents=True)
     (d / "D6_VERDICT.md").write_text("# KC-D6 verdict\n\nNO OUTCOME COMPUTED. x\n", encoding="utf-8")
-    assert _run("src/kc23_d6_cdan_job_gen.py", "--root", str(tmp_path), "--gpu-csv", str(gpu), "--cpu-csv", str(cpu)).returncode == 2
+    assert _run("src/kc23/jobgen/kc23_d6_cdan_job_gen.py", "--root", str(tmp_path), "--gpu-csv", str(gpu), "--cpu-csv", str(cpu)).returncode == 2
     assert _rows(gpu) == {}
 
 
@@ -147,7 +147,7 @@ def test_cdan_generator_is_idempotent(tmp_path):
     gpu, cpu = tmp_path / "gpu.csv", tmp_path / "cpu.csv"
     _csv(gpu); _csv(cpu)
     for _ in range(2):
-        _run("src/kc23_d6_cdan_job_gen.py", "--root", str(tmp_path), "--gpu-csv", str(gpu), "--cpu-csv", str(cpu))
+        _run("src/kc23/jobgen/kc23_d6_cdan_job_gen.py", "--root", str(tmp_path), "--gpu-csv", str(gpu), "--cpu-csv", str(cpu))
     assert len(_rows(gpu)) == 6 and len(_rows(cpu)) == 1
 
 
@@ -163,7 +163,7 @@ def test_a_diverged_arm_gets_one_retry_row_with_grad_clip_5(tmp_path):
     _diverging(tmp_path)
     gpu = tmp_path / "gpu.csv"
     _csv(gpu)
-    r = _run("src/kc23_d6_retry_job_gen.py", "--root", str(tmp_path), "--families", "adv_marginal", "--seeds", "42", "--gpu-csv", str(gpu))
+    r = _run("src/kc23/jobgen/kc23_d6_retry_job_gen.py", "--root", str(tmp_path), "--families", "adv_marginal", "--seeds", "42", "--gpu-csv", str(gpu))
     assert r.returncode == 0
     rows = _rows(gpu)
     assert list(rows) == ["d6_adv_marginal_l10_s42__retry"]
@@ -174,7 +174,7 @@ def test_a_diverged_arm_gets_one_retry_row_with_grad_clip_5(tmp_path):
 
 
 def test_the_retry_command_is_the_stage_command_plus_only_the_grad_clip(tmp_path):
-    from kc23_d6_stage2_job_gen import FAMILY_SPECS
+    from kc23.jobgen.kc23_d6_stage2_job_gen import FAMILY_SPECS
     spec = FAMILY_SPECS["adv_marginal"]
     plain = spec["command"](10, 42, "OUT")
     clipped = spec["command"](10, 42, "OUT", extra=" --grad-clip 5")
@@ -182,9 +182,9 @@ def test_the_retry_command_is_the_stage_command_plus_only_the_grad_clip(tmp_path
 
 
 def test_sfc_retry_uses_the_deep_coral_runners_grad_clip(tmp_path):
-    from kc23_d6_stage2_job_gen import FAMILY_SPECS
+    from kc23.jobgen.kc23_d6_stage2_job_gen import FAMILY_SPECS
     c = FAMILY_SPECS["sfc"]["command"](100, 7, "OUT", extra=" --grad-clip 5")
-    assert "src/run_deep_coral_align_loso.py" in c and "--grad-clip 5" in c and "--coral-normalize l2" in c
+    assert "src/experiments/run_deep_coral_align_loso.py" in c and "--grad-clip 5" in c and "--coral-normalize l2" in c
 
 
 def test_a_retry_is_never_retried_and_an_existing_retry_row_is_not_duplicated(tmp_path):
@@ -192,7 +192,7 @@ def test_a_retry_is_never_retried_and_an_existing_retry_row_is_not_duplicated(tm
     make_arm(tmp_path, "adv_marginal", 10, 42, f1=0.3, dom=0.5, subj=0.5, sil=0.1, cprobe=0.9, loss=1.9, retry=True)   # diverged AGAIN
     gpu = tmp_path / "gpu.csv"
     _csv(gpu)
-    r = _run("src/kc23_d6_retry_job_gen.py", "--root", str(tmp_path), "--families", "adv_marginal", "--seeds", "42", "--gpu-csv", str(gpu))
+    r = _run("src/kc23/jobgen/kc23_d6_retry_job_gen.py", "--root", str(tmp_path), "--families", "adv_marginal", "--seeds", "42", "--gpu-csv", str(gpu))
     assert r.returncode == 0 and "nothing to append" in r.stdout and _rows(gpu) == {}
 
 
@@ -201,7 +201,7 @@ def test_the_retry_generator_is_idempotent(tmp_path):
     gpu = tmp_path / "gpu.csv"
     _csv(gpu)
     for _ in range(2):
-        _run("src/kc23_d6_retry_job_gen.py", "--root", str(tmp_path), "--families", "adv_marginal", "--seeds", "42", "--gpu-csv", str(gpu))
+        _run("src/kc23/jobgen/kc23_d6_retry_job_gen.py", "--root", str(tmp_path), "--families", "adv_marginal", "--seeds", "42", "--gpu-csv", str(gpu))
     assert len(_rows(gpu)) == 1
 
 
@@ -210,7 +210,7 @@ def test_nothing_is_appended_when_no_arm_diverged(tmp_path):
         make_arm(tmp_path, "adv_marginal", k, 42, f1=ADV_F1[i], dom=0.5, subj=0.5, sil=0.1, cprobe=0.9)
     gpu = tmp_path / "gpu.csv"
     _csv(gpu)
-    r = _run("src/kc23_d6_retry_job_gen.py", "--root", str(tmp_path), "--families", "adv_marginal", "--seeds", "42", "--gpu-csv", str(gpu))
+    r = _run("src/kc23/jobgen/kc23_d6_retry_job_gen.py", "--root", str(tmp_path), "--families", "adv_marginal", "--seeds", "42", "--gpu-csv", str(gpu))
     assert r.returncode == 0 and _rows(gpu) == {}
 
 
@@ -220,7 +220,7 @@ def test_an_incomplete_family_cannot_be_judged_and_appends_nothing(tmp_path):
     shutil.rmtree(tmp_path / agg.FAMILY_DIR["adv_marginal"](0.3, 42))
     gpu = tmp_path / "gpu.csv"
     _csv(gpu)
-    r = _run("src/kc23_d6_retry_job_gen.py", "--root", str(tmp_path), "--families", "adv_marginal", "--seeds", "42", "--gpu-csv", str(gpu))
+    r = _run("src/kc23/jobgen/kc23_d6_retry_job_gen.py", "--root", str(tmp_path), "--families", "adv_marginal", "--seeds", "42", "--gpu-csv", str(gpu))
     assert r.returncode == 2 and _rows(gpu) == {}
 
 

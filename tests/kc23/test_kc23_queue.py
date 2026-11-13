@@ -1,5 +1,5 @@
-"""src/kc23_queue.py fail-closed gate handling. Found live on 2026-09-24:
-src/kc23_s2_f0_feasibility.py crashed (uncaught exception, rc=1) and
+"""src/kc23/queue/kc23_queue.py fail-closed gate handling. Found live on 2026-09-24:
+src/kc23/stats/kc23_s2_f0_feasibility.py crashed (uncaught exception, rc=1) and
 kc23_queue.finish() only special-cased rc 10/20, so the crash was treated
 exactly like a clean pass and the downstream job ran unchecked. These tests
 run against HALT_MD/STATUS_MD redirected into tmp_path so they never touch
@@ -12,7 +12,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str((Path(__file__).resolve().parents[2] / "src")))
-import kc23_queue as q
+import kc23.queue.kc23_queue as q
 
 
 def make_job(job_id="j1", stage="S", gate_script=""):
@@ -323,7 +323,7 @@ def test_pick_next_does_not_falsely_deadlock_after_a_resume(monkeypatch, tmp_pat
 
 
 def test_status_notes_survive_status_regeneration(tmp_path, monkeypatch):
-    import kc23_queue as q
+    import kc23.queue.kc23_queue as q
     monkeypatch.setattr(q, "STATUS_MD", tmp_path / "docs/kc23/KC23_STATUS.md")
     monkeypatch.setattr(q, "STATUS_NOTES_MD", tmp_path / "docs/kc23/KC23_STATUS_NOTES.md")
     q.write_status([], [], set(), None, None)

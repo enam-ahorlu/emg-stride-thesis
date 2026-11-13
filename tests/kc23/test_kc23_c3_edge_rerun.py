@@ -8,7 +8,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str((Path(__file__).resolve().parents[2] / "src")))
-from kc23_c3_tuning_stats import run
+from kc23.stats.kc23_c3_tuning_stats import run
 from test_kc23_c3 import _make_tree, _write, _write_ensemble, N
 
 LETTER_RE = re.compile(r"\*\*[^*\n]*:\s*[A-Za-z0-9][^*\n]*\*\*")

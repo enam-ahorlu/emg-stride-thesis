@@ -14,10 +14,10 @@ import pytest
 
 sys.path.insert(0, str((Path(__file__).resolve().parents[2] / "src")))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import kc23_d2_aggregate as d2a
-import kc23_d2_reliance_stats as d2s
-import kc23_d3_aggregate as d3a
-import kc23_d3_axis_stats as d3s
+import kc23.stats.kc23_d2_aggregate as d2a
+import kc23.stats.kc23_d2_reliance_stats as d2s
+import kc23.stats.kc23_d3_aggregate as d3a
+import kc23.stats.kc23_d3_axis_stats as d3s
 from kc23_fixtures import make_run
 from common.kc23_run_loader import load_run, reduction_factor
 

@@ -1,10 +1,10 @@
-"""KC-D6 runners: the --instrument flag added on 26 September 2026 (src/run_adv_align_loso.py and
-src/run_deep_coral_align_loso.py) is additive and inert when absent, and writes the D0.3 files (occlusion, attenuation,
+"""KC-D6 runners: the --instrument flag added on 26 September 2026 (src/experiments/run_adv_align_loso.py and
+src/experiments/run_deep_coral_align_loso.py) is additive and inert when absent, and writes the D0.3 files (occlusion, attenuation,
 permutation, embed_probes) when present.
 
 Inertness is asserted the way the house rule asks: the pre-change script (git HEAD, taken before the edit was
 committed) and the new script run on the same tiny synthetic fold on CPU and every output file must match byte for
-byte. src/run_deep_coral_align_loso.py is the script the D1 R11 rows use, so this is what protects those runs. Skipped
+byte. src/experiments/run_deep_coral_align_loso.py is the script the D1 R11 rows use, so this is what protects those runs. Skipped
 (not passed) if git or the HEAD copy is unavailable."""
 import filecmp
 import os
@@ -68,11 +68,11 @@ def _same_files(a: Path, b: Path, names):
 
 def test_deep_coral_runner_is_byte_identical_without_the_flag(tmp_path):
     _tiny_data(tmp_path)
-    old = _head_copy("src/run_deep_coral_align_loso.py", tmp_path)
+    old = _head_copy("src/experiments/run_deep_coral_align_loso.py", tmp_path)
     if "--instrument" in old.read_text():
         pytest.skip("HEAD already contains the flag; nothing to compare against")
     a = _run(old, tmp_path, "old_out", ["--coral-lambda", "1.0"])
-    b = _run(REPO / "src/run_deep_coral_align_loso.py", tmp_path, "new_out", ["--coral-lambda", "1.0"])
+    b = _run(REPO / "src/experiments/run_deep_coral_align_loso.py", tmp_path, "new_out", ["--coral-lambda", "1.0"])
     _same_files(a, b, ["deep_coral_subjectwise.csv", "alignment_subjectwise.csv", "training_log.csv",
                        "alignment_summary.csv"])
     assert not (b / "instr").exists()
@@ -80,8 +80,8 @@ def test_deep_coral_runner_is_byte_identical_without_the_flag(tmp_path):
 
 def test_deep_coral_runner_with_the_flag_writes_probes_and_leaves_the_main_outputs_unchanged(tmp_path):
     _tiny_data(tmp_path)
-    a = _run(REPO / "src/run_deep_coral_align_loso.py", tmp_path, "plain", ["--coral-lambda", "1.0"])
-    b = _run(REPO / "src/run_deep_coral_align_loso.py", tmp_path, "instr_out",
+    a = _run(REPO / "src/experiments/run_deep_coral_align_loso.py", tmp_path, "plain", ["--coral-lambda", "1.0"])
+    b = _run(REPO / "src/experiments/run_deep_coral_align_loso.py", tmp_path, "instr_out",
              ["--coral-lambda", "1.0", "--instrument", str(tmp_path / "instr_out" / "instr")])
     _same_files(a, b, ["deep_coral_subjectwise.csv", "alignment_subjectwise.csv", "training_log.csv"])
     for f in ("occlusion.csv", "attenuation.csv", "permutation.csv", "embed_probes.csv"):
@@ -94,8 +94,8 @@ def test_deep_coral_runner_with_the_flag_writes_probes_and_leaves_the_main_outpu
 def test_adv_runner_with_the_flag_writes_probes_and_leaves_the_main_outputs_unchanged(tmp_path):
     _tiny_data(tmp_path)
     args = ["--adv-lambda", "1.0", "--adv-mode", "marginal"]
-    a = _run(REPO / "src/run_adv_align_loso.py", tmp_path, "plain", args)
-    b = _run(REPO / "src/run_adv_align_loso.py", tmp_path, "instr_out", args + ["--instrument", str(tmp_path / "instr_out" / "instr")])
+    a = _run(REPO / "src/experiments/run_adv_align_loso.py", tmp_path, "plain", args)
+    b = _run(REPO / "src/experiments/run_adv_align_loso.py", tmp_path, "instr_out", args + ["--instrument", str(tmp_path / "instr_out" / "instr")])
     _same_files(a, b, ["adv_subjectwise.csv", "alignment_subjectwise.csv", "training_log.csv"])
     for f in ("occlusion.csv", "attenuation.csv", "permutation.csv", "embed_probes.csv"):
         assert (b / "instr" / f).exists(), f
@@ -107,10 +107,10 @@ def test_the_l2_path_gains_only_the_normalisation_check_columns(tmp_path):
     measurement (no RNG draw, no effect on the loss): F1, every alignment measure and every logged loss are unchanged, and
     the only difference is the new column."""
     _tiny_data(tmp_path)
-    old = _head_copy("src/run_deep_coral_align_loso.py", tmp_path)
+    old = _head_copy("src/experiments/run_deep_coral_align_loso.py", tmp_path)
     args = ["--coral-lambda", "10", "--coral-normalize", "l2"]
     a = _run(old, tmp_path, "old_l2", args)
-    b = _run(REPO / "src/run_deep_coral_align_loso.py", tmp_path, "new_l2", args)
+    b = _run(REPO / "src/experiments/run_deep_coral_align_loso.py", tmp_path, "new_l2", args)
     _same_files(a, b, ["deep_coral_subjectwise.csv"])
     for name, extra_col in (("alignment_subjectwise.csv", "coral_embed_normdev_max"), ("training_log.csv", "coral_embed_normdev")):
         da, db = pd.read_csv(a / name), pd.read_csv(b / name)
@@ -121,6 +121,6 @@ def test_the_l2_path_gains_only_the_normalisation_check_columns(tmp_path):
 
 def test_the_default_path_writes_no_normalisation_column(tmp_path):
     _tiny_data(tmp_path)
-    b = _run(REPO / "src/run_deep_coral_align_loso.py", tmp_path, "plain", ["--coral-lambda", "1.0"])
+    b = _run(REPO / "src/experiments/run_deep_coral_align_loso.py", tmp_path, "plain", ["--coral-lambda", "1.0"])
     assert "coral_embed_normdev_max" not in pd.read_csv(b / "alignment_subjectwise.csv").columns
     assert "coral_embed_normdev" not in pd.read_csv(b / "training_log.csv").columns

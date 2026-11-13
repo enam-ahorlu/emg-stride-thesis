@@ -1,4 +1,4 @@
-"""src/kc23_c3_edge_job_gen.py: the edge-rule rerun rows (extend a triggered axis by two steps, once)."""
+"""src/kc23/jobgen/kc23_c3_edge_job_gen.py: the edge-rule rerun rows (extend a triggered axis by two steps, once)."""
 import csv
 import subprocess
 import sys
@@ -7,7 +7,7 @@ from pathlib import Path
 import pandas as pd
 
 sys.path.insert(0, str((Path(__file__).resolve().parents[2] / "src")))
-import kc23_c3_edge_job_gen as g
+import kc23.jobgen.kc23_c3_edge_job_gen as g
 
 REPO = Path(__file__).resolve().parents[2]
 FIELDS = ["job_id", "stage", "seed", "command", "out_dir", "depends_on", "gate_script", "expected_outputs", "light"]
@@ -37,7 +37,7 @@ def _csvs(tmp: Path, table):
 
 
 def _run(*argv):
-    return subprocess.run([sys.executable, str(REPO / "src/kc23_c3_edge_job_gen.py"), *argv], capture_output=True, text=True)
+    return subprocess.run([sys.executable, str(REPO / "src/kc23/jobgen/kc23_c3_edge_job_gen.py"), *argv], capture_output=True, text=True)
 
 
 def test_extension_is_two_steps_on_the_side_that_hit_the_edge():
@@ -102,7 +102,7 @@ def test_a_missing_or_malformed_edge_table_cannot_decide(tmp_path):
 
 def test_the_grid_flags_are_the_real_svm_runner_flags():
     import numpy as np
-    import train_classical_loso as t
+    import train.train_classical_loso as t
     X = np.random.default_rng(0).normal(0, 1, (120, 8))
     grid, scale, mults = t.svm_extended_grid(X, [], t._csv_floats("0.01,0.03,0.1,0.3,1,3,10,30,100,300"),
                                              t._csv_floats("0.01,0.1,0.3,1,3,10,30,100"))

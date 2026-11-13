@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Synthetic gate for the src/kc23_queue.py halt-protocol empirical test (item 6
+"""Synthetic gate for the src/kc23/queue/kc23_queue.py halt-protocol empirical test (item 6
 of the 24 September continuation). Always exits 20 (ESCALATE), regardless of
 --out. Temporary: used once by the halt-protocol test, then the test files
 that reference it are removed; this file itself stays in tests/kc23/ as a

@@ -1,5 +1,5 @@
-"""Tests for src/kc23_d5_replication_stats.py (E-R/E-N, the D-6c directions, fail
-closed) and src/kc23_d5_aggregate.py (the producer of the two CSVs the stats
+"""Tests for src/kc23/stats/kc23_d5_replication_stats.py (E-R/E-N, the D-6c directions, fail
+closed) and src/kc23/stats/kc23_d5_aggregate.py (the producer of the two CSVs the stats
 script reads, which did not exist before 2026-09-25)."""
 import json
 import re
@@ -12,8 +12,8 @@ import pandas as pd
 import pytest
 
 sys.path.insert(0, str((Path(__file__).resolve().parents[2] / "src")))
-from kc23_d5_replication_stats import classify_er, EXPECTED_SIGN, run as stats_run
-import kc23_d5_aggregate as agg
+from kc23.stats.kc23_d5_replication_stats import classify_er, EXPECTED_SIGN, run as stats_run
+import kc23.stats.kc23_d5_aggregate as agg
 
 LETTER_RE = re.compile(r"\*\*[^*\n]*:\s*[A-Za-z0-9][^*\n]*\*\*")
 

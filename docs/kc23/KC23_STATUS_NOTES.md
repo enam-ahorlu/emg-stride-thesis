@@ -22,25 +22,25 @@ No failed jobs, no halted stages (queue_state.json). To resume: Enable-Scheduled
 
 RESUMED 3 November 2026. The repository had moved to C:\dev\emg-stride-thesis on 30 September (restructure b7b7dd1), so the
 paths above that name 06_Code, _run_logs and .venv_stats now mean the repository root, logs/kc23 and .venv_stats at the root. The
-KC23Queue task already pointed at the new root (pythonw, src/kc23_queue.py --redirect-output). Checks before the restart: git tree
+KC23Queue task already pointed at the new root (pythonw, src/kc23/queue/kc23_queue.py --redirect-output). Checks before the restart: git tree
 clean, queue_state.json empty (no failed jobs, no halted stages), 67 queue and hardening tests pass, dry run reads 148 GPU and 82
 CPU rows. The task was enabled and started at 05:03; the new runner reported d1_r10_s1001 and s2b_predictions_400 as no longer
 running and re-queued both (both skip saved folds and subjects). The S2 inertness pre-change control (subject 156) was restarted by
 hand with PYTHONPATH=src from results/kc23_s2_inertness_check/. The frozen .venv has no pytest; the suite is run with a
 throwaway overlay (pip install --target <dir> pytest, then PYTHONPATH=<dir>;.), which leaves .venv untouched.
 
-N-1 built 3 November 2026 (Enam's ruling: build it). src/kc23_new_tests.py reads the tables the stages already persist (C2, C3, C4,
+N-1 built 3 November 2026 (Enam's ruling: build it). src/kc23/stats/kc23_new_tests.py reads the tables the stages already persist (C2, C3, C4,
 D1, D2, D4, D6, S1) and writes results/kc23_new_tests.csv (the plan's ten columns, then test and statistic_unit) with
 results/kc23_new_tests_sources.csv beside it (what was read, what is absent, which stages hold no paired test and why). It is
 not in the queue: run it as the first step of KC-F1, once every stage has finished, with
-`python src/kc23_new_tests.py --require C2,C3,C4,D1,D2,D4,D6,S1`, which fails if any listed stage has no source. Today it lists 12
+`python src/kc23/stats/kc23_new_tests.py --require C2,C3,C4,D1,D2,D4,D6,S1`, which fails if any listed stage has no source. Today it lists 12
 tests (C2 3, S1 9). kc23_c4_feature_stats.py now also keeps both of its paired tests in C4_tests.csv (additive; letters unchanged).
 
 Second heavy CPU slot, 4 November 2026 (Enam: explore it, go ahead only if safe and the aggregate is not slowed). c2_geometry_w400
 had held the single heavy CPU slot for 35 h (about 30 h more to go; one rung takes 4.5 to 13 h, single core), blocking C3, C4, C5, C6
-and S3. src/kc23_queue.py now takes --cpu-slots {1,2} (default 1, so a caller that does not pass it behaves as before). With 2, a
+and S3. src/kc23/queue/kc23_queue.py now takes --cpu-slots {1,2} (default 1, so a caller that does not pass it behaves as before). With 2, a
 second heavy CPU job starts at BELOW_NORMAL priority and only while at least --min-free-gb (2.5) of RAM is free; light rows are
-unchanged. Commit 7ebf6c7, 76 queue tests pass. The KC23Queue task arguments are now `-u src/kc23_queue.py --redirect-output
+unchanged. Commit 7ebf6c7, 76 queue tests pass. The KC23Queue task arguments are now `-u src/kc23/queue/kc23_queue.py --redirect-output
 --cpu-slots 2` (original: without the last flag; revert by deleting it, stopping the runner with Stop-Process and Start-ScheduledTask;
 jobs survive and are adopted). Handover at 20:06 adopted both running jobs; d1_ensemble_s2026 (130 s) and c3_svm_per_subject then
 started in the extra slot. GPU check: clock 2610 MHz and temperature unchanged. D4 sd0.50_s42 took 5,402 s against 4,757 s for
@@ -72,10 +72,10 @@ in size, so that 33% is an upper estimate; the process used 0.90 to 0.95 core at
 Resume and geometry fix, 6 November 2026. The queue was paused at about 06:30 (runner and the three jobs stopped, the task disabled) and
 resumed at 19:42 (the new runner relaunched d6_adv_marginal_l0.03_s42 and c3_svm_per_subject from its 4 saved subjects, and started
 c3_svm_global). On the restart the queue marked c2_geometry_w400 skipped(complete) with 6 of its 7 rungs done (4o missing, the job had been
-killed in it): src/kc23_c6_geometry.py appends one row per rung to ladder_geometry.csv, and the job's declared output was
+killed in it): src/kc23/stats/kc23_c6_geometry.py appends one row per rung to ladder_geometry.csv, and the job's declared output was
 `ladder_geometry.csv|EXISTS`. Enam chose to relaunch it through the queue with a completion marker that exists only when all seven rungs are
 done. Both c2_geometry_w400 and c6_geometry (same defect, not yet run, so no data) now declare `ladder_geometry.csv|7`, matching their seven
---rungs entries (commit ae394ae: the generator src/kc23_build_job_csvs.py and jobs/kc23_jobs_cpu.csv, diff exactly those two rows, and a test
+--rungs entries (commit ae394ae: the generator src/kc23/jobgen/kc23_build_job_csvs.py and jobs/kc23_jobs_cpu.csv, diff exactly those two rows, and a test
 that keeps the count and the rung list in step; 196 queue and job-table tests pass). The runner was restarted at about 19:52 to load the
 table (jobs adopted, none lost); c2_geometry_w400 is queued and takes the next free heavy CPU slot, and --resume runs only rung 4o. The
 residual window: between the last row being appended and the script rewriting the file with the removed-percent columns, a restart could

@@ -1,4 +1,4 @@
-"""Synthetic instrumented-run fixtures, in the REAL on-disk format of src/run_cnn_arch_loso.py, shared by the aggregator
+"""Synthetic instrumented-run fixtures, in the REAL on-disk format of src/experiments/run_cnn_arch_loso.py, shared by the aggregator
 tests (D2, D3, D4, D1 contrasts, C6). Real-format means: the same file names, column names and channel/alpha grids
 that the instrumentation writes (checked against results/kc23_d1_r1_s42/ on 26 September 2026)."""
 import json

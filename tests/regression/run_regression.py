@@ -70,28 +70,28 @@ UNIT_GROUPS = {  # group: (tier, memory GB, timeout s)
 # "explicit" outputs: {file the run writes (relative to the run dir): published file, rows keyed by column or None}.
 SCRIPT_CASES = {
     "window_ablation_stats": dict(tier="standard", mem=0.6, timeout=1800, outputs="auto",
-                                  cmd=["src/window_ablation_stats.py"]),
+                                  cmd=["src/stats/window_ablation_stats.py"]),
     "recompute_unified_fdr_v8": dict(tier="standard", mem=0.4, timeout=600, outputs="auto",
-                                     cmd=["src/recompute_unified_fdr_v8.py"]),
+                                     cmd=["src/stats/recompute_unified_fdr_v8.py"]),
     "recompute_unified_fdr_v9": dict(tier="standard", mem=0.4, timeout=600, outputs="auto",
-                                     cmd=["src/recompute_unified_fdr_v9.py"]),
+                                     cmd=["src/stats/recompute_unified_fdr_v9.py"]),
     "ensemble_v2_combine": dict(tier="standard", mem=0.6, timeout=900, outputs="auto",
-                                cmd=["src/ensemble_v2_combine.py"]),
+                                cmd=["src/experiments/ensemble_v2_combine.py"]),
     # p9 takes over 3 minutes (permutations and bootstraps in pure Python), so it sits in the full tier
     "p9_attenuation_stats": dict(tier="full", mem=0.6, timeout=3600, outputs="auto",
-                                 cmd=["src/p9_attenuation_stats.py"]),
+                                 cmd=["src/stats/p9_attenuation_stats.py"]),
     # rank-agreement statistics with 10,000-draw shuffle nulls (added in block 8)
     "p2_rank_transfer_stats": dict(tier="full", mem=0.5, timeout=3600, outputs="auto",
-                                   cmd=["src/p2_rank_transfer_stats.py"]),
+                                   cmd=["src/stats/p2_rank_transfer_stats.py"]),
     "p8_informativeness_stats": dict(tier="full", mem=0.8, timeout=3600, outputs="auto",
-                                     cmd=["src/p8_informativeness_stats.py"]),
+                                     cmd=["src/stats/p8_informativeness_stats.py"]),
     "critique_stats": dict(tier="standard", mem=0.4, timeout=900, outputs="auto",
-                           cmd=["src/critique_stats.py"]),
+                           cmd=["src/stats/critique_stats.py"]),
     "optimization_statistical_tests": dict(tier="standard", mem=0.4, timeout=900, outputs="auto",
-                                           cmd=["src/optimization_statistical_tests.py"]),
+                                           cmd=["src/stats/optimization_statistical_tests.py"]),
     "extract_freq72": dict(
         tier="full", mem=2.5, timeout=3600, outputs="explicit",
-        cmd=["src/extract_features.py", "--npz", "{DATA}/data/windows/windows_WAK_UPS_DNS_STDUP_v1_w250_ov50_conf60_AorR.npz",
+        cmd=["src/data/extract_features.py", "--npz", "{DATA}/data/windows/windows_WAK_UPS_DNS_STDUP_v1_w250_ov50_conf60_AorR.npz",
              "--meta", "data/windows/windows_WAK_UPS_DNS_STDUP_v1_meta_w250_ov50_conf60_AorR.csv",
              "--out-dir", "{RUN}", "--prefix", "freq", "--freq", "--no-wavelet"],
         files={f"{STEM}.npz": (FEAT, None),
@@ -103,7 +103,7 @@ SCRIPT_CASES = {
     # folder under --data-root.
     "preprocess_s1to3": dict(
         tier="standard", mem=1.2, timeout=1800, outputs="explicit",
-        cmd=["src/preprocess_emg.py", "--base-dir", "{RAW_SIAT}", "--subjects", "1-3",
+        cmd=["src/data/preprocess_emg.py", "--base-dir", "{RAW_SIAT}", "--subjects", "1-3",
              "--out-npz", "{RUN}/w.npz", "--out-meta", "{RUN}/w_meta.csv",
              "--win-ms", "250", "--overlap", "0.5", "--min-conf", "0.6"],
         subset=dict(npz="data/windows/windows_WAK_UPS_DNS_STDUP_v1_w250_ov50_conf60_AorR.npz",
@@ -114,7 +114,7 @@ SCRIPT_CASES = {
     # Ext-54: the default configuration (wavelet energy on, no frequency features)
     "extract_ext54": dict(
         tier="full", mem=2.5, timeout=3600, outputs="explicit",
-        cmd=["src/extract_features.py", "--npz", "{DATA}/data/windows/windows_WAK_UPS_DNS_STDUP_v1_w250_ov50_conf60_AorR.npz",
+        cmd=["src/data/extract_features.py", "--npz", "{DATA}/data/windows/windows_WAK_UPS_DNS_STDUP_v1_w250_ov50_conf60_AorR.npz",
              "--meta", "data/windows/windows_WAK_UPS_DNS_STDUP_v1_meta_w250_ov50_conf60_AorR.csv",
              "--out-dir", "{RUN}"],
         files={"windows_WAK_UPS_DNS_STDUP_v1_w250_ov50_conf60_AorR_features_ext.npz":
@@ -126,7 +126,7 @@ for _norm, _ref, _subjects in (("per_subject", "results/loso_freq_persubj", (1, 
     for _s in _subjects:     # one held-out subject per case, so each case stays short
         SCRIPT_CASES[f"svm_loso_{_norm}_s{_s}"] = dict(
             tier="standard", mem=1.3, timeout=3600, outputs="explicit",
-            cmd=["src/train_classical_loso.py", "--features", FEAT, "--meta", FEAT_META, "--out", "{RUN}",
+            cmd=["src/train/train_classical_loso.py", "--features", FEAT, "--meta", FEAT_META, "--out", "{RUN}",
                  "--models", "SVM", "--norm-mode", _norm, "--only-heldout", str(_s), "--n-jobs", "1"],
             files={f"{STEM}__SVM_nested_loso_subjectwise.csv":
                    (f"{_ref}/{STEM}__SVM_nested_loso_subjectwise.csv", "heldout_subject")})

@@ -1,4 +1,4 @@
-"""Synthetic tests for src/kc23_s1_scripted_stats.py: D-S/D-T/D-L, the 3-check
+"""Synthetic tests for src/kc23/stats/kc23_s1_scripted_stats.py: D-S/D-T/D-L, the 3-check
 reproduction gate (rewritten 2026-09-24: the previous version compared the
 published ensemble figure with itself when its file was missing -- see
 run_scripted_supervised.reproduction_gate, reused here, never redefined)."""
@@ -10,8 +10,8 @@ import pandas as pd
 import pytest
 
 sys.path.insert(0, str((Path(__file__).resolve().parents[2] / "src")))
-from kc23_s1_scripted_stats import classify_d, choose_best_supervised, load_all_seeds, run
-from run_scripted_supervised import reproduction_gate, PUBLISHED_SVM, PUBLISHED_SVM_PROBA, PUBLISHED_SOFT
+from kc23.stats.kc23_s1_scripted_stats import classify_d, choose_best_supervised, load_all_seeds, run
+from experiments.run_scripted_supervised import reproduction_gate, PUBLISHED_SVM, PUBLISHED_SVM_PROBA, PUBLISHED_SOFT
 
 RNG = np.random.default_rng(5)
 N = 40
@@ -90,7 +90,7 @@ def _write_seed_csv(root: Path, seed: int, overrides: dict | None = None):
 
 
 def test_run_missing_seed_is_fail_not_fallback(tmp_path, monkeypatch):
-    import kc23_s1_scripted_stats as mod
+    import kc23.stats.kc23_s1_scripted_stats as mod
     monkeypatch.setattr(mod, "ROOT", tmp_path)
     _write_seed_csv(tmp_path, 42)
     # seeds 7 and 123 deliberately absent
@@ -102,7 +102,7 @@ def test_run_missing_seed_is_fail_not_fallback(tmp_path, monkeypatch):
 
 
 def test_run_passes_when_all_three_seeds_complete_and_reproduces(tmp_path, monkeypatch):
-    import kc23_s1_scripted_stats as mod
+    import kc23.stats.kc23_s1_scripted_stats as mod
     monkeypatch.setattr(mod, "ROOT", tmp_path)
     for seed in (42, 7, 123):
         _write_seed_csv(tmp_path, seed)
@@ -113,7 +113,7 @@ def test_run_passes_when_all_three_seeds_complete_and_reproduces(tmp_path, monke
 
 
 def test_run_fails_on_svm_drift_even_with_all_seeds_present(tmp_path, monkeypatch):
-    import kc23_s1_scripted_stats as mod
+    import kc23.stats.kc23_s1_scripted_stats as mod
     monkeypatch.setattr(mod, "ROOT", tmp_path)
     for seed in (42, 7, 123):
         _write_seed_csv(tmp_path, seed, overrides={(25, "SVM_decision"): 0.69})
@@ -152,7 +152,7 @@ def _write_all(root, **kw):
 
 
 def test_verdict_starts_with_letter_and_has_all_secondary_sections(tmp_path, monkeypatch):
-    import kc23_s1_scripted_stats as mod
+    import kc23.stats.kc23_s1_scripted_stats as mod
     monkeypatch.setattr(mod, "ROOT", tmp_path)
     _write_all(tmp_path)
     assert run(tmp_path / "out") == 0
@@ -166,7 +166,7 @@ def test_verdict_starts_with_letter_and_has_all_secondary_sections(tmp_path, mon
 
 
 def test_k_curve_reports_smallest_k_that_reaches_l0(tmp_path, monkeypatch):
-    import kc23_s1_scripted_stats as mod
+    import kc23.stats.kc23_s1_scripted_stats as mod
     monkeypatch.setattr(mod, "ROOT", tmp_path)
     df_rows = []
     for seed in (42, 7, 123):
@@ -182,7 +182,7 @@ def test_k_curve_reports_smallest_k_that_reaches_l0(tmp_path, monkeypatch):
 
 
 def test_sft_vs_l1_pairs_inside_each_seed(tmp_path, monkeypatch):
-    import kc23_s1_scripted_stats as mod
+    import kc23.stats.kc23_s1_scripted_stats as mod
     monkeypatch.setattr(mod, "ROOT", tmp_path)
     _write_all(tmp_path, ft_boost=lambda seed: {42: 0.01, 7: 0.02, 123: 0.03}[seed])
     rows = mod.sft_vs_l1(mod.load_all_seeds())
@@ -191,7 +191,7 @@ def test_sft_vs_l1_pairs_inside_each_seed(tmp_path, monkeypatch):
 
 
 def test_determinism_check_confirms_invariant_arms_and_flags_a_seed_dependent_one(tmp_path, monkeypatch):
-    import kc23_s1_scripted_stats as mod
+    import kc23.stats.kc23_s1_scripted_stats as mod
     monkeypatch.setattr(mod, "ROOT", tmp_path)
     _write_all(tmp_path)
     rows = mod.determinism_check(mod.load_all_seeds())
@@ -204,7 +204,7 @@ def test_determinism_check_confirms_invariant_arms_and_flags_a_seed_dependent_on
 
 
 def test_report_only_exits_zero_on_ds_but_gate_mode_exits_20(tmp_path, monkeypatch):
-    import kc23_s1_scripted_stats as mod
+    import kc23.stats.kc23_s1_scripted_stats as mod
     monkeypatch.setattr(mod, "ROOT", tmp_path)
     _write_all(tmp_path, ens1=PUBLISHED_SOFT + 0.03)
     assert run(tmp_path / "a", report_only=True) == 0
@@ -213,7 +213,7 @@ def test_report_only_exits_zero_on_ds_but_gate_mode_exits_20(tmp_path, monkeypat
 
 
 def test_missing_secondary_input_fails_with_no_letter_in_verdict(tmp_path, monkeypatch):
-    import kc23_s1_scripted_stats as mod
+    import kc23.stats.kc23_s1_scripted_stats as mod
     monkeypatch.setattr(mod, "ROOT", tmp_path)
     for seed in (42, 7, 123):
         rows = [r for r in _seed_rows(seed) if not (r["arm"] == "S-ft" and r["K"] == 10)]
@@ -224,7 +224,7 @@ def test_missing_secondary_input_fails_with_no_letter_in_verdict(tmp_path, monke
 
 
 def test_stale_verdict_is_replaced_when_an_input_disappears(tmp_path, monkeypatch):
-    import kc23_s1_scripted_stats as mod
+    import kc23.stats.kc23_s1_scripted_stats as mod
     monkeypatch.setattr(mod, "ROOT", tmp_path)
     _write_all(tmp_path)
     assert run(tmp_path / "out") == 0

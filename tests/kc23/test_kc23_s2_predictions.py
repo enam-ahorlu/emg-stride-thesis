@@ -1,4 +1,4 @@
-"""Synthetic tests for src/kc23_s2_predictions.py: buffer_positions() for each
+"""Synthetic tests for src/kc23/stats/kc23_s2_predictions.py: buffer_positions() for each
 S2.3 condition, and load_common()'s row-alignment check."""
 import sys
 from pathlib import Path
@@ -8,7 +8,7 @@ import pandas as pd
 import pytest
 
 sys.path.insert(0, str((Path(__file__).resolve().parents[2] / "src")))
-from kc23_s2_predictions import buffer_positions, load_common, CONDITIONS
+from kc23.stats.kc23_s2_predictions import buffer_positions, load_common, CONDITIONS
 
 
 def test_transductive_has_no_buffer():

@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str((Path(__file__).resolve().parents[2] / "src")))
-import kc23_queue as q
+import kc23.queue.kc23_queue as q
 
 PY = sys.executable
 

@@ -4,7 +4,7 @@
 # at p = 0.1 and p = 0.5 (sqrt(p(1-p)) = 0.30 and 0.50). With the existing
 # four-rate sweep this gives two curves over one shared variance axis.
 #
-# RUN ONLY IF src/p6_ladder_stats.py reported the core arms coherent.
+# RUN ONLY IF src/stats/p6_ladder_stats.py reported the core arms coherent.
 set -u
 cd "$(dirname "$0")/.."
 PY="C:/dev/emg-stride-thesis/.venv/Scripts/python.exe"
@@ -18,7 +18,7 @@ echo "==== P6 EXTENSION START $(date -u +%FT%TZ) ====" | tee -a "$LOG"
 for SD in 0.30 0.50; do
   OUT="results/p6_gainjitter_resnet_se_sd${SD}"
   echo "--- [gainjitter sd=$SD] -> $OUT  $(date -u +%FT%TZ) ---" | tee -a "$LOG"
-  "$PY" -u src/run_cnn_arch_loso.py --npz "$NPZ" --meta "$META" --arch resnet_se \
+  "$PY" -u src/experiments/run_cnn_arch_loso.py --npz "$NPZ" --meta "$META" --arch resnet_se \
     --augmentation gainjitter --aug-gain-sd "$SD" $BASE --out "$OUT" >> "$LOG" 2>&1
   rc=$?; echo "[sd=$SD] exit $rc at $(date -u +%FT%TZ)" | tee -a "$LOG"
   [ $rc -ne 0 ] && { echo "[sd=$SD] FAILED, stopping" | tee -a "$LOG"; exit $rc; }

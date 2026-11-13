@@ -1,4 +1,4 @@
-"""src/kc23_queue.py unattended-operation features (25 September 2026): the EXISTS
+"""src/kc23/queue/kc23_queue.py unattended-operation features (25 September 2026): the EXISTS
 output spec, the lock file, running.json adoption, and persisted halted/failed
 state. Real subprocesses are used for the process-identity checks (a PID and its
 create time), and an in-process run of run_queue() for the restart behaviour:
@@ -13,7 +13,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str((Path(__file__).resolve().parents[2] / "src")))
-import kc23_queue as q
+import kc23.queue.kc23_queue as q
 
 PY = sys.executable
 
@@ -245,7 +245,7 @@ def test_second_runner_process_exits_without_running_anything(tmp_path, sleeper,
     (tmp_path / "g.csv").write_text(
         "job_id,stage,seed,command,out_dir,depends_on,gate_script,expected_outputs\n"
         f"x,S,,\"{PY} -c pass\",ox,,,\n", encoding="utf-8")
-    monkeypatch.setattr(sys, "argv", ["src/kc23_queue.py", "--gpu-csv", str(tmp_path / "g.csv"),
+    monkeypatch.setattr(sys, "argv", ["src/kc23/queue/kc23_queue.py", "--gpu-csv", str(tmp_path / "g.csv"),
                                       "--cpu-csv", str(tmp_path / "none.csv")])
     with pytest.raises(SystemExit) as e:
         q.main()

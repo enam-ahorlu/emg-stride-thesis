@@ -11,7 +11,7 @@ import pytest
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "src"))
-import train_classical_loso as t
+import train.train_classical_loso as t
 
 # src/common is on the path too: the "old script" in the git-HEAD comparison below predates the src/common layout
 # and imports run_config_dump by its flat name
@@ -74,7 +74,7 @@ def _run(script: Path, tmp: Path, out: str, *extra):
 
 def test_extended_run_records_the_chosen_multiplier_in_a_sidecar_and_leaves_the_subjectwise_csv_schema_alone(tmp_path):
     _tiny(tmp_path)
-    out = _run(REPO / "src/train_classical_loso.py", tmp_path, "ext", "--grid", "extended", "--search", "grid")
+    out = _run(REPO / "src/train/train_classical_loso.py", tmp_path, "ext", "--grid", "extended", "--search", "grid")
     sw = next(out.glob("*SVM_nested_loso_subjectwise.csv"))
     d = pd.read_csv(sw)
     assert len(d) == 8 and "gamma_mult" not in " ".join(d.columns)
@@ -96,7 +96,7 @@ def test_default_grid_path_is_unchanged_against_git_head(tmp_path):
     old.write_text(r.stdout, encoding="utf-8")
     _tiny(tmp_path)
     a = _run(old, tmp_path, "old_out")
-    b = _run(REPO / "src/train_classical_loso.py", tmp_path, "new_out")
+    b = _run(REPO / "src/train/train_classical_loso.py", tmp_path, "new_out")
     fa = pd.read_csv(next(a.glob("*SVM_nested_loso_subjectwise.csv"))).drop(columns=["fit_time_sec", "infer_ms_per_window"])
     fb = pd.read_csv(next(b.glob("*SVM_nested_loso_subjectwise.csv"))).drop(columns=["fit_time_sec", "infer_ms_per_window"])
     pd.testing.assert_frame_equal(fa, fb)                            # per-subject F1 and best params, exactly

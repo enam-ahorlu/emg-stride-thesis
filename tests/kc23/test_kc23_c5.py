@@ -1,4 +1,4 @@
-"""src/kc23_c5_leak_stats.py: plateau rule, L1/L2/L3, the conformance additions (three models, per-subject cv-unit for every arm
+"""src/kc23/stats/kc23_c5_leak_stats.py: plateau rule, L1/L2/L3, the conformance additions (three models, per-subject cv-unit for every arm
 per Enam's ruling of 26 Sept, L-OUT / L-NONE, every arm required) and the real-file layout
 (b8_<tag>_<scheme>_g<g>_<cv_unit>_subjectwise.csv, one wide column per model, each job in its own subdirectory)."""
 import re
@@ -10,8 +10,8 @@ import pandas as pd
 import pytest
 
 sys.path.insert(0, str((Path(__file__).resolve().parents[2] / "src")))
-import kc23_c5_leak_stats as mod
-from kc23_c5_leak_stats import find_plateau, classify_l, tag_from_search_root, find_scheme_file, run
+import kc23.stats.kc23_c5_leak_stats as mod
+from kc23.stats.kc23_c5_leak_stats import find_plateau, classify_l, tag_from_search_root, find_scheme_file, run
 
 LETTER_RE = re.compile(r"\*\*[^*\n]*:\s*[A-Za-z0-9][^*\n]*\*\*")
 RNG = np.random.default_rng(3)
@@ -193,7 +193,7 @@ def test_published_blocked_sd_missing_file_for_siat_is_an_error_not_a_skip(tmp_p
 
 
 def test_the_builder_runs_every_c5_arm_per_subject_and_has_no_w_b1_or_pooled_arm():
-    import kc23_build_job_csvs as b
+    import kc23.jobgen.kc23_build_job_csvs as b
     for ds in ("siat", "enabl3s"):
         rows = {r["job_id"]: r["command"] for r in b.cpu_rows if r["job_id"].startswith(f"c5_{ds}_")}
         assert f"c5_{ds}_wb1" not in rows

@@ -161,7 +161,7 @@ def real_f1_pair():
 # ---------------------------------------------------------------- groups
 
 def group_features(data_root):
-    import extract_features as ef
+    import data.extract_features as ef
     X_raw, _, _ = fixture_windows(data_root)
     X = X_raw                                                    # stored as (N, C, T)
     if X.shape[1] > X.shape[2]:                                  # extract_features.main's own orientation rule
@@ -208,7 +208,7 @@ def _synthetic_trial(seed=7, n=1920 * 6, fs=1920.0):
 
 def group_preprocess(data_root):
     import pandas as pd
-    import preprocess_emg as pp
+    import data.preprocess_emg as pp
     out = {}
     for fs in (1920.0, 2000.0, 1000.0):
         b, a = pp.design_bandpass(fs, 20.0, 450.0, 4)
@@ -242,9 +242,9 @@ def group_preprocess(data_root):
 
 def group_classical(data_root):
     import pandas as pd
-    import train_classical_loso as tcl
-    import run_streaming_norm_loso as rsn
-    import analyze_between_subject_variance as abv
+    import train.train_classical_loso as tcl
+    import experiments.run_streaming_norm_loso as rsn
+    import stats.analyze_between_subject_variance as abv
     out = {}
     X = tcl.load_features_npz(FEAT72)
     meta = pd.read_csv(FEAT72_META)
@@ -291,9 +291,9 @@ def group_torch(data_root):
     import torch
     torch.set_num_threads(1)
     torch.use_deterministic_algorithms(True)
-    import train_cnn_loso as tcn
+    import train.train_cnn_loso as tcn
     import common.cnn_architectures as ca
-    import run_cnn_arch_loso as rca
+    import experiments.run_cnn_arch_loso as rca
     out = {}
     _, X_env, meta = fixture_windows(data_root)
     X = X_env.astype(np.float32)                 # (N, C, T), used as stored, as run_cnn_arch_loso.main does

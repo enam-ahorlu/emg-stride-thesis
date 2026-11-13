@@ -35,6 +35,10 @@ restarting the memory logger). Resuming is Enam's decision, not the refactor's.
 | 8 | `93554d9` | the same for `p2_rank_transfer_stats` (152 s to 10 s) and `p8_informativeness_stats` (43 s to 11 s); both added as regression cases |
 | 9 | `dc9d859`, `08de015` | the 29 unreferenced scripts checked against both folders and the thesis; 3 archived, 26 kept |
 | 10 | `9e5dffd` | near-duplicates: the two `globnorm` orchestrators made thin wrappers; one rank-correlation helper in `stats_lib`; the other families left, with reasons |
+| R0 | `8af5524` | main-venv baseline: refactored code identical to unrefactored golden references on Windows; KC23 tests 639 passed |
+| R1 | `8af5524` | restructure plan, reference checker (`tools/restructure/`) |
+| R2 | `ed6420a` | six shared libraries into `src/common/` |
+| R3, R4 | next commit | remaining scripts into role folders (204 scripts, thirteen folders), references rewritten, `docs/LAYOUT.md`; full regression 40 of 40 identical, KC23 640 passed 7 skipped |
 
 Every change is byte-identical to the golden reference in the sandbox except the deliberate stable sort
 (block 5), whose output now equals the published archive. Details and evidence are in the log.
@@ -87,31 +91,10 @@ costs the queue nothing. Its local disk does not persist between sessions: expec
 
 ## What comes next
 
-1. **Decision for Enam: when to run the main-venv check.** The queue is paused, so the main venv
-   (`C:\dev\emg-stride-thesis\.venv`, Python 3.14, numpy 2.4.1, pandas 2.3.3, scipy 1.17.0) is free
-   now. The alternative is to resume the queue first and check after it finishes.
-2. **Main-venv check (the environment of record).**
-   - Capture golden references there from the unrefactored code: add a temporary worktree of
-     `refactor-base` (for example `git worktree add C:\dev\emg-stride-thesis-base refactor-base`, which
-     writes only git metadata) and run `run_regression.py capture --tier full` from it with the main
-     venv's Python. Windows has no three-minute limit, so `p9_attenuation_stats` captures normally.
-   - Then run `check --tier full` from the refactor worktree against those references.
-   - Expected: everything identical. Two cases to read with care: `unit_stats` decides block 6, whose
-     exactness rests on numpy's `Generator` drawing bounded integers from one continuous stream (true
-     in 2.2.6; to be confirmed in 2.4.1); and `preprocess_s1to3`, where the stable sort (block 5) should
-     change nothing on Windows, because the Windows builds already broke the ties in file order (the
-     September archive reproduced January's exactly). If it differs, log it and stop.
-   - The sandbox's last-bit differences from the published files (16th-digit null means, float32 last
-     bits in the 250 ms arrays, the window-ablation figure's size) should disappear or be explained.
-   - Run the KC23 tests in the main venv too (`python -m pytest tests/kc23`), including the two queue
-     tests that need Windows.
-3. **Merge `main` into `refactor`.** `main`'s six commits since `refactor-base` change
-   `src/kc23_queue.py` (up to four heavy CPU slots, memory guards), add
-   `tests/kc23/test_kc23_queue_memory_guards.py`, and add KC23 status notes. The refactor never touched
-   those files, so the merge should be clean. Rerun the regression check and the KC23 tests after it.
-   Line endings: worktree files are CRLF and the live copies LF, with identical content; compare with
-   endings ignored.
-4. **Merge `refactor` into `main`**, with Enam's go-ahead, at a point where the queue is not running.
+1. Main-venv check and restructure: done (blocks R0 to R4, see the log).
+2. Block R5, justified merges only: shared result loaders into `src/common`, helpers shared by `train_classical_loso` and `train_classical_patched`, library parts of `train_cnn_loso`. Each needs a line-level read and a regression case that proves it.
+3. Merge `main` into `refactor`. `main` has six KC23 commits touching `src/kc23/queue/kc23_queue.py` (moved here from `src/kc23_queue.py`), adding `tests/kc23/test_kc23_queue_memory_guards.py` and status notes. Compare with line endings ignored (worktree CRLF, live LF). Rerun the regression check and the KC23 tests after it.
+4. Merge `refactor` into `main` with Enam's go-ahead, when KC23 has finished and the queue is not running. Afterwards reinstall the `KC23Queue` scheduled task from `scripts/kc23_queue_task.ps1`.
 
 ## Open decisions for Enam (not blocking the merge)
 

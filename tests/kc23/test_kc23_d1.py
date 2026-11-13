@@ -1,11 +1,11 @@
-"""Synthetic tests for src/kc23_d1_replicate_stats.py: reproduction gate PASS/FAIL,
+"""Synthetic tests for src/kc23/stats/kc23_d1_replicate_stats.py: reproduction gate PASS/FAIL,
 ESTABLISHED/AMBIGUOUS/NOT ESTABLISHED, TOST EQUIVALENT/NOT_EQUIVALENT, H1/H2,
 BH correction, and the C13b descriptive stacking row."""
 import numpy as np
 import sys
 from pathlib import Path
 sys.path.insert(0, str((Path(__file__).resolve().parents[2] / "src")))
-from kc23_d1_replicate_stats import (reproduction_gate, classify_contrast, classify_headline,
+from kc23.stats.kc23_d1_replicate_stats import (reproduction_gate, classify_contrast, classify_headline,
                                      stacking_descriptive, benjamini_hochberg)
 
 RNG = np.random.default_rng(6)

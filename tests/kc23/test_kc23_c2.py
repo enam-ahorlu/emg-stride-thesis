@@ -1,10 +1,10 @@
-"""Synthetic tests for src/kc23_c2_whitening_stats.py, hitting every letter of
+"""Synthetic tests for src/kc23/stats/kc23_c2_whitening_stats.py, hitting every letter of
 both C2.4 outcome grids (Endpoint 1: W1/W2/W3; Endpoint 2: M1/M2/M3)."""
 import numpy as np
 import sys
 from pathlib import Path
 sys.path.insert(0, str((Path(__file__).resolve().parents[2] / "src")))
-from kc23_c2_whitening_stats import classify_w, classify_m
+from kc23.stats.kc23_c2_whitening_stats import classify_w, classify_m
 
 RNG = np.random.default_rng(0)
 N = 40
@@ -79,7 +79,7 @@ if __name__ == "__main__":
 import re
 import pandas as pd
 import pytest
-from kc23_c2_whitening_stats import run as c2_run, VARIANTS
+from kc23.stats.kc23_c2_whitening_stats import run as c2_run, VARIANTS
 
 LETTER_RE = re.compile(r"\*\*[^*\n]*:\s*[A-Za-z0-9][^*\n]*\*\*")
 

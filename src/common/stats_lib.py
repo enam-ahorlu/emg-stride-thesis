@@ -46,7 +46,7 @@ def _boot_means(rng, x, n, n_boot, max_elems=2_000_000):
 
 
 # BCa CI, 95%. Seed from a hash of the data; bias-correction proportion clamped to [1e-4, 1-1e-4]; returns numpy floats; draws given as `n`.
-# Was: `bca` in src/compare_cnn_calibration_schedules.py; `bca` in src/compare_external_validation.py; `bca` in src/critique_stats.py; `bca` in src/g8_resnet_se_augmentation_stats.py; `bca` in src/stats_july2_experiments.py; `bca` in src/stats_new_experiments.py
+# Was: `bca` in src/compare/compare_cnn_calibration_schedules.py; `bca` in src/compare/compare_external_validation.py; `bca` in src/stats/critique_stats.py; `bca` in src/stats/g8_resnet_se_augmentation_stats.py; `bca` in src/stats/stats_july2_experiments.py; `bca` in src/stats/stats_new_experiments.py
 def bca_hashseed_np(x, n=10000):
     x = np.asarray(x, float)
     seed = int.from_bytes(hashlib.blake2b(np.ascontiguousarray(x, dtype=np.float64).tobytes(), digest_size=4).digest(), 'big')
@@ -89,7 +89,7 @@ def bca_ci_fixedseed(diff: np.ndarray, n_boot: int = N_BOOT, alpha: float = 0.05
 
 
 # As bca_ci_fixedseed, but takes the array as given (no float conversion) and has no small-sample guard.
-# Was: `bca_ci` in src/window_ablation_stats.py
+# Was: `bca_ci` in src/stats/window_ablation_stats.py
 def bca_ci_fixedseed_noguard(diff: np.ndarray, n_boot: int = N_BOOT, alpha: float = 0.05,
            seed: int = SEED) -> tuple[float, float]:
     """Bias-corrected and accelerated bootstrap CI for the mean of `diff`."""
@@ -119,7 +119,7 @@ def bca_ci_fixedseed_noguard(diff: np.ndarray, n_boot: int = N_BOOT, alpha: floa
 
 
 # BCa CI, 95%. Seed from a hash of the data; clamp [1e-4, 1-1e-4]; returns Python floats.
-# Was: `bca_ci` in src/run_deepcoral_d1.py; `bca_ci` in src/run_deepcoral_d2_analysis.py; `bca_ci` in src/run_featureset_loso_analysis.py; `bca_ci` in src/run_filter_phase345.py
+# Was: `bca_ci` in src/experiments/run_deepcoral_d1.py; `bca_ci` in src/stats/run_deepcoral_d2_analysis.py; `bca_ci` in src/stats/run_featureset_loso_analysis.py; `bca_ci` in src/experiments/run_filter_phase345.py
 def bca_ci_hashseed(x, n_boot=10000):
     x = np.asarray(x, float)
     seed = int.from_bytes(hashlib.blake2b(np.ascontiguousarray(x).tobytes(), digest_size=4).digest(), "big")
@@ -137,7 +137,7 @@ def bca_ci_hashseed(x, n_boot=10000):
 
 
 # As bca_ci_hashseed, but drops NaNs first and returns (nan, nan) below 3 values.
-# Was: `bca_ci` in src/run_aonly_ensemble.py; `bca_ci` in src/run_causal_smoothing.py
+# Was: `bca_ci` in src/experiments/run_aonly_ensemble.py; `bca_ci` in src/experiments/run_causal_smoothing.py
 def bca_ci_hashseed_dropnan(x, n_boot=10000):
     x = np.asarray(x, float); x = x[~np.isnan(x)]
     if len(x) < 3: return (np.nan, np.nan)
@@ -156,14 +156,14 @@ def bca_ci_hashseed_dropnan(x, n_boot=10000):
 
 
 # Paired Cohen's dz of a - b; nan when there is no spread.
-# Was: `cohen_dz` in src/run_aonly_ensemble.py
+# Was: `cohen_dz` in src/experiments/run_aonly_ensemble.py
 def cohen_dz(a, b):
     d = np.asarray(a, float) - np.asarray(b, float)
     return float(d.mean() / d.std(ddof=1)) if d.std(ddof=1) > 0 else np.nan
 
 
 # Paired Cohen's dz of a - b after dropping NaN differences; nan when there is no spread.
-# Was: `cohen_dz` in src/run_causal_smoothing.py
+# Was: `cohen_dz` in src/experiments/run_causal_smoothing.py
 def cohen_dz_dropnan(a, b):
     d = np.asarray(a, float) - np.asarray(b, float)
     d = d[~np.isnan(d)]
@@ -171,14 +171,14 @@ def cohen_dz_dropnan(a, b):
 
 
 # Paired Cohen's dz from a difference vector; nan when the differences have no spread.
-# Was: `cohen_dz` in src/run_deepcoral_d1.py; `cohen_dz` in src/run_deepcoral_d2_analysis.py; `cohen_dz` in src/run_featureset_loso_analysis.py; `cohen_dz` in src/run_filter_phase345.py
+# Was: `cohen_dz` in src/experiments/run_deepcoral_d1.py; `cohen_dz` in src/stats/run_deepcoral_d2_analysis.py; `cohen_dz` in src/stats/run_featureset_loso_analysis.py; `cohen_dz` in src/experiments/run_filter_phase345.py
 def cohen_dz_of_diff(d):
     d = np.asarray(d, float)
     return float(d.mean() / d.std(ddof=1)) if d.std(ddof=1) > 0 else np.nan
 
 
 # Paired Cohen's d of a - b; nan when there is no spread.
-# Was: `d_paired` in src/critique_stats.py; `cohens_d_paired` in src/run_alignment_ladder_loso.py
+# Was: `d_paired` in src/stats/critique_stats.py; `cohens_d_paired` in src/experiments/run_alignment_ladder_loso.py
 def cohens_d_paired_nan_if_flat(a, b):
     """Paired Cohen's d = mean(diff) / sd(diff, ddof=1)."""
     d = np.asarray(a, float) - np.asarray(b, float)
@@ -195,7 +195,7 @@ def cohens_d_paired_zero_if_flat(a: np.ndarray, b: np.ndarray) -> float:
 
 
 # As cohens_d_paired_zero_if_flat, but subtracts the inputs as given (arrays expected).
-# Was: `cohens_d_paired` in src/window_ablation_stats.py
+# Was: `cohens_d_paired` in src/stats/window_ablation_stats.py
 def cohens_d_paired_zero_if_flat_raw(a: np.ndarray, b: np.ndarray) -> float:
     diff = a - b
     sd = diff.std(ddof=1)
@@ -203,13 +203,13 @@ def cohens_d_paired_zero_if_flat_raw(a: np.ndarray, b: np.ndarray) -> float:
 
 
 # Paired Cohen's d of a - b with no guard for zero spread; returns a numpy float.
-# Was: `d_paired` in src/compare_coral_baseline.py; `d_paired` in src/compare_external_validation.py; `d_paired` in src/g1_ext_stats.py; `d_paired` in src/g8_resnet_se_augmentation_stats.py; `d_paired` in src/g9_chandrop_stats.py
+# Was: `d_paired` in src/compare/compare_coral_baseline.py; `d_paired` in src/compare/compare_external_validation.py; `d_paired` in src/stats/g1_ext_stats.py; `d_paired` in src/stats/g8_resnet_se_augmentation_stats.py; `d_paired` in src/stats/g9_chandrop_stats.py
 def d_paired_unguarded(a, b):
     d = np.asarray(a,float)-np.asarray(b,float); return d.mean()/d.std(ddof=1)
 
 
 # Holm adjustment of an array of p-values; returns an array (loop form).
-# Was: `holm` in src/recompute_unified_fdr_v8.py; `holm` in src/run_aonly_ensemble.py; `holm` in src/run_deepcoral_d1.py; `holm` in src/run_deepcoral_d2_analysis.py; `holm` in src/run_featureset_loso_analysis.py; `holm` in src/run_filter_phase345.py
+# Was: `holm` in src/stats/recompute_unified_fdr_v8.py; `holm` in src/experiments/run_aonly_ensemble.py; `holm` in src/experiments/run_deepcoral_d1.py; `holm` in src/stats/run_deepcoral_d2_analysis.py; `holm` in src/stats/run_featureset_loso_analysis.py; `holm` in src/experiments/run_filter_phase345.py
 def holm_array(p):
     p = np.asarray(p, float); m = len(p); out = np.empty(m); run = 0.0
     for rank, i in enumerate(np.argsort(p)):
@@ -218,14 +218,14 @@ def holm_array(p):
 
 
 # Holm adjustment of an array; cumulative-maximum form, capped at 1 at the end.
-# Was: `holm` in src/recompute_unified_fdr_v9.py
+# Was: `holm` in src/stats/recompute_unified_fdr_v9.py
 def holm_array_accumulate(p):
     p = np.asarray(p, float); o = np.argsort(p); q = p[o] * (len(p) - np.arange(len(p)))
     q = np.maximum.accumulate(q); out = np.empty(len(p)); out[o] = np.minimum(q, 1.0); return out
 
 
 # Holm adjustment of an array; running maximum taken before the cap at 1.
-# Was: `holm` in src/d2c_analysis.py; `holm` in src/d2e_analysis.py
+# Was: `holm` in src/stats/d2c_analysis.py; `holm` in src/stats/d2e_analysis.py
 def holm_array_cap_last(ps):
     ps = np.asarray(ps); o = np.argsort(ps); m = len(ps); adj = np.empty(m); run = 0.0
     for r, i in enumerate(o):
@@ -234,7 +234,7 @@ def holm_array_cap_last(ps):
 
 
 # Holm adjustment of an array (loop form, argument named `pvals`).
-# Was: `holm` in src/run_causal_smoothing.py
+# Was: `holm` in src/experiments/run_causal_smoothing.py
 def holm_array_pvals(pvals):
     p = np.asarray(pvals, float)
     m = len(p)
@@ -247,7 +247,7 @@ def holm_array_pvals(pvals):
 
 
 # Holm adjustment of a {name: p} dict; returns a dict.
-# Was: `holm` in src/p1_coupling_stats.py
+# Was: `holm` in src/stats/p1_coupling_stats.py
 def holm_dict(pvals: dict[str, float]) -> dict[str, float]:
     items = sorted(pvals.items(), key=lambda kv: kv[1])
     m, run, out = len(items), 0.0, {}
@@ -258,7 +258,7 @@ def holm_dict(pvals: dict[str, float]) -> dict[str, float]:
 
 
 # Holm adjustment of a list of p-values; returns a list.
-# Was: `holm` in src/p10_ceiling_stats.py; `holm` in src/p6_extension_stats.py
+# Was: `holm` in src/stats/p10_ceiling_stats.py; `holm` in src/stats/p6_extension_stats.py
 def holm_list(ps):
     order = sorted(range(len(ps)), key=lambda i: ps[i])
     m, run, out = len(ps), 0.0, [0.0] * len(ps)
@@ -283,7 +283,7 @@ def holm_rows(rows: list[dict], p_key: str = "p_raw", out_key: str = "p_holm") -
 
 
 # Holm over row dicts: reads rows[i]['p'], writes rows[i]['p_holm'] in place.
-# Was: `holm` in src/g3_occlusion_stats.py
+# Was: `holm` in src/stats/g3_occlusion_stats.py
 def holm_rows_p(rows: list[dict]) -> list[dict]:
     order = sorted(range(len(rows)), key=lambda i: rows[i]["p"])
     m, run = len(rows), 0.0
@@ -295,7 +295,7 @@ def holm_rows_p(rows: list[dict]) -> list[dict]:
 
 
 # Holm over row dicts: reads rows[i]['p_raw'], writes rows[i]['p_holm'] in place.
-# Was: `holm` in src/window_ablation_stats.py
+# Was: `holm` in src/stats/window_ablation_stats.py
 def holm_rows_p_raw(rows: list[dict]) -> list[dict]:
     """Holm-Bonferroni within a family. Adds p_holm, monotonic and capped at 1."""
     order = sorted(range(len(rows)), key=lambda i: rows[i]["p_raw"])
@@ -309,7 +309,7 @@ def holm_rows_p_raw(rows: list[dict]) -> list[dict]:
 
 
 # Holm for exactly two p-values (pa, pb).
-# Was: `holm2` in src/p5_subset_stats.py; `holm2` in src/p6_ladder_stats.py; `holm2` in src/p7_divergence_stats.py; `holm2` in src/p8_informativeness_stats.py
+# Was: `holm2` in src/stats/p5_subset_stats.py; `holm2` in src/stats/p6_ladder_stats.py; `holm2` in src/stats/p7_divergence_stats.py; `holm2` in src/stats/p8_informativeness_stats.py
 def holm2(pa: float, pb: float) -> tuple[float, float]:
     order = sorted([("a", pa), ("b", pb)], key=lambda kv: kv[1])
     out, run = {}, 0.0
@@ -320,7 +320,7 @@ def holm2(pa: float, pb: float) -> tuple[float, float]:
 
 
 # Holm for exactly two p-values, arguments named p_primary and p_secondary.
-# Was: `holm2` in src/p3_external_cd_stats.py
+# Was: `holm2` in src/stats/p3_external_cd_stats.py
 def holm2_primary_secondary(p_primary: float, p_secondary: float) -> tuple[float, float]:
     ps = sorted([("primary", p_primary), ("secondary", p_secondary)], key=lambda kv: kv[1])
     out, run = {}, 0.0
@@ -331,7 +331,7 @@ def holm2_primary_secondary(p_primary: float, p_secondary: float) -> tuple[float
 
 
 # Two-sided Wilcoxon on a - b; dict with W, p rounded to 6 decimals, n_eff.
-# Was: `wilcoxon_signed_rank` in src/optimization_statistical_tests.py
+# Was: `wilcoxon_signed_rank` in src/stats/optimization_statistical_tests.py
 def wilcoxon_dict(x, y):
     """Two-sided Wilcoxon signed-rank test via scipy.stats.wilcoxon. Returns dict."""
     a = np.asarray(x, dtype=float)
@@ -345,7 +345,7 @@ def wilcoxon_dict(x, y):
 
 
 # Two-sided Wilcoxon on a - b; dict with W_plus, W_minus, p rounded to 6 decimals, n_eff, mean_diff.
-# Was: `wilcoxon_signed_rank` in src/freq72_analysis.py
+# Was: `wilcoxon_signed_rank` in src/stats/freq72_analysis.py
 def wilcoxon_dict_wplus(x, y):
     """Two-sided Wilcoxon signed-rank test via scipy."""
     a = np.asarray(x, dtype=float)
@@ -363,7 +363,7 @@ def wilcoxon_dict_wplus(x, y):
 
 
 # Two-sided Wilcoxon on (x, y); tuple (W, W, nan, p, n_eff).
-# Was: `wilcoxon_signed_rank` in src/run_all_analyses.py
+# Was: `wilcoxon_signed_rank` in src/stats/run_all_analyses.py
 def wilcoxon_tuple(x, y):
     """Two-sided Wilcoxon signed-rank test using scipy.
     Returns (W_stat, W_stat, z=nan, p, n_eff) to preserve call signature."""
@@ -376,7 +376,7 @@ def wilcoxon_tuple(x, y):
 
 
 # Wilcoxon + BCa (bca_ci_fixedseed_noguard) + Cohen's d (cohens_d_paired_zero_if_flat_raw).
-# Was: `paired_test` in src/window_ablation_stats.py
+# Was: `paired_test` in src/stats/window_ablation_stats.py
 def paired_test_basic(a: np.ndarray, b: np.ndarray, label: str, family: str) -> dict:
     diff = a - b
     if np.allclose(diff, 0):
@@ -421,8 +421,8 @@ def paired_test_full(a: np.ndarray, b: np.ndarray, label: str = "", family: str 
 
 # Mean pairwise Spearman correlation for a matrix whose rows already hold ranks: np.corrcoef of the
 # matrix, which is what scipy's spearmanr computes after re-ranking (a row of ranks ranks to itself).
-# Was: `_corr_of_ranks` in src/p2_rank_transfer_stats.py and src/p8_informativeness_stats.py;
-# `_mean_pairwise_corr_of_ranks` in src/p9_attenuation_stats.py (written in refactor blocks 7 and 8,
+# Was: `_corr_of_ranks` in src/stats/p2_rank_transfer_stats.py and src/stats/p8_informativeness_stats.py;
+# `_mean_pairwise_corr_of_ranks` in src/stats/p9_attenuation_stats.py (written in refactor blocks 7 and 8,
 # gathered here in block 10).
 def mean_pairwise_corr_of_ranks(rank_mat):
     r = np.corrcoef(rank_mat)

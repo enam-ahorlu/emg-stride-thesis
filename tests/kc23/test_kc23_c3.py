@@ -1,4 +1,4 @@
-"""Tests for src/kc23_c3_tuning_stats.py: P1/P2/P3, N1/N2, E1/E2 (synthetic), plus
+"""Tests for src/kc23/stats/kc23_c3_tuning_stats.py: P1/P2/P3, N1/N2, E1/E2 (synthetic), plus
 run()'s real-file discovery (fixed 2026-09-24: it originally expected
 resnet_se_cd_persubj_subjectwise.csv / {fam}_persubj_subjectwise.csv /
 ensemble_svmx_subjectwise.csv inside its own --out, none of which anything
@@ -13,7 +13,7 @@ import pandas as pd
 import pytest
 
 sys.path.insert(0, str((Path(__file__).resolve().parents[2] / "src")))
-from kc23_c3_tuning_stats import (classify_p, classify_n, classify_e, run, load_ensemble_column,
+from kc23.stats.kc23_c3_tuning_stats import (classify_p, classify_n, classify_e, run, load_ensemble_column,
                                   FAMILY_DIRS, RESNET_CD_DIR, ENSEMBLE_COLUMN)
 from common.kc23_stats_common import read_subjectwise, require_complete
 
@@ -91,7 +91,7 @@ pytestmark_real = pytest.mark.skipif(not BEFORE_PERSUBJ.exists(), reason="real C
 def test_real_fixture_reads_as_f1_array():
     # these are small inertness-proof smoke fixtures (2-3 subjects), not full
     # 40-subject runs -- the point is confirming read_subjectwise/model_token
-    # correctly parses src/train_classical_loso.py's REAL column layout
+    # correctly parses src/train/train_classical_loso.py's REAL column layout
     # (model, heldout_subject, ..., f1_macro, ...), not the subject count.
     df = read_subjectwise(BEFORE_PERSUBJ, model_token="SVM")
     assert "f1_macro" in df.columns

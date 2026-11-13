@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # P-5 and P-6 core runs (docs/plans/EXPERIMENT_PLAN_CD_PARITY.md sections 5A and 5B).
-# Inertness (src/p5p6_inertness.py) and the P-6 multiplier gate (src/p6_multiplier_gate.py)
+# Inertness (src/checks/p5p6_inertness.py) and the P-6 multiplier gate (src/stats/p6_multiplier_gate.py)
 # have already PASSED. All arms: resnet_se, per-subject norm, 250 ms, seed 42,
 # every other flag default. --resume so an interruption continues.
 #
@@ -21,7 +21,7 @@ echo "==== P5/P6 START $(date -u +%FT%TZ) ====" | tee -a "$LOG"
 run () {
   local tag="$1" aug="$2" out="$3"; shift 3
   echo "--- [$tag] $aug -> $out  $(date -u +%FT%TZ) ---" | tee -a "$LOG"
-  "$PY" -u src/run_cnn_arch_loso.py --npz "$NPZ" --meta "$META" --arch resnet_se \
+  "$PY" -u src/experiments/run_cnn_arch_loso.py --npz "$NPZ" --meta "$META" --arch resnet_se \
     --augmentation "$aug" $BASE --out "$out" "$@" >> "$LOG" 2>&1
   local rc=$?
   echo "[$tag] exit $rc at $(date -u +%FT%TZ)" | tee -a "$LOG"

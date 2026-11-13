@@ -18,7 +18,7 @@ echo "==== G2 START $(date -u +%FT%TZ) ====" | tee -a "$LOG"
 for P in 0.2 0.1 0.3 0.5; do
   OUT="results/cd_rate_p${P}"
   echo "--- [p=$P] $(date -u +%FT%TZ) ---" | tee -a "$LOG"
-  "$PY" -u src/run_cnn_arch_loso.py --npz $NPZ --meta $META --arch resnet_se \
+  "$PY" -u src/experiments/run_cnn_arch_loso.py --npz $NPZ --meta $META --arch resnet_se \
     --augmentation chandrop --aug-chandrop-p $P $BASE \
     --out "$OUT" --instrument "$OUT/instr" >> "$LOG" 2>&1
   rc=$?; echo "[p=$P] exit $rc at $(date -u +%FT%TZ)" | tee -a "$LOG"
@@ -39,5 +39,5 @@ sys.exit(0 if abs(d) <= 1.5 else 2)
 done
 
 echo "--- analysis $(date -u +%FT%TZ) ---" | tee -a "$LOG"
-"$PY" -u src/g2_rate_stats.py 2>&1 | tee -a "$LOG"
+"$PY" -u src/stats/g2_rate_stats.py 2>&1 | tee -a "$LOG"
 echo "==== G2 END $(date -u +%FT%TZ) ====" | tee -a "$LOG"

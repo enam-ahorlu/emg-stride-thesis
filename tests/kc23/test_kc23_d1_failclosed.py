@@ -1,5 +1,5 @@
-"""Fail-closed behaviour of src/kc23_d1_aggregate.py (--require) and
-src/kc23_d1_replicate_stats.py (required inputs by directory), added 2026-09-25
+"""Fail-closed behaviour of src/kc23/stats/kc23_d1_aggregate.py (--require) and
+src/kc23/stats/kc23_d1_replicate_stats.py (required inputs by directory), added 2026-09-25
 after the fail-open sweep found both exiting 0 with every input missing."""
 import re
 import sys
@@ -10,10 +10,10 @@ import pandas as pd
 import pytest
 
 sys.path.insert(0, str((Path(__file__).resolve().parents[2] / "src")))
-import kc23_d1_aggregate as agg
+import kc23.stats.kc23_d1_aggregate as agg
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from kc23_fixtures import make_run
-import kc23_d1_replicate_stats as st
+import kc23.stats.kc23_d1_replicate_stats as st
 
 LETTER_RE = re.compile(r"\*\*[^*\n]*:\s*[A-Za-z0-9][^*\n]*\*\*")
 

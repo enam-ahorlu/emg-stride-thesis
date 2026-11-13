@@ -11,8 +11,8 @@ import pandas as pd
 import pytest
 
 sys.path.insert(0, str((Path(__file__).resolve().parents[2] / "src")))
-import kc23_d6_aggregate as agg
-import kc23_d6_stats as st
+import kc23.stats.kc23_d6_aggregate as agg
+import kc23.stats.kc23_d6_stats as st
 
 LETTER_RE = re.compile(r"\*\*[^*\n]*:\s*[A-Za-z0-9][^*\n]*\*\*")
 N = 40

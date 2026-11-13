@@ -106,7 +106,7 @@ def build_model(arch: str, in_ch: int, n_classes: int,
     if blocks_per_stage is not None:
         geo["blocks_per_stage"] = int(blocks_per_stage)
     if arch == "simple":
-        from train_cnn_loso import SimpleEMGCNN
+        from train.train_cnn_loso import SimpleEMGCNN
         return SimpleEMGCNN(in_ch=in_ch, n_classes=n_classes)
     if arch in ("resnet_se", "resnetse", "se"):
         return EMGResNet1D(in_ch, n_classes, use_se=True, **geo)

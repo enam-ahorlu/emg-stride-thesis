@@ -14,14 +14,14 @@ echo "==== W-3 CHAIN START $(date -u +%FT%TZ) ====" | tee -a "$LOG"
 # --- 0. smoke: one fold, confirms resnet_nores builds and trains at all ---
 rm -rf results/smoke/w3_smoke
 echo "--- [smoke] nores heldout 1 $(date -u +%FT%TZ) ---" | tee -a "$LOG"
-"$PY" -u src/run_cnn_arch_loso.py --npz $NPZ --meta $META --arch resnet_nores --augmentation none \
+"$PY" -u src/experiments/run_cnn_arch_loso.py --npz $NPZ --meta $META --arch resnet_nores --augmentation none \
   $BASE --heldout 1 --out results/smoke/w3_smoke >> "$LOG" 2>&1
 rc=$?; echo "[smoke] exit $rc" | tee -a "$LOG"
 [ $rc -ne 0 ] && { echo "[smoke] FAILED, stopping" | tee -a "$LOG"; exit $rc; }
 
 # --- 1. no-skip baseline, no augmentation. THE TRAINABILITY CHECK. ---
 echo "--- [1] nores no-aug $(date -u +%FT%TZ) ---" | tee -a "$LOG"
-"$PY" -u src/run_cnn_arch_loso.py --npz $NPZ --meta $META --arch resnet_nores --augmentation none \
+"$PY" -u src/experiments/run_cnn_arch_loso.py --npz $NPZ --meta $META --arch resnet_nores --augmentation none \
   $BASE --out results/w3_nores_noaug >> "$LOG" 2>&1
 rc=$?; echo "[1] exit $rc at $(date -u +%FT%TZ)" | tee -a "$LOG"
 [ $rc -ne 0 ] && { echo "[1] FAILED, stopping" | tee -a "$LOG"; exit $rc; }
@@ -31,7 +31,7 @@ rc=$?; echo "[1] exit $rc at $(date -u +%FT%TZ)" | tee -a "$LOG"
 
 # --- 2. no-skip + channel dropout p=0.2 ---
 echo "--- [2] nores + CD $(date -u +%FT%TZ) ---" | tee -a "$LOG"
-"$PY" -u src/run_cnn_arch_loso.py --npz $NPZ --meta $META --arch resnet_nores --augmentation chandrop \
+"$PY" -u src/experiments/run_cnn_arch_loso.py --npz $NPZ --meta $META --arch resnet_nores --augmentation chandrop \
   --aug-chandrop-p 0.2 $BASE --out results/w3_nores_chandrop >> "$LOG" 2>&1
 rc=$?; echo "[2] exit $rc at $(date -u +%FT%TZ)" | tee -a "$LOG"
 [ $rc -ne 0 ] && { echo "[2] FAILED, stopping" | tee -a "$LOG"; exit $rc; }

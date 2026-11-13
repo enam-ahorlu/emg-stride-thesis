@@ -9,7 +9,7 @@ cd "C:/dev/emg-stride-thesis"
 PY=".venv/Scripts/python.exe"
 PYABS='C:\dev\emg-stride-thesis\.venv\Scripts\python.exe'
 
-"$PY" src/run_filter_phase2_setup.py || { echo "SETUP_FAILED"; exit 1; }
+"$PY" src/experiments/run_filter_phase2_setup.py || { echo "SETUP_FAILED"; exit 1; }
 
 FEAT_DIR="data/features_out_filter"
 declare -A STEM
@@ -40,8 +40,8 @@ for ARM in A B C D; do
       continue
     fi
     log "arm $ARM / $MODEL: starting (checkpoint $n/40)"
-    "$PY" src/run_with_memory_guard.py --max-mem-percent 92 --min-free-gb 1.2 --max-restarts 30 -- \
-      "$PYABS" src/train_classical_loso.py \
+    "$PY" src/tools/run_with_memory_guard.py --max-mem-percent 92 --min-free-gb 1.2 --max-restarts 30 -- \
+      "$PYABS" src/train/train_classical_loso.py \
         --features "$FEAT" --meta "$META" \
         --out "$OUTDIR" --models "$MODEL" --norm-mode per_subject \
         --cv-scheme loso --inner-splits 5 --n-jobs 1 --rf-n-jobs 1 --seed 42 \

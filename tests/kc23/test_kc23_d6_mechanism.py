@@ -11,8 +11,8 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str((Path(__file__).resolve().parents[2] / "src")))
-import kc23_d6_aggregate as agg
-import kc23_d6_stats as st
+import kc23.stats.kc23_d6_aggregate as agg
+import kc23.stats.kc23_d6_stats as st
 from kc23_fixtures import make_run
 from test_kc23_d6 import make_arm, N
 

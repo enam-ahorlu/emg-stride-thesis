@@ -435,3 +435,22 @@ Checks: `tools/restructure/check_refs.py` reports 0 broken references and no roo
 Regression `standard` tier in the main venv: 26 of 26 comparisons against the golden references identical, none skipped;
 the comparisons with the published files are the same as in block R0. KC23 tests: 639 passed, 7 skipped, 1 failed, the
 failure being the git-HEAD comparison above; after the `PYTHONPATH` change `test_kc23_c3_grid.py` passes (6 of 6).
+
+## Restructure block R3: remaining scripts into role folders, and block R4 reference rewrite (13 November 2026)
+
+Moved the other 198 scripts into `src/data`, `train`, `experiments`, `stats`, `compare`, `figures`, `checks`, `tools`, `deploy` and
+`kc23/queue`, `kc23/jobgen`, `kc23/stats` (204 scripts in total across the thirteen folders; map in
+`docs/restructure/file_map_proposed.csv`, reviewed once before the move: 18 placements changed). Moves, import rewrites,
+`parents[n]` changes, the one-line `sys.path` bootstrap for scripts run directly, and every `src/<path>.py` reference in `src`, `tests`,
+`jobs`, `scripts`, `REPRODUCE.md` and `docs` were done by `tools/restructure/apply_map.py`, folder by folder, with
+`tools/restructure/check_refs.py` run after each folder. Final state: 0 broken references, 0 ambiguous bare names, 0 root
+idioms off the repository root. `docs/LAYOUT.md` describes the new folders. `scripts/kc23_queue_task.ps1` now points at
+`src/kc23/queue/kc23_queue.py`; the `KC23Queue` scheduled task must be reinstalled from it after the merge into `main`.
+Provenance strings inside committed `run_config.json` files keep the old paths, as they record what was run.
+
+Checks in the main venv: 155 modules with a `__main__` guard import cleanly (the other 49 scripts compile and parse only, since
+importing them would run them). Regression `full` tier: 40 of 40 comparisons against the golden references IDENTICAL; the
+comparisons with the published files are the same as in block R0. Job CSVs regenerated with the moved generator equal the committed
+ones in every row once the interpreter path is normalised. KC23 tests: 640 passed, 7 skipped, 0 failed. One test needed a change:
+`test_kc23_queue_hardening.py` launches subprocesses whose embedded code imported `kc23_queue` by its flat name; it now imports
+`kc23.queue.kc23_queue`. (The skip count moved from 8 to 7 against block R0 because one environment-dependent test ran this time.)

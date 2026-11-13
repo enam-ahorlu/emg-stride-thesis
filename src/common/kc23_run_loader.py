@@ -3,7 +3,7 @@
 src/common/kc23_run_loader.py
 ====================
 One fail-closed loader for the per-fold outputs of an instrumented
-`src/run_cnn_arch_loso.py` run, shared by the KC-D2, KC-D3 and KC-D4 aggregators
+`src/experiments/run_cnn_arch_loso.py` run, shared by the KC-D2, KC-D3 and KC-D4 aggregators
 (26 September 2026). Every check either passes or raises; nothing is defaulted.
 
 A run directory holds cnn_arch_subjectwise.csv, run_config.json and, when it was

@@ -1,4 +1,4 @@
-"""Synthetic tests for src/kc23_s2_transition_table.py: direct-change detection
+"""Synthetic tests for src/kc23/stats/kc23_s2_transition_table.py: direct-change detection
 on the raw per-sample Mode signal (not a time-gap heuristic), run-length
 segments, and the window-agreement validator."""
 import sys
@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str((Path(__file__).resolve().parents[2] / "src")))
-from kc23_s2_transition_table import find_transitions_one_circuit, label_runs, validate_against_windows
+from kc23.stats.kc23_s2_transition_table import find_transitions_one_circuit, label_runs, validate_against_windows
 
 
 def test_direct_clean_transition_counted():

@@ -9,7 +9,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
-import kc23_queue as q
+import kc23.queue.kc23_queue as q
 
 GEOMETRY_JOBS = ("c2_geometry_w400", "c6_geometry")
 

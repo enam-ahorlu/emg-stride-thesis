@@ -1,4 +1,4 @@
-"""src/kc23_d1_ensemble.py: the per-seed soft vote and stacking (C13, C13b), built by running src/ensemble_v2_combine.py itself on
+"""src/kc23/stats/kc23_d1_ensemble.py: the per-seed soft vote and stacking (C13, C13b), built by running src/experiments/ensemble_v2_combine.py itself on
 a merged probability directory. Real npz layout ({MODEL}_sub{K:02d}.npz with proba and y_true); tiny synthetic data."""
 import shutil
 import sys
@@ -9,7 +9,7 @@ import pandas as pd
 import pytest
 
 sys.path.insert(0, str((Path(__file__).resolve().parents[2] / "src")))
-import kc23_d1_ensemble as ens
+import kc23.stats.kc23_d1_ensemble as ens
 
 N_SUB, N_WIN = 40, 24
 

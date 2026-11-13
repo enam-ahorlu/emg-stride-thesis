@@ -1,11 +1,11 @@
-"""Synthetic tests for src/kc23_s2_f0_feasibility.py: count_transitions_one_trial
+"""Synthetic tests for src/kc23/stats/kc23_s2_f0_feasibility.py: count_transitions_one_trial
 and F-OK/F-MARGINAL/F-X."""
 import numpy as np
 import pandas as pd
 import sys
 from pathlib import Path
 sys.path.insert(0, str((Path(__file__).resolve().parents[2] / "src")))
-from kc23_s2_f0_feasibility import count_transitions_one_trial, count_transitions, classify_f0
+from kc23.stats.kc23_s2_f0_feasibility import count_transitions_one_trial, count_transitions, classify_f0
 
 MODE_SIT, MODE_LW, MODE_RA, MODE_RD, MODE_SA, MODE_SD, MODE_STAND = 0, 1, 2, 3, 4, 5, 6
 

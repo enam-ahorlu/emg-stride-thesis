@@ -1,11 +1,11 @@
-"""Unit tests for src/kc23_c4_extract_rich.py's TD-PSD moments on a synthetic
+"""Unit tests for src/kc23/stats/kc23_c4_extract_rich.py's TD-PSD moments on a synthetic
 sinusoid of known amplitude/frequency, plus a structural test for Rich-126's
 AR(4)/Hjorth blocks."""
 import numpy as np
 import sys
 from pathlib import Path
 sys.path.insert(0, str((Path(__file__).resolve().parents[2] / "src")))
-from kc23_c4_extract_rich import tdpsd_one_channel, tdpsd54, hjorth, ar4_burg, rich126
+from kc23.stats.kc23_c4_extract_rich import tdpsd_one_channel, tdpsd54, hjorth, ar4_burg, rich126
 
 FS = 1920.0
 T = 480  # 250ms at 1920Hz

@@ -1,4 +1,4 @@
-"""src/kc23_c4_feature_stats.py: F-A/F-B/F-C, F-OUT for the cases the plan's table does not cover, and run()'s real-directory
+"""src/kc23/stats/kc23_c4_feature_stats.py: F-A/F-B/F-C, F-OUT for the cases the plan's table does not cover, and run()'s real-directory
 inputs (SVM-X comparator is SVM-X on Freq-72; LDA reading beside it; every input required)."""
 import re
 import shutil
@@ -10,7 +10,7 @@ import pandas as pd
 import pytest
 
 sys.path.insert(0, str((Path(__file__).resolve().parents[2] / "src")))
-from kc23_c4_feature_stats import classify_set, classify_fa, mark_norm_gain, run, READINGS, FEATURE_SETS
+from kc23.stats.kc23_c4_feature_stats import classify_set, classify_fa, mark_norm_gain, run, READINGS, FEATURE_SETS
 
 LETTER_RE = re.compile(r"\*\*[^*\n]*:\s*[A-Za-z0-9][^*\n]*\*\*")
 RNG = np.random.default_rng(2)

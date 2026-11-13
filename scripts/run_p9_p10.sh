@@ -20,7 +20,7 @@ echo "==== P9(4-arm)/P10 START $(date -u +%FT%TZ) ====" | tee -a "$LOG"
 # ---------- P-9 smoke + section 3.2 alpha=0 gate (resnet_se this time) ----------
 rm -rf results/smoke/p9_smoke
 echo "--- [P9 smoke] resnet_se none heldout 1 $(date -u +%FT%TZ) ---" | tee -a "$LOG"
-"$PY" -u src/run_cnn_arch_loso.py --npz $NPZ --meta $META --arch resnet_se --augmentation none \
+"$PY" -u src/experiments/run_cnn_arch_loso.py --npz $NPZ --meta $META --arch resnet_se --augmentation none \
   $BASE --heldout 1 --out results/smoke/p9_smoke --instrument results/smoke/p9_smoke/instr >> "$LOG" 2>&1
 rc=$?; [ $rc -ne 0 ] && { echo "[P9 smoke] FAILED $rc" | tee -a "$LOG"; exit $rc; }
 "$PY" -c "
@@ -35,7 +35,7 @@ sys.exit(0 if ok else 2)
 
 p9run () {  # $1 tag  $2 arch  $3 augflags  $4 outdir
   echo "--- [P9 $1] $2 $3 $(date -u +%FT%TZ) ---" | tee -a "$LOG"
-  "$PY" -u src/run_cnn_arch_loso.py --npz $NPZ --meta $META --arch $2 $3 \
+  "$PY" -u src/experiments/run_cnn_arch_loso.py --npz $NPZ --meta $META --arch $2 $3 \
     $BASE --out "$4" --instrument "$4/instr" >> "$LOG" 2>&1
   local rc=$?; echo "[P9 $1] exit $rc $(date -u +%FT%TZ)" | tee -a "$LOG"
   [ $rc -ne 0 ] && { echo "[P9 $1] FAILED" | tee -a "$LOG"; exit $rc; }
@@ -47,17 +47,17 @@ p9run A3 resnet_se "--augmentation none"                       results/p9_atten_
 p9run A4 resnet_se "--augmentation chandrop --aug-chandrop-p 0.2" results/p9_atten_resnet_se_chandrop
 
 echo "--- [P9 analysis] $(date -u +%FT%TZ) ---" | tee -a "$LOG"
-"$PY" -u src/p9_attenuation_stats.py 2>&1 | tee -a "$LOG"
+"$PY" -u src/stats/p9_attenuation_stats.py 2>&1 | tee -a "$LOG"
 
 # ---------- P-10: multiplier gates then 3 runs ----------
 echo "--- [P10 multiplier gates] $(date -u +%FT%TZ) ---" | tee -a "$LOG"
-"$PY" -u src/p6_multiplier_gate.py 0.60 0.80 1.00 2>&1 | tee -a "$LOG"
+"$PY" -u src/stats/p6_multiplier_gate.py 0.60 0.80 1.00 2>&1 | tee -a "$LOG"
 [ ${PIPESTATUS[0]} -ne 0 ] && { echo "[P10 gate] FAILED" | tee -a "$LOG"; exit 2; }
 
 p10run () {
   local sd=$1 out="results/p10_mpchandrop_resnet_se_sd$1"
   echo "--- [P10 sd=$sd] $(date -u +%FT%TZ) ---" | tee -a "$LOG"
-  "$PY" -u src/run_cnn_arch_loso.py --npz $NPZ --meta $META --arch resnet_se \
+  "$PY" -u src/experiments/run_cnn_arch_loso.py --npz $NPZ --meta $META --arch resnet_se \
     --augmentation mpchandrop --aug-gain-sd $sd $BASE --out "$out" >> "$LOG" 2>&1
   local rc=$?; echo "[P10 sd=$sd] exit $rc $(date -u +%FT%TZ)" | tee -a "$LOG"
   [ $rc -ne 0 ] && { echo "[P10 sd=$sd] FAILED" | tee -a "$LOG"; exit $rc; }
@@ -67,6 +67,6 @@ p10run 0.60
 p10run 0.80
 p10run 1.00
 echo "--- [P10 analysis] $(date -u +%FT%TZ) ---" | tee -a "$LOG"
-"$PY" -u src/p10_ceiling_stats.py 2>&1 | tee -a "$LOG"
+"$PY" -u src/stats/p10_ceiling_stats.py 2>&1 | tee -a "$LOG"
 
 echo "==== P9/P10 END $(date -u +%FT%TZ) ====" | tee -a "$LOG"

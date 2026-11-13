@@ -1,12 +1,12 @@
 # scripts/kc23_queue_task.ps1
-# Registers, inspects and removes the Task Scheduler entry that keeps src/kc23_queue.py running unattended
+# Registers, inspects and removes the Task Scheduler entry that keeps src/kc23/queue/kc23_queue.py running unattended
 # (added 25 September 2026). Usage, from the repository root:
 #   powershell -ExecutionPolicy Bypass -File scripts/kc23_queue_task.ps1 -Action Register
 #   powershell -ExecutionPolicy Bypass -File scripts/kc23_queue_task.ps1 -Action Status
 #   powershell -ExecutionPolicy Bypass -File scripts/kc23_queue_task.ps1 -Action Unregister
 #
 # What the task does
-#   - Runs `.venv\Scripts\pythonw.exe -u src/kc23_queue.py --redirect-output` from this folder (26 September 2026: no console at all,
+#   - Runs `.venv\Scripts\pythonw.exe -u src/kc23/queue/kc23_queue.py --redirect-output` from this folder (26 September 2026: no console at all,
 #     so there is no window to close; output goes to logs\kc23\queue_stdout.log and queue_stderr.log; Ctrl+C and Ctrl+Break
 #     are ignored). It used to run python.exe under cmd.exe, which Task Scheduler hosted in a Windows Terminal window; closing that
 #     window ended the runner with exit code 0xC000013A and killed its running job. Jobs now start in their own hidden console and
@@ -23,8 +23,8 @@
 #   - The task lives outside the Claude app's process tree, so closing or restarting the app does not stop it or the
 #     jobs it launches. (Jobs launched BEFORE the task took over stay in the old tree until they finish.)
 #
-# What it never does: retry a job that failed (queue_state.json remembers it; use `src/kc23_queue.py --retry JOB_ID`), or
-# release a halted stage (use `src/kc23_queue.py --clear-halt STAGE` after a decision).
+# What it never does: retry a job that failed (queue_state.json remembers it; use `src/kc23/queue/kc23_queue.py --retry JOB_ID`), or
+# release a halted stage (use `src/kc23/queue/kc23_queue.py --clear-halt STAGE` after a decision).
 param(
     [Parameter(Mandatory = $true)][ValidateSet("Register", "Unregister", "Status", "Start")][string]$Action
 )
@@ -37,13 +37,13 @@ $User = "$env:USERDOMAIN\$env:USERNAME"
 
 function Get-TaskXml {
     # -u: unbuffered; --redirect-output: the runner opens its own log files (pythonw has no stdout)
-    $args1 = '-u src/kc23_queue.py --redirect-output'
+    $args1 = '-u src/kc23/queue/kc23_queue.py --redirect-output'
     $start = (Get-Date).ToString("yyyy-MM-ddTHH:mm:ss")
     @"
 <?xml version="1.0" encoding="UTF-16"?>
 <Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
   <RegistrationInfo>
-    <Description>Keeps the KC23 experiment queue (src/kc23_queue.py) running. One runner at a time (lock file); adopts live jobs; never retries a failed job.</Description>
+    <Description>Keeps the KC23 experiment queue (src/kc23/queue/kc23_queue.py) running. One runner at a time (lock file); adopts live jobs; never retries a failed job.</Description>
   </RegistrationInfo>
   <Triggers>
     <LogonTrigger>

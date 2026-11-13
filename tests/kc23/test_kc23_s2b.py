@@ -1,4 +1,4 @@
-"""src/kc23_s2b_window_trade.py (S2b) and the additive 400 ms path of kc23_s2_predictions.py."""
+"""src/kc23/stats/kc23_s2b_window_trade.py (S2b) and the additive 400 ms path of kc23_s2_predictions.py."""
 import re
 import sys
 from pathlib import Path
@@ -8,9 +8,9 @@ import pandas as pd
 import pytest
 
 sys.path.insert(0, str((Path(__file__).resolve().parents[2] / "src")))
-import kc23_s2_transitions as s2
-import kc23_s2b_window_trade as s2b
-import kc23_s2_predictions as pred
+import kc23.stats.kc23_s2_transitions as s2
+import kc23.stats.kc23_s2b_window_trade as s2b
+import kc23.stats.kc23_s2_predictions as pred
 
 LETTER_RE = re.compile(r"\*\*[^*\n]*:\s*[A-Za-z0-9][^*\n]*\*\*")
 CODE_WAK, CODE_UPS, CODE_DNS = 3, 2, 0

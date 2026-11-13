@@ -14,7 +14,7 @@ COMMON="--npz $NPZ --meta $META --arch resnet_se --augmentation chandrop --aug-c
 echo "==== R-1 STEP 2 START $(date -u +%FT%TZ) ====" | tee -a "$LOG"
 for R in r2 r3; do
   echo "=========== [$R] $(date -u +%FT%TZ) ===========" | tee -a "$LOG"
-  "$PY" -u src/run_cnn_arch_loso.py $COMMON --out "results/repro_250global_$R" >> "$LOG" 2>&1
+  "$PY" -u src/experiments/run_cnn_arch_loso.py $COMMON --out "results/repro_250global_$R" >> "$LOG" 2>&1
   rc=$?
   echo "[$R] exit $rc at $(date -u +%FT%TZ)" | tee -a "$LOG"
   [ $rc -ne 0 ] && { echo "[$R] FAILED, stopping" | tee -a "$LOG"; exit $rc; }
@@ -27,7 +27,7 @@ for PAIR in "results/win250_cnn_global results/repro_250global_r2" \
             "results/repro_250global_r2 results/repro_250global_r3"; do
   set -- $PAIR
   echo "----- pair: $1  vs  $2 -----" | tee -a "$LOG"
-  "$PY" -u src/check_cnn_reproducibility.py --a "$1" --a-col f1_macro --a-label "$1" \
+  "$PY" -u src/checks/check_cnn_reproducibility.py --a "$1" --a-col f1_macro --a-label "$1" \
         --b "$2" --b-col f1_macro --b-label "$2" >> "$LOG" 2>&1
 done
 echo "==== R-1 STEP 2 END $(date -u +%FT%TZ) rc=0 ====" | tee -a "$LOG"

@@ -1,5 +1,5 @@
-"""Synthetic tests for src/run_scripted_supervised.py: the 3-check reproduction
-gate (rewritten 2026-09-24 -- see src/kc23_s1_scripted_stats.py's docstring for
+"""Synthetic tests for src/experiments/run_scripted_supervised.py: the 3-check reproduction
+gate (rewritten 2026-09-24 -- see src/kc23/stats/kc23_s1_scripted_stats.py's docstring for
 why: SVM decision route, SVM_PROBA and soft are now three separate checks,
 not one SVM check plus an "ensemble" figure that used to be compared with
 itself when its file was missing) and balanced_buffer_indices (the
@@ -8,7 +8,7 @@ import numpy as np
 import sys
 from pathlib import Path
 sys.path.insert(0, str((Path(__file__).resolve().parents[2] / "src")))
-from run_scripted_supervised import (reproduction_gate, balanced_buffer_indices,
+from experiments.run_scripted_supervised import (reproduction_gate, balanced_buffer_indices,
                                      PUBLISHED_SVM, PUBLISHED_SVM_PROBA, PUBLISHED_SOFT)
 
 

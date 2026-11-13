@@ -1,4 +1,4 @@
-"""src/kc23_queue.py --cpu-slots 2 (4 November 2026): a second heavy CPU slot beside the first, for the days a single multi-hour
+"""src/kc23/queue/kc23_queue.py --cpu-slots 2 (4 November 2026): a second heavy CPU slot beside the first, for the days a single multi-hour
 CPU job (c2_geometry_w400, 35 h and counting) holds up every other CPU stage. Default stays ONE slot. The extra slot starts jobs
 at BELOW_NORMAL priority and only while enough RAM is free. Everything is redirected into tmp_path; nothing touches the live queue."""
 import argparse
@@ -11,7 +11,7 @@ import psutil
 import pytest
 
 sys.path.insert(0, str((Path(__file__).resolve().parents[2] / "src")))
-import kc23_queue as q
+import kc23.queue.kc23_queue as q
 
 PY = sys.executable
 

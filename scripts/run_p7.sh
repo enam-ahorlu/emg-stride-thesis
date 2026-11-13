@@ -8,7 +8,7 @@ LOG=logs/p7.log
 NPZ=data/windows/windows_WAK_UPS_DNS_STDUP_v1_w250_ov50_conf60_AorR.npz
 META=data/features_out/freq_windows_WAK_UPS_DNS_STDUP_v1_w250_ov50_conf60_AorR_features_meta.csv
 echo "==== P7 START $(date -u +%FT%TZ) ====" | tee -a "$LOG"
-"$PY" -u src/run_cnn_arch_loso.py --npz "$NPZ" --meta "$META" --arch resnet_se --norm-mode per_subject \
+"$PY" -u src/experiments/run_cnn_arch_loso.py --npz "$NPZ" --meta "$META" --arch resnet_se --norm-mode per_subject \
   --augmentation mpchandrop --aug-gain-sd 0.50 \
   --epochs 40 --batch 512 --lr 1e-3 --patience 7 --val-frac 0.15 --seed 42 --resume \
   --out results/p7_mpchandrop_resnet_se_sd0.50 >> "$LOG" 2>&1

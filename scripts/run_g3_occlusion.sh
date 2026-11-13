@@ -16,7 +16,7 @@ echo "==== G3 START $(date -u +%FT%TZ) ====" | tee -a "$LOG"
 # --- 0. smoke: one fold, confirms the instrument path writes occlusion.csv ---
 rm -rf results/smoke/g3_smoke
 echo "--- [smoke] heldout 1 $(date -u +%FT%TZ) ---" | tee -a "$LOG"
-"$PY" -u src/run_cnn_arch_loso.py --npz $NPZ --meta $META --arch resnet --augmentation none \
+"$PY" -u src/experiments/run_cnn_arch_loso.py --npz $NPZ --meta $META --arch resnet --augmentation none \
   $BASE --heldout 1 --out results/smoke/g3_smoke --instrument results/smoke/g3_smoke/instr >> "$LOG" 2>&1
 rc=$?; echo "[smoke] exit $rc" | tee -a "$LOG"
 [ $rc -ne 0 ] && { echo "[smoke] FAILED, stopping" | tee -a "$LOG"; exit $rc; }
@@ -24,7 +24,7 @@ rc=$?; echo "[smoke] exit $rc" | tee -a "$LOG"
 
 # --- 1. the instrumented no-augmentation baseline ---
 echo "--- [1] resnet no-aug, instrumented $(date -u +%FT%TZ) ---" | tee -a "$LOG"
-"$PY" -u src/run_cnn_arch_loso.py --npz $NPZ --meta $META --arch resnet --augmentation none \
+"$PY" -u src/experiments/run_cnn_arch_loso.py --npz $NPZ --meta $META --arch resnet --augmentation none \
   $BASE --out results/g3_noaug_instr --instrument results/g3_noaug_instr/instr >> "$LOG" 2>&1
 rc=$?; echo "[1] exit $rc at $(date -u +%FT%TZ)" | tee -a "$LOG"
 [ $rc -ne 0 ] && { echo "[1] FAILED, stopping" | tee -a "$LOG"; exit $rc; }
@@ -44,6 +44,6 @@ rc=${PIPESTATUS[0]}
 
 # --- 3. analysis, no GPU ---
 echo "--- [2] occlusion analysis $(date -u +%FT%TZ) ---" | tee -a "$LOG"
-"$PY" -u src/g3_occlusion_stats.py 2>&1 | tee -a "$LOG"
+"$PY" -u src/stats/g3_occlusion_stats.py 2>&1 | tee -a "$LOG"
 
 echo "==== G3 END $(date -u +%FT%TZ) ====" | tee -a "$LOG"

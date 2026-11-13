@@ -1,8 +1,8 @@
-"""Synthetic tests for src/kc23_d3_axis_stats.py: A1/A2/A3/A4."""
+"""Synthetic tests for src/kc23/stats/kc23_d3_axis_stats.py: A1/A2/A3/A4."""
 import sys
 from pathlib import Path
 sys.path.insert(0, str((Path(__file__).resolve().parents[2] / "src")))
-from kc23_d3_axis_stats import classify_a
+from kc23.stats.kc23_d3_axis_stats import classify_a
 
 
 def test_a1_clean_positive():

@@ -7,7 +7,7 @@ cited in the thesis) keep the old flat layout, so the table at the end maps one 
 
 | Folder | Holds |
 |---|---|
-| `src/` | every pipeline script: preprocessing, feature extraction, trainers, experiment drivers, statistics, figure builders, and the KC23 queue. Kept flat on purpose, because many scripts import one another as siblings. |
+| `src/` | every pipeline script, grouped by role: `common/` (shared libraries), `data/`, `train/`, `experiments/`, `stats/`, `compare/`, `figures/`, `checks/`, `tools/`, `deploy/`, and `kc23/` (with `queue/`, `jobgen/` and `stats/`). Scripts import shared code as packages, for example `from common.stats_lib import ...`. |
 | `data/raw/` | the SIAT-LLMD and ENABL3S recordings. Not tracked; see `.gitignore`. |
 | `data/windows/` | windowed arrays (`.npz`, not tracked) and their tracked metadata, config and summary files |
 | `data/features_out*/` | derived feature matrices (SIAT, ENABL3S, the filter experiment, the gate check) |
@@ -27,18 +27,18 @@ cited in the thesis) keep the old flat layout, so the table at the end maps one 
 
 ## Running things
 
-Run every script from the repository root, for example `python src/train_classical_loso.py ...`.
-Scripts locate the root themselves (`Path(__file__).resolve().parents[1]`), so paths inside them are
+Run every script from the repository root, for example `python src/train/train_classical_loso.py ...`.
+Scripts locate the root themselves (`Path(__file__).resolve().parents[n]`, with n set by the folder depth), so paths inside them are
 written relative to the root: `results/<arm>`, `data/features_out/...`, `data/windows/...`.
 
-The KC23 queue runs as `.venv\Scripts\pythonw.exe -u src/kc23_queue.py --redirect-output` from the
+The KC23 queue runs as `.venv\Scripts\pythonw.exe -u src/kc23/queue/kc23_queue.py --redirect-output` from the
 root, which is what the `KC23Queue` scheduled task and `scripts/kc23_queue_task.ps1` do.
 
 ## Old path to new path
 
 | Before 30 September 2026 | Now |
 |---|---|
-| `<script>.py` | `src/<script>.py` |
+| `<script>.py` | `src/<folder>/<script>.py`; the folder for every script is listed in `docs/restructure/file_map_proposed.csv` |
 | `results_<name>/` | `results/<name>/` |
 | `features_out*/` | `data/features_out*/` |
 | `windows_*` | `data/windows/windows_*` |
@@ -60,5 +60,5 @@ root, which is what the `KC23Queue` scheduled task and `scripts/kc23_queue_task.
 | `.venv_stats_requirements.txt` | `requirements-stats.txt` |
 | `recompute_unified_fdr_v2.py` to `v7.py`, `scratch_test_gc.py`, `e3_check.py` | `archive/scripts/` |
 
-Plans, reports and notes written before the move still name files by their old paths. They are left
+Scripts moved a second time into role folders under `src/` in November 2026. Plans, reports and notes written before either move still name files by their old paths. They are left
 as written because several of them are pre-registration records; read their paths through the table above.

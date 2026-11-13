@@ -227,7 +227,7 @@ median of 125 ms in both, so the smoothing statement holds on the lead condition
 
 | ID | Plan clause | Code | Data existed? | Status | Enam ruling, 26 Sep |
 |---|---|---|---|---|---|
-| N-1 | Every stage: "New paired tests go to `kc23_new_tests.csv`" (the plan's report-back sections) | No gate or aggregator wrote that file; every stage writes its own tables. FIXED 3 Nov: `src/kc23_new_tests.py` reads the stages' persisted tables and writes `results/kc23_new_tests.csv` (the plan's ten columns, then `test` and `statistic_unit`) and `results/kc23_new_tests_sources.csv`; no gate reads or depends on it. The one gate change is additive: `kc23_c4_feature_stats.py` now also keeps both of its paired tests (letters unchanged). Run last, as a KC-F1 step, with `--require` | Yes for C2 and S1 (read as they are); C4 has none | FIXED | Option 1 (build it), 3 Nov |
+| N-1 | Every stage: "New paired tests go to `kc23_new_tests.csv`" (the plan's report-back sections) | No gate or aggregator wrote that file; every stage writes its own tables. FIXED 3 Nov: `src/kc23/stats/kc23_new_tests.py` reads the stages' persisted tables and writes `results/kc23_new_tests.csv` (the plan's ten columns, then `test` and `statistic_unit`) and `results/kc23_new_tests_sources.csv`; no gate reads or depends on it. The one gate change is additive: `kc23_c4_feature_stats.py` now also keeps both of its paired tests (letters unchanged). Run last, as a KC-F1 step, with `--require` | Yes for C2 and S1 (read as they are); C4 has none | FIXED | Option 1 (build it), 3 Nov |
 
 ## Rulings of 26 September 2026 (Enam), as recorded
 

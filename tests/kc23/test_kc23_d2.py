@@ -1,9 +1,9 @@
-"""Synthetic tests for src/kc23_d2_reliance_stats.py: reduction_factor and O-R/O-T/O-M."""
+"""Synthetic tests for src/kc23/stats/kc23_d2_reliance_stats.py: reduction_factor and O-R/O-T/O-M."""
 import numpy as np
 import sys
 from pathlib import Path
 sys.path.insert(0, str((Path(__file__).resolve().parents[2] / "src")))
-from kc23_d2_reliance_stats import reduction_factor, classify_o
+from kc23.stats.kc23_d2_reliance_stats import reduction_factor, classify_o
 
 
 def test_reduction_factor_basic():

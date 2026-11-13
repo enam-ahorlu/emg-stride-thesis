@@ -1,4 +1,4 @@
-"""src/kc23_new_tests.py: assembling results/kc23_new_tests.csv from the stages' own persisted tables.
+"""src/kc23/stats/kc23_new_tests.py: assembling results/kc23_new_tests.csv from the stages' own persisted tables.
 
 Covers the plan's column list, one adapter per stage table (built from the same writers where cheap), blanks instead of
 back-fill, absent sources, --require, fail-closed on a bad source (nothing written), exact-duplicate handling, directories set
@@ -11,8 +11,8 @@ import pandas as pd
 import pytest
 
 sys.path.insert(0, str((Path(__file__).resolve().parents[2] / "src")))
-import kc23_new_tests as nt
-from kc23_c4_feature_stats import classify_set, mark_norm_gain
+import kc23.stats.kc23_new_tests as nt
+from kc23.stats.kc23_c4_feature_stats import classify_set, mark_norm_gain
 from common.kc23_stats_common import paired_test
 
 PLAN_COLUMNS = ["stage", "contrast", "n", "statistic", "raw_p", "dz", "BCa_lo", "BCa_hi", "subjects_improved", "source_dir"]

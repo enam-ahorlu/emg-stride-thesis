@@ -4,7 +4,7 @@ rather than driving a decision grid."""
 import sys
 from pathlib import Path
 sys.path.insert(0, str((Path(__file__).resolve().parents[2] / "src")))
-from kc23_s3_inventory import build_inventory, FAMILIES, NORMS
+from kc23.stats.kc23_s3_inventory import build_inventory, FAMILIES, NORMS
 
 
 def test_inventory_covers_every_cell():

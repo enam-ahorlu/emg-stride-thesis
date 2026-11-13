@@ -1,4 +1,4 @@
-"""src/kc23_s3_extra_job_gen.py: the SVM-X and HGB active-only cells, only if KC-C3 lands P2 or P3."""
+"""src/kc23/jobgen/kc23_s3_extra_job_gen.py: the SVM-X and HGB active-only cells, only if KC-C3 lands P2 or P3."""
 import csv
 import subprocess
 import sys
@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str((Path(__file__).resolve().parents[2] / "src")))
-import kc23_s3_extra_job_gen as g
+import kc23.jobgen.kc23_s3_extra_job_gen as g
 
 REPO = Path(__file__).resolve().parents[2]
 FIELDS = ["job_id", "stage", "seed", "command", "out_dir", "depends_on", "gate_script", "expected_outputs", "light"]
@@ -27,7 +27,7 @@ def _verdict(p: Path, line: str):
 
 
 def _run(*argv):
-    return subprocess.run([sys.executable, str(REPO / "src/kc23_s3_extra_job_gen.py"), *argv], capture_output=True, text=True)
+    return subprocess.run([sys.executable, str(REPO / "src/kc23/jobgen/kc23_s3_extra_job_gen.py"), *argv], capture_output=True, text=True)
 
 
 @pytest.mark.parametrize("line,needed", [("**Outcomes: P2, N1, E1**", True), ("**Outcomes: P3, N2, E1**", True),

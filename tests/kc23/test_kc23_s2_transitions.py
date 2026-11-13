@@ -1,4 +1,4 @@
-"""Tests for src/kc23_s2_transitions.py (rewritten 2026-09-25). The first version
+"""Tests for src/kc23/stats/kc23_s2_transitions.py (rewritten 2026-09-25). The first version
 was tested only against its own toy assumptions; these pin the behaviour that
 matters on the real files: per-model separation, window END TIMES in seconds
 (not sample indices), the ground-truth table as the only source of transition
@@ -12,8 +12,8 @@ import pandas as pd
 import pytest
 
 sys.path.insert(0, str((Path(__file__).resolve().parents[2] / "src")))
-import kc23_s2_transitions as m
-from kc23_s2_transitions import (label_windows, decision_delay, causal_vote, analyse, run, CLASS_OF,
+import kc23.stats.kc23_s2_transitions as m
+from kc23.stats.kc23_s2_transitions import (label_windows, decision_delay, causal_vote, analyse, run, CLASS_OF,
                                  CONDITIONS, MODELS, CODE_DNS, CODE_UPS, CODE_WAK)
 
 LETTER_RE = re.compile(r"\*\*[^*\n]*:\s*[A-Za-z0-9][^*\n]*\*\*")

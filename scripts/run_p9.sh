@@ -19,7 +19,7 @@ echo "==== P9 START $(date -u +%FT%TZ) ====" | tee -a "$LOG"
 # --- smoke: 1 fold, confirm attenuation.csv is written and alpha=0 == occlusion ---
 rm -rf results/smoke/p9_smoke
 echo "--- [smoke] resnet none, heldout 1 $(date -u +%FT%TZ) ---" | tee -a "$LOG"
-"$PY" -u src/run_cnn_arch_loso.py --npz $NPZ --meta $META --arch resnet --augmentation none \
+"$PY" -u src/experiments/run_cnn_arch_loso.py --npz $NPZ --meta $META --arch resnet --augmentation none \
   $BASE --heldout 1 --out results/smoke/p9_smoke --instrument results/smoke/p9_smoke/instr >> "$LOG" 2>&1
 rc=$?; echo "[smoke] exit $rc" | tee -a "$LOG"
 [ $rc -ne 0 ] && { echo "[smoke] FAILED" | tee -a "$LOG"; exit $rc; }
@@ -41,7 +41,7 @@ run () {
   local name=$1 augf=$2
   local out="results/p9_atten_$name"
   echo "--- [$name] $augf $(date -u +%FT%TZ) ---" | tee -a "$LOG"
-  "$PY" -u src/run_cnn_arch_loso.py --npz $NPZ --meta $META --arch resnet $augf \
+  "$PY" -u src/experiments/run_cnn_arch_loso.py --npz $NPZ --meta $META --arch resnet $augf \
     $BASE --out "$out" --instrument "$out/instr" >> "$LOG" 2>&1
   local rc=$?; echo "[$name] exit $rc at $(date -u +%FT%TZ)" | tee -a "$LOG"
   [ $rc -ne 0 ] && { echo "[$name] FAILED" | tee -a "$LOG"; exit $rc; }
@@ -52,5 +52,5 @@ run noaug    "--augmentation none"
 run chandrop "--augmentation chandrop --aug-chandrop-p 0.2"
 
 echo "--- [analysis] $(date -u +%FT%TZ) ---" | tee -a "$LOG"
-"$PY" -u src/p9_attenuation_stats.py 2>&1 | tee -a "$LOG"
+"$PY" -u src/stats/p9_attenuation_stats.py 2>&1 | tee -a "$LOG"
 echo "==== P9 END $(date -u +%FT%TZ) ====" | tee -a "$LOG"

@@ -1,4 +1,4 @@
-"""src/kc23_s3_benchmark.py: the active-only benchmark table and S3_VERDICT.md, on real-format fixtures (subjectwise csvs,
+"""src/kc23/stats/kc23_s3_benchmark.py: the active-only benchmark table and S3_VERDICT.md, on real-format fixtures (subjectwise csvs,
 predictions_folds npy, proba npz, the published aonly ensemble csv). Fails closed on any missing cell."""
 import re
 import shutil
@@ -10,7 +10,7 @@ import pandas as pd
 import pytest
 
 sys.path.insert(0, str((Path(__file__).resolve().parents[2] / "src")))
-import kc23_s3_benchmark as b
+import kc23.stats.kc23_s3_benchmark as b
 
 LETTER_RE = re.compile(r"\*\*[^*\n]*:\s*[A-Za-z0-9][^*\n]*\*\*")
 N = 40
@@ -193,7 +193,7 @@ def test_the_lda_runner_writes_predictions_only_when_asked(tmp_path):
     env = {**__import__("os").environ, "PYTHONPATH": str(repo / "src"), "CUDA_VISIBLE_DEVICES": "-1"}
 
     def go(out, *extra):
-        r = subprocess.run([sys.executable, str(repo / "src/run_lda_loso.py"), "--features", str(tmp_path / "f.npz"), "--meta",
+        r = subprocess.run([sys.executable, str(repo / "src/experiments/run_lda_loso.py"), "--features", str(tmp_path / "f.npz"), "--meta",
                             str(tmp_path / "m.csv"), "--out", str(tmp_path / out), *extra], capture_output=True, text=True, env=env, timeout=300)
         assert r.returncode == 0, r.stderr[-800:]
         return tmp_path / out

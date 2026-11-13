@@ -1,9 +1,9 @@
-"""Synthetic tests for src/kc23_c6_ladder_stats.py: R1/R2."""
+"""Synthetic tests for src/kc23/stats/kc23_c6_ladder_stats.py: R1/R2."""
 import numpy as np
 import sys
 from pathlib import Path
 sys.path.insert(0, str((Path(__file__).resolve().parents[2] / "src")))
-from kc23_c6_ladder_stats import classify_r
+from kc23.stats.kc23_c6_ladder_stats import classify_r
 
 RNG = np.random.default_rng(4)
 N = 10
@@ -46,8 +46,8 @@ import re
 import subprocess
 import pandas as pd
 import pytest
-import kc23_c6_ladder_stats as c6
-from kc23_c6_ladder_stats import run as c6_run
+import kc23.stats.kc23_c6_ladder_stats as c6
+from kc23.stats.kc23_c6_ladder_stats import run as c6_run
 
 LETTER_RE = re.compile(r"\*\*[^*\n]*:\s*[A-Za-z0-9][^*\n]*\*\*")
 REPO = Path(__file__).resolve().parents[2]
@@ -118,7 +118,7 @@ def test_c6_uses_the_linear_pooled_probe_not_another_column(tmp_path):
     assert c6_run(tmp_path) == 20
 
 
-# --- src/kc23_c6_geometry.py on a tiny synthetic ENABL3S-like set (10 subjects, 72 features), in a subprocess because the
+# --- src/kc23/stats/kc23_c6_geometry.py on a tiny synthetic ENABL3S-like set (10 subjects, 72 features), in a subprocess because the
 # published modules read their feature paths from the environment at import time.
 def _tiny_enabl3s(tmp: Path):
     rng = np.random.default_rng(0)
@@ -135,7 +135,7 @@ def _tiny_enabl3s(tmp: Path):
 
 def _geometry(tmp: Path, *extra):
     env = dict(os.environ, PYTHONPATH=str(REPO / "src"), CUDA_VISIBLE_DEVICES="-1", OMP_NUM_THREADS="1")
-    return subprocess.run([sys.executable, str(REPO / "src/kc23_c6_geometry.py"), "--out", str(tmp / "out"),
+    return subprocess.run([sys.executable, str(REPO / "src/kc23/stats/kc23_c6_geometry.py"), "--out", str(tmp / "out"),
                            "--feat", str(tmp / "feat.npz"), "--meta", str(tmp / "meta.csv"), *extra],
                           cwd=tmp, env=env, capture_output=True, text=True, timeout=1500)
 

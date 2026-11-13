@@ -10,7 +10,7 @@ echo "==== S1 CLASSICAL START $(date -u +%FT%TZ) ====" | tee -a "$LOG"
 for NORM in per_subject global; do
   OUT="results/aonly_$( [ "$NORM" = per_subject ] && echo persubj || echo global )"
   echo "--- [$NORM -> $OUT] $(date -u +%FT%TZ) ---" | tee -a "$LOG"
-  "$PY" -u src/train_classical_loso.py --features "$F" --meta "$M" --out "$OUT" \
+  "$PY" -u src/train/train_classical_loso.py --features "$F" --meta "$M" --out "$OUT" \
     --models SVM,RF --norm-mode "$NORM" --inner-splits 5 --cv-scheme loso \
     --n-jobs 1 --rf-n-jobs 4 --seed 42 --save-preds --flush-preds --resume >> "$LOG" 2>&1
   echo "[$NORM] exit $? $(date -u +%FT%TZ)" | tee -a "$LOG"

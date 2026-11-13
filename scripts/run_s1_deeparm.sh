@@ -14,7 +14,7 @@ META=data/windows/windows_WAK_UPS_DNS_STDUP_v1_meta_w250_ov50_conf60_Aonly.csv
 OUT=results/aonly_resnet_se_cd_persubj
 
 echo "==== S1 DEEPARM START $(date -u +%FT%TZ) ====" | tee -a "$LOG"
-"$PY" -u src/run_cnn_arch_loso.py --npz "$NPZ" --meta "$META" --arch resnet_se \
+"$PY" -u src/experiments/run_cnn_arch_loso.py --npz "$NPZ" --meta "$META" --arch resnet_se \
   --augmentation chandrop --aug-chandrop-p 0.2 \
   --epochs 40 --batch 512 --lr 1e-3 --patience 7 --val-frac 0.15 --seed 42 \
   --norm-mode per_subject --resume --out "$OUT" \

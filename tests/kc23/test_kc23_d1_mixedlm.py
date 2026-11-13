@@ -9,7 +9,7 @@ import pytest
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "src"))
-import kc23_d1_replicate_stats as st
+import kc23.stats.kc23_d1_replicate_stats as st
 
 STATS_PY = REPO / ".venv_stats" / "Scripts" / "python.exe"
 MAIN_PY = REPO / ".venv" / "Scripts" / "python.exe"
@@ -33,7 +33,7 @@ def _af(effect=0.02, seeds=(42, 7, 123, 1001, 2026), arms=("R1", "R2", "R4"), pu
 
 
 def _run(inp: Path, out: Path):
-    return subprocess.run([str(STATS_PY), str(REPO / "src/kc23_d1_mixedlm.py"), "--in", str(inp), "--out", str(out)],
+    return subprocess.run([str(STATS_PY), str(REPO / "src/kc23/stats/kc23_d1_mixedlm.py"), "--in", str(inp), "--out", str(out)],
                           capture_output=True, text=True, timeout=600)
 
 
