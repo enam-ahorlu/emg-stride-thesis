@@ -662,6 +662,67 @@ def enough_memory(min_free_gb: float) -> bool:
         return True
 
 
+def commit_headroom_gb():
+    """Windows commit charge left before the commit limit (RAM + pagefile), in GB, or None if it cannot be read. Commit is the
+    amount the system has PROMISED to processes, not the RAM they use: a job whose allocation would cross the limit dies with a
+    MemoryError, however much RAM is free. Read with GetPerformanceInfo (ctypes, no extra package)."""
+    try:
+        import ctypes
+        from ctypes import wintypes
+
+        class PerfInfo(ctypes.Structure):
+            _fields_ = [("cb", wintypes.DWORD)] + [(n, ctypes.c_size_t) for n in (
+                "CommitTotal", "CommitLimit", "CommitPeak", "PhysicalTotal", "PhysicalAvailable", "SystemCache",
+                "KernelTotal", "KernelPaged", "KernelNonpaged", "PageSize")] + [
+                ("HandleCount", wintypes.DWORD), ("ProcessCount", wintypes.DWORD), ("ThreadCount", wintypes.DWORD)]
+
+        pi = PerfInfo()
+        pi.cb = ctypes.sizeof(pi)
+        if not ctypes.windll.psapi.GetPerformanceInfo(ctypes.byref(pi), pi.cb):
+            return None
+        return (pi.CommitLimit - pi.CommitTotal) * pi.PageSize / 2 ** 30
+    except Exception:
+        return None
+
+
+def paging_in_rate(seconds: int = 6):
+    """Average hard-fault read rate, pages per second, over a few seconds (the Windows 'Memory\\Pages Input/sec' counter,
+    read with typeperf). This is the number that says the machine is thrashing: pages the jobs need being read back from
+    the pagefile. Returns None if it cannot be read (the guard then does not block)."""
+    try:
+        out = subprocess.run(["typeperf", r"\Memory\Pages Input/sec", "-sc", str(max(2, int(seconds)))],
+                             capture_output=True, text=True, timeout=seconds + 20,
+                             creationflags=0x08000000 if os.name == "nt" else 0).stdout
+        vals = []
+        for line in out.splitlines():
+            parts = [p.strip().strip('"') for p in line.split('","')]
+            if len(parts) == 2:
+                try:
+                    vals.append(float(parts[1].strip('"')))
+                except ValueError:
+                    pass
+        return sum(vals) / len(vals) if vals else None
+    except Exception:
+        return None
+
+
+def extra_slot_open(min_free_gb: float, min_commit_gb: float, max_pagein: float):
+    """May another heavy CPU job start in an extra slot? Three questions, all about memory, asked in order of cost: is enough
+    RAM available (includes the reclaimable file cache), is there commit headroom, and is the machine NOT already paging in
+    from disk. Returns (ok, reason). A reading that cannot be taken never blocks."""
+    if not enough_memory(min_free_gb):
+        return False, f"less than {min_free_gb:g} GB of RAM available"
+    if min_commit_gb > 0:
+        head = commit_headroom_gb()
+        if head is not None and head < min_commit_gb:
+            return False, f"commit headroom {head:.1f} GB is below {min_commit_gb:g} GB"
+    if max_pagein is not None and max_pagein > 0:
+        rate = paging_in_rate()
+        if rate is not None and rate > max_pagein:
+            return False, f"paging in {rate:,.0f} pages/s (limit {max_pagein:,.0f})"
+    return True, ""
+
+
 def keep_awake(on: bool) -> bool:
     """Ask Windows not to put the machine to sleep while this runner has work (SetThreadExecutionState with
     ES_SYSTEM_REQUIRED; the display may still turn off). It is tied to this thread, so it is released when the runner
@@ -736,12 +797,21 @@ def main():
                     help="'job_id[,job_id]': forget a persisted failure so the job is queued again")
     ap.add_argument("--clear-halt", default=None,
                     help="'STAGE[,STAGE]': forget a persisted halt after Enam's decision on the escalation")
-    ap.add_argument("--cpu-slots", type=int, default=1, choices=[1, 2],
-                    help="heavy CPU jobs that may run at once (default 1, the original behaviour). With 2, the second slot "
-                         "starts jobs at BELOW_NORMAL priority (so the GPU job's feeder thread and the desktop win any "
-                         "contention) and only while --min-free-gb of RAM is available.")
+    ap.add_argument("--cpu-slots", type=int, default=1, choices=[1, 2, 3, 4],
+                    help="heavy CPU jobs that may run at once (default 1, the original behaviour). Every slot after the "
+                         "first starts jobs at BELOW_NORMAL priority (so the GPU job's feeder thread and the desktop win any "
+                         "contention) and only while the memory guards below allow it.")
     ap.add_argument("--min-free-gb", type=float, default=2.5,
-                    help="with --cpu-slots 2: free RAM required before the extra heavy job is launched")
+                    help="extra slots: RAM that must be available before an extra heavy job is launched")
+    ap.add_argument("--min-commit-gb", type=float, default=3.0,
+                    help="extra slots: commit headroom (RAM + pagefile promised to processes, minus what is already "
+                         "promised) required before an extra heavy job is launched; 0 turns the check off")
+    ap.add_argument("--max-pagein", type=float, default=1500.0,
+                    help="extra slots: no extra job is launched while the machine reads more than this many pages per "
+                         "second back from the pagefile (hard faults; 0 turns the check off)")
+    ap.add_argument("--slot-ramp-min", type=float, default=30.0,
+                    help="extra slots: minutes to wait after launching one extra job before launching the next, so its "
+                         "memory settles and the guards see it (the first extra job is not delayed)")
     ap.add_argument("--redirect-output", action="store_true",
                     help="write stdout/stderr to logs/kc23/queue_{stdout,stderr}.log and ignore Ctrl+C / Ctrl+Break "
                          "(the scheduled task runs pythonw.exe with this flag: no console, nothing to close)")
@@ -787,6 +857,11 @@ def run_queue(args, gpu_jobs, cpu_jobs, by_id):
     cpu_extra = []           # heavy CPU jobs in the extra slot(s) (empty unless --cpu-slots 2)
     n_extra = getattr(args, "cpu_slots", 1) - 1      # getattr: a caller that builds its own args keeps the one-slot behaviour
     min_free_gb = getattr(args, "min_free_gb", 2.5)
+    min_commit_gb = getattr(args, "min_commit_gb", 0.0)      # getattr defaults are the permissive ones: a caller that builds its
+    max_pagein = getattr(args, "max_pagein", 0.0)            # own args (the tests) gets the old behaviour; argparse sets the real ones
+    ramp_sec = 60.0 * getattr(args, "slot_ramp_min", 0.0)
+    last_extra_launch = None
+    last_denial = None
     n_done = 0
     state = load_state()
     if args.retry:
@@ -856,11 +931,19 @@ def run_queue(args, gpu_jobs, cpu_jobs, by_id):
             if nxt is not None:
                 cpu_running = launch(nxt)
                 changed = True
-        if len(cpu_extra) < n_extra and enough_memory(min_free_gb):
+        ramped = last_extra_launch is None or time.time() - last_extra_launch >= ramp_sec
+        if len(cpu_extra) < n_extra and ramped:
             nxt = pick_next(cpu_jobs, by_id, halted_stages, light=False)
             if nxt is not None:
-                cpu_extra.append(launch(nxt, low_priority=True))
-                changed = True
+                ok, why = extra_slot_open(min_free_gb, min_commit_gb, max_pagein)
+                if ok:
+                    cpu_extra.append(launch(nxt, low_priority=True))
+                    last_extra_launch = time.time()
+                    last_denial = None
+                    changed = True
+                elif why != last_denial:                 # say it once per reason, not every poll
+                    print(f"[kc23-queue] extra heavy CPU slot held back for {nxt.job_id}: {why}", flush=True)
+                    last_denial = why
         if light_running is None:
             nxt = pick_next(cpu_jobs, by_id, halted_stages, light=True)
             if nxt is not None:

@@ -81,3 +81,66 @@ table (jobs adopted, none lost); c2_geometry_w400 is queued and takes the next f
 residual window: between the last row being appended and the script rewriting the file with the removed-percent columns, a restart could
 see 7 rows; that is a matter of seconds. Enam also chose Normal priority for the SVM: c3_svm_per_subject (PID 35604, child 37052) runs at
 Normal and keeps it for the life of the process; a relaunch puts it in whichever slot is free, and the extra slot starts at BELOW_NORMAL.
+
+Second SVM raised to Normal, 7 November 2026 (Enam's order, 20:04). c3_svm_global (PID 47908, BelowNormal until then; 7.71 h and 8.69 h per
+subject, 2 of its subjects done, third running since 12:06) was set to Normal by hand, runtime scheduling only, no change to code or results; it
+used 0.89 core straight after. c3_svm_per_subject, at Normal since 5 Nov, now takes 4.9 to 5.0 h per subject (subjects 5 to 8: 4.95, 4.95, 4.98,
+4.91) against 8.1 to 8.7 h at BelowNormal. Projected ends: per-subject about 9 Nov 17:00 (10 subjects left), global about 10 Nov late evening
+(was about 12 Nov afternoon at BelowNormal). GPU-lane watch: there is no seed-matched baseline in D6 (one row per config at seed 42 so far; wall
+times 9,450 to 14,549 s across configs), so the 2% rule cannot be applied cleanly; compare each D6 config's seed 7 and seed 123 rows with its
+seed 42 row once they exist, and compare the D1B and D3 rows by seed. Revert: (Get-Process -Id <pid>).PriorityClass = 'BelowNormal' on the two
+train_classical_loso.py processes (the pids change if the jobs are relaunched; the runner starts the extra slot at BELOW_NORMAL).
+
+Correction of the SVM projections, 8 November 2026. The earlier projections for c3_svm_per_subject and c3_svm_global (ends of 9 and 10 Nov) assumed
+18 held-out subjects. That was wrong: SIAT-LLMD has 40 (SIAT_N = 40; the C3 meta file holds 40 subjects). Progress at 08:30: per-subject 11 of 40 done
+(fit hours per subject: 8.14, 8.66, 7.09, 5.61, 4.95, 4.95, 4.98, 4.91, 4.88, 5.70, 5.58), global 4 of 40 (7.71, 8.69, 8.89, 5.87). The two SVMs
+both at Normal run slower each than the per-subject one alone did (5.6 against 4.9 h), but the global one gained more (5.9 against 8.9 h). Projected
+ends at those paces: per-subject about 15 Nov early, global about 17 Nov. The CPU queue also holds four more extended-grid SVM jobs over 40
+subjects (c4_tdpsd54 and c4_rich126, per-subject and global), none started, plus c3_svm_per_subject_proba (a cheap refit), the C5 rows and
+S3; their duration is not measured (extrapolation from the C3 pace and the feature counts 54 and 126 against 72 gives roughly 150 to 350 h each).
+GPU lane for comparison: about 20 to 25 h of D6 plus D1B (15 rows) and D3 (12 rows). The CPU lane, not the GPU lane, sets the finish date.
+
+Third heavy CPU slot and the memory guards, 8 November 2026 (Enam asked for the extra slots to be looked into, memory being the worry).
+Measured at 08:30 to 09:00 with the three live jobs: 15.7 GB of RAM, working sets of all processes 12.3 GB, kernel 2.3 GB, available 1.4 to 1.8 GB
+(idle windows show no paging, bursts of up to 34,000 pages/s read back and 26,000 pages/s written, so the machine already pages in short
+bursts); commit 38.7 to 39.2 GB against a limit of 43.7 GB (pagefile system-managed, 28 GB, 96 GB free on C:, peak use 19 GB). Footprint per
+job: the SVM jobs hold only 0.07 to 0.45 GB hot (peak 1.17 GB while loading) but promise about 2.2 GB of commit each; the GPU job (D6) holds
+1.4 to 2.8 GB hot and promised 6.3 GB, 10 GB at its peak. About 7 GB of the working sets are desktop programs, among them the Claude
+app (1.7 GB), the Cowork virtual machine (vmmem, 2.1 GB hot, 4 GB commit), Edge webview (0.8 GB), Chrome, Dropbox, ChatGPT, Grammarly.
+A BELOW_NORMAL python took 2.6 to 8 s just to start on this loaded machine, so the extra slots run well below one full core.
+Change (commit f61852e): src/kc23_queue.py --cpu-slots takes 1 to 4; an extra slot opens only while available RAM is at least --min-free-gb,
+commit headroom at least --min-commit-gb (3), the page-in rate under --max-pagein (1,500 pages/s, from typeperf), and one extra job
+starts at a time, --slot-ramp-min (30) apart; a reading that cannot be taken never blocks; the reason a job is held back is logged once.
+Task arguments now: `-u src/kc23_queue.py --redirect-output --cpu-slots 3 --min-free-gb 1.5` (the RAM figure lowered from 2.5 because the
+paging and commit checks are the direct signals and available RAM idles at 1.5 to 1.8 GB with the desktop open). Runner restarted twice
+(PIDs 23264, 27332), jobs adopted, none lost. Memory trace: logs/kc23/memory_trace.csv, one row a minute (available, commit, pages in
+and out, job working sets, GPU), started 09:00, to compare against. Baselines before the third slot: SVM per subject 5.58 to 5.70 h per
+subject, SVM global 5.87 h, D6 sfc rows 14,453 to 17,029 s. Revert: put `--cpu-slots 2` back (and drop --min-free-gb), Stop-ScheduledTask,
+Stop-Process the runner, Start-ScheduledTask.
+Also seen on the first launch under the new setting: d6_advc_placeholder became runnable (all seven ADV marginal seed 42 rows are done) and failed
+in 5 s with exit 1, because its command is a comment ('#' is not a command); it is a marker for a manual step (run
+src/kc23_d6_advc_job_gen.py to append the ADV-C rows once ADV's collapse point is known, plan 6.2), not a fault in a job. The failure is
+recorded in queue_state.json; the runner will not retry it. Decision pending with Enam.
+
+Desktop programs closed, 8 November 2026 (Enam gave permission from his phone, session running on the laptop). Closed: Chrome (14 processes, one
+GitHub tab), ChatGPT Classic, Grammarly, Dropbox (windowed apps asked to close, then force-closed after 12 s). Left alone on purpose: the Claude
+app (it carries the remote-control session), the Cowork virtual machine (vmmem, 2.1 GB hot, 4 GB commit; part of the Claude app, so not closed
+without asking), Edge webview components (they belong to other apps), OneDrive, Phone Link, Teams, WhatsApp, the network and GPU utilities.
+Effect: RAM available 1.65 GB to about 2.2 GB, commit headroom 5.1 GB to about 7.7 GB, pages written to disk 0 per second in the sample. Dropbox
+restarted itself within a minute (it has its own watchdog); the others stayed closed. The memory logger was restarted at 09:05 with a clean
+CSV format (the first file, logs/kc23/memory_trace_first_try_bad_format.csv, has thousands separators in its numbers and is unusable).
+d6_advc_placeholder: Enam left the decision to me. Best course is to leave it. ADV-C's lambda_max is the ADV collapse point (plan,
+EXPERIMENT_PLAN_KC23_DEEP.md line 355: realization-mean F1 at least 2 pts below the ADV peak), a realization mean needs ADV at seeds 42, 7 and
+123, and seeds 7 and 123 only exist after the Stage 2 generator runs, which waits for d6_sfc_w1000_s42 and its gate. So the ADV-C generator
+(src/kc23_d6_advc_job_gen.py) runs after Stage 2, not now; the failed record of the marker is expected and harmless, and
+d6_stage2_placeholder will fail the same way when d6_sfc_w1000_s42 finishes. The Stage 2 generator, then the ADV-C generator, are mine to run
+at those points (each appends GPU rows to jobs/kc23_jobs_gpu.csv and needs a runner restart to be loaded).
+
+Paused, 8 November 2026 at about 22:12 (Enam: "pause everything"). The KC23Queue task is disabled; the runner and the four live jobs
+(c2_geometry_w400, c3_svm_per_subject, c3_svm_global, d6_advps_l1_s42) were stopped; the memory logger was stopped. No failures, no halts
+(queue_state.json holds only the d6_advc_placeholder marker). Work kept: SVM per subject 13 of 40 subjects saved, SVM global 7 of 40, geometry
+rungs 3, 0, 4b, 4c, 4d, 4lw saved in ladder_geometry.csv. Work lost: SVM per subject about 2.8 h (subject 14, last save 19:26), SVM global
+about 1.2 h (last save 21:02), c2_geometry_w400 rung 4o about 12.9 h (running since 09:20; a rung is saved only when it ends), d6_advps_l1_s42
+up to 2 h (started 20:14, on fold Sub14; whatever folds the job saved are kept by --resume). To resume: Enable-ScheduledTask KC23Queue then
+Start-ScheduledTask KC23Queue. After a resume the runner puts the first heavy job in slot 1 at Normal and the others at BELOW_NORMAL, so the
+two SVMs need raising to Normal again by hand (Enam's standing decision), and the memory logger needs restarting.
