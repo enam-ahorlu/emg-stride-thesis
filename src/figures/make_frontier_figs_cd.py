@@ -4,6 +4,7 @@ import sys as _sys; from pathlib import Path as _P; _sys.path.insert(0, str(_P(_
 import matplotlib; matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from common.plot_theme import thesis_style
+from common.headline_results import headline
 import numpy as np, glob, os, csv, re
 OUT="figures/report_figs/new_experiments/frontier"; os.makedirs(OUT,exist_ok=True)
 thesis_style()
@@ -38,8 +39,19 @@ def subjf1(predfn):
     return out
 
 # ---- 1. per-class frontier ----
-data={"SVM":[67.68,96.07,76.28,70.23],"RF":[66.19,95.95,75.40,70.94],
-      "ResNet-SE+CD":[80.0,97.1,80.0,77.8],"Ensemble":[81.1,97.4,83.3,80.0]}
+def class_f1(M):   # per-class F1 (%) from a pooled confusion matrix (rows = true class)
+    M=np.asarray(M,float); return [2*M[i,i]/(M[i].sum()+M[:,i].sum())*100 for i in range(4)]
+def pooled_confusion(predfn):
+    Cm=np.zeros((4,4))
+    for s in subs:
+        n,yt=align(s)
+        for t,p in zip(yt,predfn(s)): Cm[t,p]+=1
+    return Cm
+def run_confusion(run):   # classical models: the confusion matrix the LOSO run wrote
+    f=glob.glob(f"results/ensemble_v2/{run}/confusion_matrices/*_LOSO_confusion.csv")[0]
+    return np.loadtxt(f,delimiter=",",skiprows=1,usecols=range(1,5))
+data={"SVM":class_f1(run_confusion("svm_run")),"RF":class_f1(run_confusion("rf_run")),
+      "ResNet-SE+CD":class_f1(pooled_confusion(cdpred)),"Ensemble":class_f1(pooled_confusion(enpred))}
 fig,ax=plt.subplots(figsize=(8,4.3)); x=np.arange(4); w=0.2
 for i,m in enumerate(["SVM","RF","ResNet-SE+CD","Ensemble"]):
     ax.bar(x+(i-1.5)*w,data[m],w,label=m,color=C[m],edgecolor="black",linewidth=0.3)
@@ -67,7 +79,8 @@ plt.tight_layout(); plt.savefig(f"{OUT}/subject_difficulty_frontier.png"); plt.c
 
 # ---- 3. external ENABL3S headline models ----
 lab=["SVM","RF","ResNet-SE+CD","Ensemble"]
-ps=[0.657,0.636,0.637,0.706]; gl=[0.554,0.525,0.504,None]
+ps=[headline(k)[0] for k in ["enabl3s_persubj_svm","enabl3s_persubj_rf","enabl3s_persubj_resnet_se_cd","enabl3s_ens_cd"]]
+gl=[headline(k)[0] for k in ["enabl3s_global_svm","enabl3s_global_rf","enabl3s_global_resnet_se_cd"]]+[None]
 fig,ax=plt.subplots(figsize=(7.6,4.3)); x=np.arange(len(lab))
 ax.bar(x-0.2,ps,0.4,label="per-subject / method",color="#2e6f9e",edgecolor="black",linewidth=0.3)
 ax.bar([i+0.2 for i in range(3)],[gl[i] for i in range(3)],0.4,label="global norm",color="#bbbbbb",edgecolor="black",linewidth=0.3)
@@ -75,11 +88,11 @@ ax.set_xticks(x); ax.set_xticklabels(lab,fontsize=9); ax.set_ylabel("LOSO macro-
 for i,v in enumerate(ps): ax.text(i-0.2,v+0.006,f"{v:.3f}",ha="center",fontsize=7.5)
 ax.legend(fontsize=8.5,frameon=False,loc="upper left")
 ax.set_title("External validation on ENABL3S (n=10): headline models",fontsize=10)
-ax.text(2.5,0.74,"deep model matches classical solo;\nensemble best at 0.706",fontsize=7.5,ha="center",color="#a33")
+ax.text(2.5,0.74,f"deep model matches classical solo;\nensemble best at {ps[3]:.3f}",fontsize=7.5,ha="center",color="#a33")
 plt.tight_layout(); plt.savefig(f"{OUT}/external_headline.png"); plt.close(); print("3 external_headline")
 
 # ---- 4. ResNet-SE+CD calibration ----
-K=[0,5,10,20]; f=[0.818,0.830,0.843,0.854]; sd=[0.069,0.068,0.065,0.064]
+K=[0,5,10,20]; HK=[headline(f"cd_calib_k{k}") for k in K]; f=[h[0] for h in HK]; sd=[h[1] for h in HK]
 fig,ax=plt.subplots(figsize=(6.6,4.2))
 ax.errorbar(K,f,yerr=sd,marker="o",capsize=3,color=C["ResNet-SE+CD"],lw=1.5)
 for k,v in zip(K,f): ax.text(k,v+0.012,f"{v:.3f}",ha="center",fontsize=8.5)
@@ -89,18 +102,21 @@ plt.tight_layout(); plt.savefig(f"{OUT}/calibration_resnet_se.png"); plt.close()
 
 # ---- 5. optimization journey to 0.858 ----
 stg=["Global-norm\nbaseline","+ Per-subject\nnormalization","+ Hard-vote\nensemble","+ Soft vote\n& ResNet-SE","+ Channel-dropout\nResNet-SE"]
-val=[0.708,0.777,0.792,0.815,0.858]
+val=[headline("siat_global_svm")[0],headline("siat_svm")[0],0.792,   # 0.792 (hard-vote step): typed, not reproduced from the current result files
+     headline("ens_svm_rf_resnet_se_soft")[0],headline("ens_cd_svm_resnet_soft")[0]]
 fig,ax=plt.subplots(figsize=(8.2,4.3)); x=np.arange(len(val))
 ax.plot(x,val,marker="o",ms=8,lw=2,color="#3a923a")
 for i,v in enumerate(val): ax.text(i,v+0.006,f"{v:.3f}",ha="center",fontsize=9)
 ax.set_xticks(x); ax.set_xticklabels(stg,fontsize=8); ax.set_ylabel("LOSO macro-F1"); ax.set_ylim(0.68,0.88)
-ax.set_title("Optimization journey: global baseline to the 0.858 frontier",fontsize=10)
+ax.set_title(f"Optimization journey: global baseline to the {val[-1]:.3f} frontier",fontsize=10)
 plt.tight_layout(); plt.savefig(f"{OUT}/optimization_journey_815.png"); plt.close(); print("5 journey")
 
 # ---- 6. deployability: classical + deep causal (CD backbone) ----
 fig,ax=plt.subplots(figsize=(8,4.3))
 groups=["SVM (classical)","ResNet-SE+CD / AdaBN (deep)"]
-base=[0.708,0.787]; causal=[0.745,0.768]; upper=[0.777,0.840]
+base=[headline("siat_global_svm")[0],headline("cd_global_no_adaptation")[0]]
+causal=[headline("svm_causal_calib100")[0],headline("cd_causal_calib100")[0]]
+upper=[headline("siat_svm")[0],headline("siat_resnet_se_cd")[0]]
 x=np.arange(2); w=0.25
 ax.bar(x-w,base,w,label="global (no adaptation)",color="#bbbbbb",edgecolor="black",linewidth=0.3)
 ax.bar(x,causal,w,label="causal / deployable",color="#8fb8de",edgecolor="black",linewidth=0.3)
@@ -129,14 +145,14 @@ plt.tight_layout(); plt.savefig(f"{OUT}/confusion_frontier.png"); plt.close(); p
 
 # ---- 8. NEW: augmentation ablation on ResNet-SE ----
 aug=["none","Gaussian\nnoise","channel\ndropout","time\nmasking","combined"]
-av=[0.782,0.778,0.840,0.781,0.833]
+av=[headline(k)[0] for k in ["aug_none","aug_gaussian","siat_resnet_se_cd","aug_timemask","aug_combined"]]
 cols=["#bbbbbb","#bbbbbb","#2e6f9e","#bbbbbb","#8fb8de"]
 fig,ax=plt.subplots(figsize=(7.2,4.3)); x=np.arange(len(aug))
 ax.bar(x,av,0.6,color=cols,edgecolor="black",linewidth=0.3)
 for i,v in enumerate(av): ax.text(i,v+0.004,f"{v:.3f}",ha="center",fontsize=8.5)
-ax.axhline(0.782,ls="--",lw=0.8,color="#a33")
+ax.axhline(av[0],ls="--",lw=0.8,color="#a33")
 ax.set_xticks(x); ax.set_xticklabels(aug,fontsize=8.5); ax.set_ylabel("LOSO macro-F1"); ax.set_ylim(0.74,0.87)
 ax.set_title("Data augmentation on ResNet-SE (LOSO, n=40): channel dropout wins",fontsize=10)
-ax.text(2,0.855,"+5.7 pp",ha="center",fontsize=9,color="#2e6f9e",fontweight="bold")
+ax.text(2,0.855,f"+{(av[2]-av[0])*100:.1f} pp",ha="center",fontsize=9,color="#2e6f9e",fontweight="bold")
 plt.tight_layout(); plt.savefig(f"{OUT}/augmentation_ablation.png"); plt.close(); print("8 augmentation")
 print("ALL CD FRONTIER FIGURES WRITTEN to",OUT)

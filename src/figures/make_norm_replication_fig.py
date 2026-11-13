@@ -2,11 +2,13 @@ import sys as _sys; from pathlib import Path as _P; _sys.path.insert(0, str(_P(_
 import matplotlib; matplotlib.use("Agg")
 import matplotlib.pyplot as plt, numpy as np, os
 from common.plot_theme import thesis_style
+from common.headline_results import headline
 OUT="figures/report_figs/new_experiments/frontier"; os.makedirs(OUT,exist_ok=True)
 thesis_style()
 models=["SVM","RF","CNN","ResNet-SE"]
-SIAT_g=[0.708,0.722,0.682,0.703]; SIAT_p=[0.777,0.773,0.754,0.782]
-EN_g  =[0.554,0.525,0.387,0.476]; EN_p  =[0.657,0.636,0.556,0.565]
+M=["svm","rf","cnn","resnet_se"]   # means read from the result files (common/headline_results.py)
+SIAT_g=[headline(f"siat_global_{m}")[0] for m in M]; SIAT_p=[headline(f"siat_{m}")[0] for m in M]
+EN_g  =[headline(f"enabl3s_global_{m}")[0] for m in M]; EN_p=[headline(f"enabl3s_persubj_{m}")[0] for m in M]
 fig,axes=plt.subplots(1,2,figsize=(10,4.4),sharey=False)
 for ax,(g,p,ttl,n) in zip(axes,[(SIAT_g,SIAT_p,"SIAT",40),(EN_g,EN_p,"ENABL3S",10)]):
     x=np.arange(len(models)); w=0.38
