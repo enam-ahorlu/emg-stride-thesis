@@ -537,3 +537,16 @@ The standard regression tier (46 comparisons) ran on the R11 tree: 25 of 26 case
 - Verification: the AST of each of the 13 moved functions equals the HEAD version (docstring ignored); the merged class gives identical state dicts, eval outputs and seeded training-mode outputs to both HEAD classes for dropout 0.25, 0.1 and 0.5; 15 touched modules import in fresh processes; `check_refs` 0 broken; the quick regression tier is identical; the import smoke shows the same 11 known false failures as before (scripts that replace stdout on import).
 - `check_bootstrap` flagged five scripts that now import `common` without the `src` path line; they were fixed before this commit (the check earned its place within an hour of being written).
 - Deliberately left: the four `*_inertness` fingerprint helpers. Each check is an independent re-derivation that proves one specific change inert, so sharing code between them would weaken what they prove. `load_common` (`run_buffer_composition` / `run_causal_ensemble`) stays duplicated because sharing it would make `common` import the training package; and the four `kc23` aggregate `main` functions (6 lines each) are not worth a module.
+
+## R13. Final review of what remained, and final checks (14 November 2026)
+
+Reviewed and left as they are, with the reason:
+
+- The four `kc23_*_job_gen` `append_rows` variants. Two append to the CSV and two rewrite it, the fieldname defaults differ (one includes `light`), the log prefixes differ, and the s3 variant also appends to a `depends_on` field. A shared helper would need a flag for each difference to save about 70 lines in scripts that generate the queue's job tables. `advc_rows` and `cdan_rows` differ in the command string and the expected-output column, so they stay separate too.
+- The adabn and deep_coral CNN drivers, and `train_fold` against `train_model`: showing the outputs identical needs GPU training, and the KC23 queue is paused.
+- `analyze_movement_errors` against `freq72_analysis`: the shared helpers are small and the two scripts write different tables.
+
+Final checks on the R12 tree: full-tier regression 40 of 40 identical to the golden references (against the published files: 28 identical, 1 within the precision rule, 1 boundary at 9.5e-07 in a Freq-72 feature, 3 stale-text FAILs already listed as open decisions); KC23 pytest 649 passed, 7 skipped; `check_refs` 0 broken; `check_bootstrap` 0 flagged of 111; `import_smoke` 145 imported, the same 11 known false failures from scripts that replace stdout.
+
+Docs updated: `REFACTOR_HANDOFF.md` (block table through R12, what comes next), `LAYOUT.md` (shared modules), `CODEBASE_MAP.md` (pointer to the current layout and counts).
+

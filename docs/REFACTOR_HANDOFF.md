@@ -9,7 +9,7 @@ first, then `docs/CODEBASE_MAP.md` (ground rules in section 2, progress table at
 
 | What | Where |
 |---|---|
-| Refactor worktree (all work happens here) | `C:\dev\emg-stride-thesis-refactor`, branch `refactor`, last commit `9e5dffd` |
+| Refactor worktree (all work happens here) | `C:\dev\emg-stride-thesis-refactor`, branch `refactor`, last commit `27c56b0` (R12), plus the final-docs commit that follows it |
 | Live repository | `C:\dev\emg-stride-thesis`, branch `main`, at `134c2ec` on 13 November (six KC23 commits after `refactor-base`) |
 | Baseline tag | `refactor-base` = `008037b` |
 | Golden references (sandbox) | `_regress/golden/linux/` in the worktree (gitignored); manifest `tests/regression/golden_manifest.json` |
@@ -39,6 +39,11 @@ restarting the memory logger). Resuming is Enam's decision, not the refactor's.
 | R1 | `8af5524` | restructure plan, reference checker (`tools/restructure/`) |
 | R2 | `ed6420a` | six shared libraries into `src/common/` |
 | R3, R4 | next commit | remaining scripts into role folders (204 scripts, thirteen folders), references rewritten, `docs/LAYOUT.md`; full regression 40 of 40 identical, KC23 640 passed 7 skipped |
+| R5, R6 | `bde86aa`, `00fd797` | one thesis plot theme in `src/common`; family review logged; `main` merged into `refactor` |
+| R7, R8 | `8185cc3`, `5c17de9` | figure numbers read from result files (`common/headline_results.py`); superseded figure scripts archived; the hard-vote journey value is flagged stale (`KNOWN_STALE`) |
+| R9 | `e112c81` | generic runner `common/run_matrix.py`; four experiment orchestrators reduced to condition tables |
+| R10, R11 | `d7cd0f2`, `2389cfb`, `d3aeb3f` | shared paired-comparison step `common/paired_stats.py` (about 20 stats scripts ported); `tools/restructure/check_bootstrap.py` added after 12 scripts were found missing the `src` path line; regression harness accepts the documented probe-name key changes (`accepted_key_changes.json`) |
+| R12 | `27c56b0` | verbatim duplicates into `table_utils`, `classical_search`, `subsampling`, `deploy_utils`; one `SimpleEMGCNN` class |
 
 Every change is byte-identical to the golden reference in the sandbox except the deliberate stable sort
 (block 5), whose output now equals the published archive. Details and evidence are in the log.
@@ -91,13 +96,13 @@ costs the queue nothing. Its local disk does not persist between sessions: expec
 
 ## What comes next
 
-1. Main-venv check and restructure: done (blocks R0 to R4, see the log).
-2. Block R5: first pass done (exact duplicates only, 42 lines). A second pass over whole script families is open; see the log.
-3. Merge of `main` into `refactor`: done and verified (KC23 tests 649 passed, 7 skipped).
-4. Merge `refactor` into `main` with Enam's go-ahead, when KC23 has finished and the queue is not running. Afterwards reinstall the `KC23Queue` scheduled task from `scripts/kc23_queue_task.ps1`.
+1. Restructure and consolidation: done (blocks R0 to R12, see the log). Final checks on the R12 tree: full regression 40 of 40 identical to the golden references; `check_refs` 0 broken; `check_bootstrap` 0 flagged.
+2. Reviewed and deliberately left: the four `kc23_*_job_gen` `append_rows` variants (append versus rewrite mode, different fieldnames, log prefixes and one `depends_on` side effect), `rescore_streaming_buffer` v1/v2, the adabn and deep_coral CNN drivers and `train_fold`/`train_model` (verifying them needs GPU training), the `*_inertness` fingerprints, and the pre-registered stats scripts that keep their own decision rules. Reasons are in the log.
+3. Merge `refactor` into `main` with Enam's go-ahead, when KC23 has finished and the queue is not running. Afterwards reinstall the `KC23Queue` scheduled task from `scripts/kc23_queue_task.ps1` (re-add `--cpu-slots 3 --min-free-gb 1.5` if wanted).
 
 ## Open decisions for Enam (not blocking the merge)
 
+- The journey figure `optimization_journey_815.png` and thesis text still show the hard-vote step as 0.792; the result file gives 0.7948.
 - `REPRODUCE.md`: whether to add the 26 kept "unreferenced" scripts (`docs/CODEBASE_MAP.md` section
   6.3). Two of them feed the final thesis directly and are named nowhere: `plot_window_comparison.py`
   writes Figure A.2, and `compare_feature_sets_4way.py` writes the table behind Appendix A.2's four-way

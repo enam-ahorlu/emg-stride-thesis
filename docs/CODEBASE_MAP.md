@@ -4,6 +4,11 @@ The starting point for the refactor. Written on 7 November 2026 from commit `008
 analysis of every file in `src/` (imports, definitions, CLI arguments, file paths) and by reading the core
 modules. Counts are as of that commit; re-run the analysis before relying on a count that matters.
 
+> Update, 14 November 2026: this map is the starting snapshot. After blocks R2 to R12 `src/` holds 224 scripts in
+> role folders (`common` 15, `data` 8, `train` 7, `experiments` 41, `stats` 51, `compare` 14, `figures` 20,
+> `checks` 12, `tools` 6, `deploy` 4, `kc23` 46). Sections 3 to 6 describe the flat layout and the duplication as found;
+> `docs/LAYOUT.md` has the current layout and `docs/REFACTOR_LOG.md` what was merged since.
+
 ---
 
 ## 1. Where the work happens

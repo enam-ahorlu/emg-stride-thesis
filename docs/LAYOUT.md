@@ -25,6 +25,23 @@ cited in the thesis) keep the old flat layout, so the table at the end maps one 
 | `logs/` | run logs and the KC23 queue state (`logs/kc23/`) |
 | `archive/` | superseded scripts (FDR families v2 to v7, scratch checks) and the old `_STRUCTURE.md` |
 
+## Shared modules in `src/common/`
+
+| Module | Holds |
+|---|---|
+| `stats_lib` | the statistics helpers (Wilcoxon, paired Cohen's d, BCa CIs, Holm, BH, rank correlation) |
+| `paired_stats` | the generic paired-comparison step: subject vectors, `paired_row`, BH family tables, CI rows, and the shared per-subject arm loaders |
+| `run_matrix` | the generic experiment runner: a condition table plus a command template, run one per row with a summary |
+| `headline_results` | the registry of thesis headline numbers, read from the result files (`headline(key)`, `verify()`) |
+| `plot_theme` | the one thesis plot theme |
+| `cnn_architectures` | the CNN models shared by the training and experiment scripts |
+| `table_utils`, `classical_search`, `subsampling`, `deploy_utils` | small helpers that used to be copied between scripts |
+| `kc23_*`, `run_config_dump` | KC23 loaders, invariance and statistics helpers, run-config dump |
+
+Every runnable script that imports from `src/` packages starts with one bootstrap line that puts `src` on
+`sys.path`. `python tools/restructure/check_bootstrap.py` checks that all of them have it, and
+`tools/restructure/check_refs.py` checks that no path reference is broken.
+
 ## Running things
 
 Run every script from the repository root, for example `python src/train/train_classical_loso.py ...`.
