@@ -50,21 +50,8 @@ LABEL_CANDIDATES = ["movement", "mode_label", "label", "y_str", "y"]
 SUBJECT_CANDIDATES = ["subject", "subject_id", "sid", "subj", "subj_id", "subject_int"]
 
 
-def pick_first_existing_column(
-    df: pd.DataFrame,
-    candidates: List[str],
-    what: str,
-    required: bool = True,
-) -> Optional[str]:
-    for c in candidates:
-        if c in df.columns:
-            return c
-    if required:
-        raise KeyError(
-            f"Could not find a {what} column. Tried: {candidates}. "
-            f"Available columns: {list(df.columns)}"
-        )
-    return None
+import sys as _sys; from pathlib import Path as _P; _sys.path.insert(0, str(_P(__file__).resolve().parents[1]))  # restructure: src on sys.path
+from common.table_utils import pick_first_existing_column  # shared (refactor block R12)
 
 
 def load_features_npz(npz_path: Path) -> np.ndarray:

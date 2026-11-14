@@ -47,41 +47,8 @@ class EMGWindowDataset(Dataset):
 # SimpleEMGCNN (same architecture as src/train/train_cnn_loso.py for consistency)
 # =============================
 
-class SimpleEMGCNN(nn.Module):
-    """
-    Compact 1D CNN (channels=EMG channels, conv over time).
-    Identical architecture to src/train/train_cnn_loso.py so SD vs LOSO
-    comparisons are apples-to-apples.
-    """
-    def __init__(self, in_ch: int, n_classes: int, dropout: float = 0.25):
-        super().__init__()
-        self.net = nn.Sequential(
-            nn.Conv1d(in_ch, 32, kernel_size=9, padding=4),
-            nn.BatchNorm1d(32),
-            nn.ReLU(),
-            nn.MaxPool1d(2),
-
-            nn.Conv1d(32, 64, kernel_size=7, padding=3),
-            nn.BatchNorm1d(64),
-            nn.ReLU(),
-            nn.MaxPool1d(2),
-
-            nn.Conv1d(64, 128, kernel_size=5, padding=2),
-            nn.BatchNorm1d(128),
-            nn.ReLU(),
-
-            nn.AdaptiveAvgPool1d(1),  # -> (N, 128, 1)
-        )
-        self.head = nn.Sequential(
-            nn.Flatten(),            # -> (N, 128)
-            nn.Dropout(dropout),
-            nn.Linear(128, n_classes),
-        )
-
-    def forward(self, x):
-        x = self.net(x)
-        x = self.head(x)
-        return x
+from train.train_cnn_loso import SimpleEMGCNN  # one model class for both trainers (refactor block R12)
+import sys as _sys; from pathlib import Path as _P; _sys.path.insert(0, str(_P(__file__).resolve().parents[1]))  # restructure: src on sys.path
 
 
 # =============================

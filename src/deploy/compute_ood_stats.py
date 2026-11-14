@@ -33,27 +33,11 @@ DEFAULT_META = (
 )
 
 
-def sha256(path: Path) -> str:
-    h = hashlib.sha256()
-    with open(path, "rb") as fh:
-        for chunk in iter(lambda: fh.read(1 << 20), b""):
-            h.update(chunk)
-    return h.hexdigest()
+import sys as _sys; from pathlib import Path as _P; _sys.path.insert(0, str(_P(__file__).resolve().parents[1]))  # restructure: src on sys.path
+from common.deploy_utils import sha256  # shared (refactor block R12)
 
 
-def per_subject_zscore_2d(X: np.ndarray, subjects: np.ndarray) -> np.ndarray:
-    """Verbatim from src/deploy/prepare_deployment_artifacts.py -- must match the serving-time
-    normalisation exactly, or the OOD stats describe a different distribution than the one
-    the deployed model actually sees."""
-    out = X.copy().astype(np.float64)
-    for sid in np.unique(subjects):
-        m = subjects == sid
-        block = out[m]
-        mu = block.mean(axis=0, keepdims=True)
-        sd = block.std(axis=0, keepdims=True)
-        sd = np.where(sd < 1e-8, 1.0, sd)
-        out[m] = (block - mu) / sd
-    return out.astype(np.float32)
+from common.deploy_utils import per_subject_zscore_2d  # shared (refactor block R12)
 
 
 def main():

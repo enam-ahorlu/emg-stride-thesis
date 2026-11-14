@@ -119,3 +119,11 @@ def build_model(arch: str, in_ch: int, n_classes: int,
 
 def count_params(m: nn.Module) -> int:
     return sum(p.numel() for p in m.parameters() if p.requires_grad)
+
+
+def logits_feat(model, x):
+    """Return (logits, penultimate_features) for either architecture."""
+    if hasattr(model, "features"):                 # EMGResNet1D
+        return model(x, return_feat=True)
+    n = model.net(x)                               # SimpleEMGCNN: (N, 128, 1)
+    return model.head(n), torch.flatten(n, 1)

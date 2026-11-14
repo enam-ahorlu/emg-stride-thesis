@@ -27,13 +27,8 @@ import matplotlib.pyplot as plt
 # Helpers
 # -----------------------------
 
-def _find_col(df: pd.DataFrame, candidates: List[str]) -> Optional[str]:
-    """Return the first matching column name from candidates (case-insensitive), else None."""
-    cols = {c.lower(): c for c in df.columns}
-    for cand in candidates:
-        if cand.lower() in cols:
-            return cols[cand.lower()]
-    return None
+import sys as _sys; from pathlib import Path as _P; _sys.path.insert(0, str(_P(__file__).resolve().parents[1]))  # restructure: src on sys.path
+from common.table_utils import _find_col  # shared (refactor block R12)
 
 
 def _ensure_dir(p: Path) -> None:

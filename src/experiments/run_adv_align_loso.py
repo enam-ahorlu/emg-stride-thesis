@@ -139,12 +139,7 @@ class CDANAdversary(nn.Module):
         return self.fc3(x)
 
 
-def logits_feat(model, x):
-    """Same convention as run_deep_coral_cnn_loso.logits_feat: (logits, penultimate_features)."""
-    if hasattr(model, "features"):
-        return model(x, return_feat=True)
-    n = model.net(x)
-    return model.head(n), torch.flatten(n, 1)
+from common.cnn_architectures import logits_feat  # shared (refactor block R12)
 
 
 def train_adv_logged(model, Xs_tr, ys_tr, subj_tr, Xs_va, ys_va, Xt, yt_oracle, device,

@@ -44,12 +44,7 @@ from common.cnn_architectures import build_model, count_params
 LABEL_TO_IDX = {lab: i for i, lab in enumerate(LABELS)}
 
 
-def logits_feat(model, x):
-    """Return (logits, penultimate_features) for either architecture."""
-    if hasattr(model, "features"):                 # EMGResNet1D
-        return model(x, return_feat=True)
-    n = model.net(x)                               # SimpleEMGCNN: (N, 128, 1)
-    return model.head(n), torch.flatten(n, 1)
+from common.cnn_architectures import logits_feat  # shared (refactor block R12)
 
 
 def coral_loss(fs, ft):

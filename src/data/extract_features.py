@@ -189,21 +189,8 @@ def assert_alignment(X: np.ndarray, meta: pd.DataFrame) -> None:
         )
     
 
-def pick_first_existing_column(
-    df: pd.DataFrame,
-    candidates: List[str],
-    what: str,
-    required: bool = True
-) -> Optional[str]:
-    for c in candidates:
-        if c in df.columns:
-            return c
-    if required:
-        raise KeyError(
-            f"Could not find a {what} column. Tried: {candidates}. "
-            f"Available columns: {list(df.columns)}"
-        )
-    return None
+import sys as _sys; from pathlib import Path as _P; _sys.path.insert(0, str(_P(__file__).resolve().parents[1]))  # restructure: src on sys.path
+from common.table_utils import pick_first_existing_column  # shared (refactor block R12)
 
 
 def coerce_subject_series(s: pd.Series) -> np.ndarray:

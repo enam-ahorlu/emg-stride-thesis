@@ -77,21 +77,7 @@ def log(msg):
     print(f"[{time.strftime('%H:%M:%S')}] {msg}", flush=True)
 
 
-def size_matched_subsample(subjects, n_total, seed):
-    rng = np.random.default_rng(seed)
-    subs_u = np.unique(subjects)
-    n_subj = len(subs_u)
-    base = n_total // n_subj
-    rem = n_total - base * n_subj
-    order = rng.permutation(subs_u)
-    idx_out = []
-    for i, s in enumerate(order):
-        take = base + (1 if i < rem else 0)
-        pool = np.where(subjects == s)[0]
-        take = min(take, len(pool))
-        if take > 0:
-            idx_out.append(rng.choice(pool, take, replace=False))
-    return np.concatenate(idx_out)
+from common.subsampling import size_matched_subsample  # shared (refactor block R12)
 
 
 # ----------------------------------------------------------------------------

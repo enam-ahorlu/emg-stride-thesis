@@ -156,7 +156,7 @@ class SimpleEMGCNN(nn.Module):
     Compact 1D CNN (channels=EMG channels, conv over time).
     Designed to be fast + stable for LOSO loops.
     """
-    def __init__(self, in_ch: int, n_classes: int):
+    def __init__(self, in_ch: int, n_classes: int, dropout: float = 0.25):
         super().__init__()
         self.net = nn.Sequential(
             nn.Conv1d(in_ch, 32, kernel_size=9, padding=4),
@@ -177,7 +177,7 @@ class SimpleEMGCNN(nn.Module):
         )
         self.head = nn.Sequential(
             nn.Flatten(),            # -> (N, 128)
-            nn.Dropout(0.25),
+            nn.Dropout(dropout),
             nn.Linear(128, n_classes)
         )
 

@@ -89,29 +89,10 @@ DEFAULT_META = "data/features_out/freq_windows_WAK_UPS_DNS_STDUP_v1_w250_ov50_co
 DEFAULT_WINDOWS = "data/windows/windows_WAK_UPS_DNS_STDUP_v1_w250_ov50_conf60_AorR.npz"
 
 
-# ------------------------------------------------------------------ helpers --
-def sha256(path: Path) -> str:
-    h = hashlib.sha256()
-    with open(path, "rb") as fh:
-        for chunk in iter(lambda: fh.read(1 << 20), b""):
-            h.update(chunk)
-    return h.hexdigest()
+from common.deploy_utils import sha256  # shared (refactor block R12)
 
 
-def per_subject_zscore_2d(X: np.ndarray, subjects: np.ndarray) -> np.ndarray:
-    """Feature-space transductive z-score. Mirrors train_classical_loso.py.
-
-    One (mu, sd) pair per (subject, feature column). Population std, ddof=0.
-    """
-    out = X.copy().astype(np.float64)
-    for sid in np.unique(subjects):
-        m = subjects == sid
-        block = out[m]
-        mu = block.mean(axis=0, keepdims=True)
-        sd = block.std(axis=0, keepdims=True)
-        sd = np.where(sd < 1e-8, 1.0, sd)
-        out[m] = (block - mu) / sd
-    return out.astype(np.float32)
+from common.deploy_utils import per_subject_zscore_2d  # shared (refactor block R12)
 
 
 def per_subject_zscore_3d(X: np.ndarray, subjects: np.ndarray) -> np.ndarray:

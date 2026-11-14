@@ -123,25 +123,7 @@ def per_subject_transductive(X, subjects, mask):
     return Xn
 
 
-def build_search(model_name, inner_cv, Xtr, ytr, gtr, seed, n_jobs=1, rf_n_jobs=1):
-    # GridSearchCV's own n_jobs (parallelising across the grid/CV folds) deadlocks
-    # under repeated calls in a detached/background process on Windows (loky reusable
-    # executor hangs on the 2nd+ .fit()) -- keep it at 1. RandomForestClassifier's
-    # OWN internal n_jobs (parallelising tree-building within one fit) is a different
-    # joblib call path and is safe under repeated calls (verified 2026-07-08); use
-    # rf_n_jobs to restore the multi-core speed src/train/train_classical_loso.py always had.
-    if model_name == "SVM":
-        pipe = Pipeline([("clf", SVC(kernel="rbf", class_weight="balanced", cache_size=500))])
-        grid = {"clf__C": [1, 5, 10], "clf__gamma": ["scale"]}
-    elif model_name == "RF":
-        pipe = Pipeline([("clf", RandomForestClassifier(
-            class_weight="balanced", random_state=seed, n_jobs=rf_n_jobs))])
-        grid = {"clf__n_estimators": [200, 400, 500], "clf__max_depth": [None, 10]}
-    else:
-        raise ValueError(model_name)
-    return GridSearchCV(pipe, grid, scoring="f1_macro",
-                        cv=list(inner_cv.split(Xtr, ytr, groups=gtr)),
-                        n_jobs=n_jobs, refit=True)
+from common.classical_search import build_search  # shared (refactor block R12)
 
 
 def parse_config(cfg: str):
