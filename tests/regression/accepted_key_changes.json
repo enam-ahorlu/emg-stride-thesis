@@ -1,0 +1,53 @@
+{
+ "unit_stats.npz": {
+  "why": "Refactor blocks R10 and R11. The probe names are <script>.<function>. Four scripts no longer define their own bca/d_paired (they use common/paired_stats and common/stats_lib), so those probes are gone: each is compared with the golden probe of the same function from g8_resnet_se_augmentation_stats. Eighteen scripts now import bca_ci from common/stats_lib instead of from window_ablation_stats, so they expose a bca_ci probe: each is compared with the golden window_ablation_stats.bca_ci. Values were checked equal when this file was written.",
+  "removed": {
+   "g1_ext_stats.d_paired": "g8_resnet_se_augmentation_stats.d_paired",
+   "g1_ext_stats.d_paired.form": "g8_resnet_se_augmentation_stats.d_paired.form",
+   "g9_chandrop_stats.d_paired": "g8_resnet_se_augmentation_stats.d_paired",
+   "g9_chandrop_stats.d_paired.form": "g8_resnet_se_augmentation_stats.d_paired.form",
+   "stats_july2_experiments.bca": "g8_resnet_se_augmentation_stats.bca",
+   "stats_july2_experiments.bca.form": "g8_resnet_se_augmentation_stats.bca.form",
+   "stats_new_experiments.bca": "g8_resnet_se_augmentation_stats.bca",
+   "stats_new_experiments.bca.form": "g8_resnet_se_augmentation_stats.bca.form"
+  },
+  "added": {
+   "b3_per_subject_silhouette.bca_ci": "window_ablation_stats.bca_ci",
+   "b3_per_subject_silhouette.bca_ci.form": "window_ablation_stats.bca_ci.form",
+   "g2_rate_stats.bca_ci": "window_ablation_stats.bca_ci",
+   "g2_rate_stats.bca_ci.form": "window_ablation_stats.bca_ci.form",
+   "g3_occlusion_stats.bca_ci": "window_ablation_stats.bca_ci",
+   "g3_occlusion_stats.bca_ci.form": "window_ablation_stats.bca_ci.form",
+   "p10_ceiling_stats.bca_ci": "window_ablation_stats.bca_ci",
+   "p10_ceiling_stats.bca_ci.form": "window_ablation_stats.bca_ci.form",
+   "p1_coupling_stats.bca_ci": "window_ablation_stats.bca_ci",
+   "p1_coupling_stats.bca_ci.form": "window_ablation_stats.bca_ci.form",
+   "p2_rank_transfer_stats.bca_ci": "window_ablation_stats.bca_ci",
+   "p2_rank_transfer_stats.bca_ci.form": "window_ablation_stats.bca_ci.form",
+   "p3_external_cd_stats.bca_ci": "window_ablation_stats.bca_ci",
+   "p3_external_cd_stats.bca_ci.form": "window_ablation_stats.bca_ci.form",
+   "p5_subset_stats.bca_ci": "window_ablation_stats.bca_ci",
+   "p5_subset_stats.bca_ci.form": "window_ablation_stats.bca_ci.form",
+   "p6_extension_stats.bca_ci": "window_ablation_stats.bca_ci",
+   "p6_extension_stats.bca_ci.form": "window_ablation_stats.bca_ci.form",
+   "p6_ladder_stats.bca_ci": "window_ablation_stats.bca_ci",
+   "p6_ladder_stats.bca_ci.form": "window_ablation_stats.bca_ci.form",
+   "p7_divergence_stats.bca_ci": "window_ablation_stats.bca_ci",
+   "p7_divergence_stats.bca_ci.form": "window_ablation_stats.bca_ci.form",
+   "p9_attenuation_stats.bca_ci": "window_ablation_stats.bca_ci",
+   "p9_attenuation_stats.bca_ci.form": "window_ablation_stats.bca_ci.form",
+   "s1_active_only_stats.bca_ci": "window_ablation_stats.bca_ci",
+   "s1_active_only_stats.bca_ci.form": "window_ablation_stats.bca_ci.form",
+   "verify_section_4_8_1.bca_ci": "window_ablation_stats.bca_ci",
+   "verify_section_4_8_1.bca_ci.form": "window_ablation_stats.bca_ci.form",
+   "w2_g1_stats.bca_ci": "window_ablation_stats.bca_ci",
+   "w2_g1_stats.bca_ci.form": "window_ablation_stats.bca_ci.form",
+   "w3_residual_stats.bca_ci": "window_ablation_stats.bca_ci",
+   "w3_residual_stats.bca_ci.form": "window_ablation_stats.bca_ci.form",
+   "w4_gainjitter_stats.bca_ci": "window_ablation_stats.bca_ci",
+   "w4_gainjitter_stats.bca_ci.form": "window_ablation_stats.bca_ci.form",
+   "w5_depth_capacity_stats.bca_ci": "window_ablation_stats.bca_ci",
+   "w5_depth_capacity_stats.bca_ci.form": "window_ablation_stats.bca_ci.form"
+  }
+ }
+}

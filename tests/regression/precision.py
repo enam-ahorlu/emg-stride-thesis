@@ -301,15 +301,26 @@ def compare_array(ref, new, name="") -> Result:
     return Result()
 
 
+# Probe names that changed in a refactor block, each paired with the probe it must equal (see the file's "why").
+_ACCEPTED_FILE = Path(__file__).with_name("accepted_key_changes.json")
+ACCEPTED_KEY_CHANGES = json.loads(_ACCEPTED_FILE.read_text(encoding="utf-8")) if _ACCEPTED_FILE.exists() else {}
+
+
 def compare_npz(ref_path: Path, new_path: Path) -> Result:
     if ref_path.read_bytes() == new_path.read_bytes():
         return Result()
     with np.load(ref_path, allow_pickle=False) as r, np.load(new_path, allow_pickle=False) as n:
-        if set(r.files) != set(n.files):
+        acc = ACCEPTED_KEY_CHANGES.get(ref_path.name, {})
+        rk, nk = set(r.files), set(n.files)
+        removed = {k: v for k, v in acc.get("removed", {}).items() if k in rk - nk and v in nk}
+        added = {k: v for k, v in acc.get("added", {}).items() if k in nk - rk and v in rk}
+        if rk - set(removed) != nk - set(added):
             return Result("FAIL", f"keys {sorted(r.files)} -> {sorted(n.files)}")
         res = Result()
         for k in r.files:
-            res.merge(compare_array(r[k], n[k], k))
+            res.merge(compare_array(r[k], n[removed[k]] if k in removed else n[k], k))
+        for k, golden_key in added.items():
+            res.merge(compare_array(r[golden_key], n[k], k))
         return res
 
 
