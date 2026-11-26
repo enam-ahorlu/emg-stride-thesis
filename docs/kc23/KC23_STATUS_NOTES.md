@@ -144,3 +144,13 @@ about 1.2 h (last save 21:02), c2_geometry_w400 rung 4o about 12.9 h (running si
 up to 2 h (started 20:14, on fold Sub14; whatever folds the job saved are kept by --resume). To resume: Enable-ScheduledTask KC23Queue then
 Start-ScheduledTask KC23Queue. After a resume the runner puts the first heavy job in slot 1 at Normal and the others at BELOW_NORMAL, so the
 two SVMs need raising to Normal again by hand (Enam's standing decision), and the memory logger needs restarting.
+
+Resumed, 26 November 2026 at 06:09 (Enam, leaving the machine: resume and work around any obstacle). Checked first: no repo, job, data or venv
+change since the pause (torch 2.10.0+cu126 with CUDA, sklearn 1.8.0, numpy 2.4.1, pandas 2.3.3; driver 610.91); machine rebooted 24 Nov; AC
+power, sleep and lid-close actions set to do nothing; no pending Windows restart (active hours 8 to 2); 81 GB free; RAM available 4.3 GB and
+commit 18.9 of 42.5 GB, far better than on 8 Nov. KC23Queue enabled and started (runner 29080, three heavy slots, RAM guard 1.5 GB).
+Relaunched: d6_advps_l1_s42 (resumed after fold 14), c2_geometry_w400 (rung 4o, extra slot, BELOW_NORMAL, about 0.75 core),
+c3_svm_per_subject (slot 1, Normal, from 13 saved subjects); c3_svm_global follows after the 30 minute ramp. d6_stage2_placeholder failed in
+11 s as predicted (a manual-step marker). A watchdog (scratchpad kc23_watchdog.ps1, session-bound, log logs/kc23/watchdog.log) records memory
+to logs/kc23/memory_trace.csv, keeps SVM processes at Normal, restarts the task if no runner is alive, and ends (waking the session) on a new
+failure, a halt, a disabled task, low disk, or D6 Stage 1 finishing (d6_advps_l10_s42), after which the Stage 2 generator is run.
