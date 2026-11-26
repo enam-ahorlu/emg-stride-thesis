@@ -154,3 +154,12 @@ c3_svm_per_subject (slot 1, Normal, from 13 saved subjects); c3_svm_global follo
 11 s as predicted (a manual-step marker). A watchdog (scratchpad kc23_watchdog.ps1, session-bound, log logs/kc23/watchdog.log) records memory
 to logs/kc23/memory_trace.csv, keeps SVM processes at Normal, restarts the task if no runner is alive, and ends (waking the session) on a new
 failure, a halt, a disabled task, low disk, or D6 Stage 1 finishing (d6_advps_l10_s42), after which the Stage 2 generator is run.
+
+D6 Stage 2 generated, 26 November 2026, 13:00. Stage 1 finished at 12:52 (d6_advps_l1_s42 11,106 s after the resume, d6_advps_l10_s42
+13,059 s) and d6_manipulation_check wrote the gate: adv_marginal G-WEAK (domain probe fall 2.6 pts, subject probe trend significant), advps
+G-WEAK (fall 0.6 pts, subject trend significant; G-WEAK under Enam's ruling of 26 September that G-FAIL needs both meters to fail), sfc
+G-FAIL (no Stage 2). No arm diverged. src/kc23_d6_stage2_job_gen.py appended 20 GPU rows (seeds 7 and 123, each command equal to its seed-42
+row apart from the seed) and the light d6_outcome_check row (commit c929be9, before any Stage 2 data exists); runner restarted (35488), all
+four live jobs adopted. GPU order now: D3 (12), D1B (15), D6 Stage 2 (20). Do not regenerate the job CSVs with
+src/kc23_build_job_csvs.py: it would drop these appended rows. ADV-C (src/kc23_d6_advc_job_gen.py) follows d6_outcome_check; the watchdog
+ends then. KC-D6 conclusions from both families are to be flagged as weak manipulation (plan 6.5).
