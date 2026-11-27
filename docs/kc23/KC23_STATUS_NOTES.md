@@ -176,3 +176,12 @@ no-retry rule, on Enam's 26 November instruction). Runner restarted (25876), job
 Watchdog restarted with a memory alarm (commit headroom under 5 GB, or a non-GPU job over 10 GB private).
 c2_geometry_w400 completed on 26 November at 19:15 and its gate ran: KC-C2 (w400) endpoint 1 W1, endpoint 2 M3
 (results/kc23_c2_whitening_w400/C2_VERDICT.md).
+
+Power loss and watchdog change, 27 November 2026, 19:50. The laptop ran on battery, reached the critical level and slept from 11:49 to 19:33
+(Kernel-Power 524 and 42; memory trace gap 11:48 to 19:33), about 7.75 h of queue time lost; no job was lost, all four resumed. After waking,
+the power source changed over 20 times in five minutes (charger or cable contact), steadier from about 19:50 (battery 32%, charging). Enam was
+sent a push notification. The watchdog ended at 19:47 on its 5 GB commit-headroom alarm, which was set too tight (headroom 4.7 GB while
+the machine was in use; limit 42.5 GB); it now alarms under 3 GB on two checks, logs every power-source change, and alarms on battery under
+50%. D3 finished before the sleep: KC-D3 outcome A3 (results/kc23_d3_stats). d1_r13_s42 and d1_r14_s42 done; r15 running. SVM per subject 17
+of 40, global 10 of 40 (recent subjects 6.4 to 10.3 h). c3_hgb_per_subject has saved nothing in 14.7 h, at 1.6 CPU-hours and 0 core in
+samples (BELOW_NORMAL with many threads); left running, decision pending with Enam.
