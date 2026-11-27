@@ -163,3 +163,16 @@ row apart from the seed) and the light d6_outcome_check row (commit c929be9, bef
 four live jobs adopted. GPU order now: D3 (12), D1B (15), D6 Stage 2 (20). Do not regenerate the job CSVs with
 src/kc23_build_job_csvs.py: it would drop these appended rows. ADV-C (src/kc23_d6_advc_job_gen.py) follows d6_outcome_check; the watchdog
 ends then. KC-D6 conclusions from both families are to be flagged as weak manipulation (plan 6.5).
+
+Memory exhaustion and recovery, 27 November 2026, about 05:00 to 05:15. d3_x2_s123 failed at 05:00 (CUDA out of memory with 4.2 GB of GPU
+memory free, 37 of 40 folds done) and d3_x3_s123 at 05:02 (host allocator: not enough memory). Cause: c3_rf_per_subject (started 26 Nov 19:15,
+--rf-n-jobs 4) grew to 31 GB of private memory; system commit went from about 33 GB to 63.4 of a 63.7 GB limit (Windows had already grown the
+pagefile from 42.5 GB), and the Resource-Exhaustion Detector (event 2004) named that process from 04:30 on. It had saved 1 of 40 subjects
+after 6.4 h. Action (Enam had asked for obstacles to be worked around): c3_rf_per_subject stopped, and c3_rf_global, which the runner then
+launched into the freed slot, stopped too; both are recorded as failed in queue_state.json with the reason (held, not retried, 1 per-subject
+fold kept; c3_rf_*_proba stay blocked). Commit fell to 35.8 GB. The two D3 failures had an environmental cause, now removed, so their failed
+records were cleared by hand with the runner stopped; both rows are queued again and resume from saved folds (the one departure from the
+no-retry rule, on Enam's 26 November instruction). Runner restarted (25876), jobs adopted; c3_hgb_per_subject now holds the third slot.
+Watchdog restarted with a memory alarm (commit headroom under 5 GB, or a non-GPU job over 10 GB private).
+c2_geometry_w400 completed on 26 November at 19:15 and its gate ran: KC-C2 (w400) endpoint 1 W1, endpoint 2 M3
+(results/kc23_c2_whitening_w400/C2_VERDICT.md).
