@@ -185,3 +185,10 @@ the machine was in use; limit 42.5 GB); it now alarms under 3 GB on two checks, 
 50%. D3 finished before the sleep: KC-D3 outcome A3 (results/kc23_d3_stats). d1_r13_s42 and d1_r14_s42 done; r15 running. SVM per subject 17
 of 40, global 10 of 40 (recent subjects 6.4 to 10.3 h). c3_hgb_per_subject has saved nothing in 14.7 h, at 1.6 CPU-hours and 0 core in
 samples (BELOW_NORMAL with many threads); left running, decision pending with Enam.
+
+STOPPED INDEFINITELY, 29 November 2026, about 08:31 (Enam: stop everything, prevent it resuming on its own; a new directive will follow).
+The task KC23Queue is disabled. Checked after its 08:34 trigger time: no run, no queue process, no watchdog; no other scheduled task, startup
+entry or session timer points at the project. Enam had stopped the activity and the task's trigger (at logon and every 5 minutes) started it
+again at 08:29 (d1_r14_s7 and c3_svm_per_subject, then stopped by Enam). Nothing is to be resumed, re-enabled or retried until Enam says so.
+Saved state: SVM per subject 17 of 40 subjects, SVM global 11 of 40, random forest per subject 1 (held), 81 queue rows still queued.
+The watchdog had ended on 27 November at 20:57 (on battery, 28 percent) and was not running afterwards.
