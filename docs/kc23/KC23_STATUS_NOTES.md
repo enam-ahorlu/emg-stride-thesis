@@ -144,3 +144,51 @@ about 1.2 h (last save 21:02), c2_geometry_w400 rung 4o about 12.9 h (running si
 up to 2 h (started 20:14, on fold Sub14; whatever folds the job saved are kept by --resume). To resume: Enable-ScheduledTask KC23Queue then
 Start-ScheduledTask KC23Queue. After a resume the runner puts the first heavy job in slot 1 at Normal and the others at BELOW_NORMAL, so the
 two SVMs need raising to Normal again by hand (Enam's standing decision), and the memory logger needs restarting.
+
+Resumed, 26 November 2026 at 06:09 (Enam, leaving the machine: resume and work around any obstacle). Checked first: no repo, job, data or venv
+change since the pause (torch 2.10.0+cu126 with CUDA, sklearn 1.8.0, numpy 2.4.1, pandas 2.3.3; driver 610.91); machine rebooted 24 Nov; AC
+power, sleep and lid-close actions set to do nothing; no pending Windows restart (active hours 8 to 2); 81 GB free; RAM available 4.3 GB and
+commit 18.9 of 42.5 GB, far better than on 8 Nov. KC23Queue enabled and started (runner 29080, three heavy slots, RAM guard 1.5 GB).
+Relaunched: d6_advps_l1_s42 (resumed after fold 14), c2_geometry_w400 (rung 4o, extra slot, BELOW_NORMAL, about 0.75 core),
+c3_svm_per_subject (slot 1, Normal, from 13 saved subjects); c3_svm_global follows after the 30 minute ramp. d6_stage2_placeholder failed in
+11 s as predicted (a manual-step marker). A watchdog (scratchpad kc23_watchdog.ps1, session-bound, log logs/kc23/watchdog.log) records memory
+to logs/kc23/memory_trace.csv, keeps SVM processes at Normal, restarts the task if no runner is alive, and ends (waking the session) on a new
+failure, a halt, a disabled task, low disk, or D6 Stage 1 finishing (d6_advps_l10_s42), after which the Stage 2 generator is run.
+
+D6 Stage 2 generated, 26 November 2026, 13:00. Stage 1 finished at 12:52 (d6_advps_l1_s42 11,106 s after the resume, d6_advps_l10_s42
+13,059 s) and d6_manipulation_check wrote the gate: adv_marginal G-WEAK (domain probe fall 2.6 pts, subject probe trend significant), advps
+G-WEAK (fall 0.6 pts, subject trend significant; G-WEAK under Enam's ruling of 26 September that G-FAIL needs both meters to fail), sfc
+G-FAIL (no Stage 2). No arm diverged. src/kc23_d6_stage2_job_gen.py appended 20 GPU rows (seeds 7 and 123, each command equal to its seed-42
+row apart from the seed) and the light d6_outcome_check row (commit c929be9, before any Stage 2 data exists); runner restarted (35488), all
+four live jobs adopted. GPU order now: D3 (12), D1B (15), D6 Stage 2 (20). Do not regenerate the job CSVs with
+src/kc23_build_job_csvs.py: it would drop these appended rows. ADV-C (src/kc23_d6_advc_job_gen.py) follows d6_outcome_check; the watchdog
+ends then. KC-D6 conclusions from both families are to be flagged as weak manipulation (plan 6.5).
+
+Memory exhaustion and recovery, 27 November 2026, about 05:00 to 05:15. d3_x2_s123 failed at 05:00 (CUDA out of memory with 4.2 GB of GPU
+memory free, 37 of 40 folds done) and d3_x3_s123 at 05:02 (host allocator: not enough memory). Cause: c3_rf_per_subject (started 26 Nov 19:15,
+--rf-n-jobs 4) grew to 31 GB of private memory; system commit went from about 33 GB to 63.4 of a 63.7 GB limit (Windows had already grown the
+pagefile from 42.5 GB), and the Resource-Exhaustion Detector (event 2004) named that process from 04:30 on. It had saved 1 of 40 subjects
+after 6.4 h. Action (Enam had asked for obstacles to be worked around): c3_rf_per_subject stopped, and c3_rf_global, which the runner then
+launched into the freed slot, stopped too; both are recorded as failed in queue_state.json with the reason (held, not retried, 1 per-subject
+fold kept; c3_rf_*_proba stay blocked). Commit fell to 35.8 GB. The two D3 failures had an environmental cause, now removed, so their failed
+records were cleared by hand with the runner stopped; both rows are queued again and resume from saved folds (the one departure from the
+no-retry rule, on Enam's 26 November instruction). Runner restarted (25876), jobs adopted; c3_hgb_per_subject now holds the third slot.
+Watchdog restarted with a memory alarm (commit headroom under 5 GB, or a non-GPU job over 10 GB private).
+c2_geometry_w400 completed on 26 November at 19:15 and its gate ran: KC-C2 (w400) endpoint 1 W1, endpoint 2 M3
+(results/kc23_c2_whitening_w400/C2_VERDICT.md).
+
+Power loss and watchdog change, 27 November 2026, 19:50. The laptop ran on battery, reached the critical level and slept from 11:49 to 19:33
+(Kernel-Power 524 and 42; memory trace gap 11:48 to 19:33), about 7.75 h of queue time lost; no job was lost, all four resumed. After waking,
+the power source changed over 20 times in five minutes (charger or cable contact), steadier from about 19:50 (battery 32%, charging). Enam was
+sent a push notification. The watchdog ended at 19:47 on its 5 GB commit-headroom alarm, which was set too tight (headroom 4.7 GB while
+the machine was in use; limit 42.5 GB); it now alarms under 3 GB on two checks, logs every power-source change, and alarms on battery under
+50%. D3 finished before the sleep: KC-D3 outcome A3 (results/kc23_d3_stats). d1_r13_s42 and d1_r14_s42 done; r15 running. SVM per subject 17
+of 40, global 10 of 40 (recent subjects 6.4 to 10.3 h). c3_hgb_per_subject has saved nothing in 14.7 h, at 1.6 CPU-hours and 0 core in
+samples (BELOW_NORMAL with many threads); left running, decision pending with Enam.
+
+STOPPED INDEFINITELY, 29 November 2026, about 08:31 (Enam: stop everything, prevent it resuming on its own; a new directive will follow).
+The task KC23Queue is disabled. Checked after its 08:34 trigger time: no run, no queue process, no watchdog; no other scheduled task, startup
+entry or session timer points at the project. Enam had stopped the activity and the task's trigger (at logon and every 5 minutes) started it
+again at 08:29 (d1_r14_s7 and c3_svm_per_subject, then stopped by Enam). Nothing is to be resumed, re-enabled or retried until Enam says so.
+Saved state: SVM per subject 17 of 40 subjects, SVM global 11 of 40, random forest per subject 1 (held), 81 queue rows still queued.
+The watchdog had ended on 27 November at 20:57 (on battery, 28 percent) and was not running afterwards.
