@@ -158,10 +158,10 @@ failure, a halt, a disabled task, low disk, or D6 Stage 1 finishing (d6_advps_l1
 D6 Stage 2 generated, 26 November 2026, 13:00. Stage 1 finished at 12:52 (d6_advps_l1_s42 11,106 s after the resume, d6_advps_l10_s42
 13,059 s) and d6_manipulation_check wrote the gate: adv_marginal G-WEAK (domain probe fall 2.6 pts, subject probe trend significant), advps
 G-WEAK (fall 0.6 pts, subject trend significant; G-WEAK under Enam's ruling of 26 September that G-FAIL needs both meters to fail), sfc
-G-FAIL (no Stage 2). No arm diverged. src/kc23_d6_stage2_job_gen.py appended 20 GPU rows (seeds 7 and 123, each command equal to its seed-42
+G-FAIL (no Stage 2). No arm diverged. src/kc23/jobgen/kc23_d6_stage2_job_gen.py appended 20 GPU rows (seeds 7 and 123, each command equal to its seed-42
 row apart from the seed) and the light d6_outcome_check row (commit c929be9, before any Stage 2 data exists); runner restarted (35488), all
 four live jobs adopted. GPU order now: D3 (12), D1B (15), D6 Stage 2 (20). Do not regenerate the job CSVs with
-src/kc23_build_job_csvs.py: it would drop these appended rows. ADV-C (src/kc23_d6_advc_job_gen.py) follows d6_outcome_check; the watchdog
+src/kc23/jobgen/kc23_build_job_csvs.py: it would drop these appended rows. ADV-C (src/kc23/jobgen/kc23_d6_advc_job_gen.py) follows d6_outcome_check; the watchdog
 ends then. KC-D6 conclusions from both families are to be flagged as weak manipulation (plan 6.5).
 
 Memory exhaustion and recovery, 27 November 2026, about 05:00 to 05:15. d3_x2_s123 failed at 05:00 (CUDA out of memory with 4.2 GB of GPU

@@ -305,9 +305,9 @@ tests (C2 3, S1 9). kc23_c4_feature_stats.py now also keeps both of its paired t
 
 Second heavy CPU slot, 4 November 2026 (Enam: explore it, go ahead only if safe and the aggregate is not slowed). c2_geometry_w400
 had held the single heavy CPU slot for 35 h (about 30 h more to go; one rung takes 4.5 to 13 h, single core), blocking C3, C4, C5, C6
-and S3. src/kc23_queue.py now takes --cpu-slots {1,2} (default 1, so a caller that does not pass it behaves as before). With 2, a
+and S3. src/kc23/queue/kc23_queue.py now takes --cpu-slots {1,2} (default 1, so a caller that does not pass it behaves as before). With 2, a
 second heavy CPU job starts at BELOW_NORMAL priority and only while at least --min-free-gb (2.5) of RAM is free; light rows are
-unchanged. Commit 7ebf6c7, 76 queue tests pass. The KC23Queue task arguments are now `-u src/kc23_queue.py --redirect-output
+unchanged. Commit 7ebf6c7, 76 queue tests pass. The KC23Queue task arguments are now `-u src/kc23/queue/kc23_queue.py --redirect-output
 --cpu-slots 2` (original: without the last flag; revert by deleting it, stopping the runner with Stop-Process and Start-ScheduledTask;
 jobs survive and are adopted). Handover at 20:06 adopted both running jobs; d1_ensemble_s2026 (130 s) and c3_svm_per_subject then
 started in the extra slot. GPU check: clock 2610 MHz and temperature unchanged. D4 sd0.50_s42 took 5,402 s against 4,757 s for
@@ -339,10 +339,10 @@ in size, so that 33% is an upper estimate; the process used 0.90 to 0.95 core at
 Resume and geometry fix, 6 November 2026. The queue was paused at about 06:30 (runner and the three jobs stopped, the task disabled) and
 resumed at 19:42 (the new runner relaunched d6_adv_marginal_l0.03_s42 and c3_svm_per_subject from its 4 saved subjects, and started
 c3_svm_global). On the restart the queue marked c2_geometry_w400 skipped(complete) with 6 of its 7 rungs done (4o missing, the job had been
-killed in it): src/kc23_c6_geometry.py appends one row per rung to ladder_geometry.csv, and the job's declared output was
+killed in it): src/kc23/stats/kc23_c6_geometry.py appends one row per rung to ladder_geometry.csv, and the job's declared output was
 `ladder_geometry.csv|EXISTS`. Enam chose to relaunch it through the queue with a completion marker that exists only when all seven rungs are
 done. Both c2_geometry_w400 and c6_geometry (same defect, not yet run, so no data) now declare `ladder_geometry.csv|7`, matching their seven
---rungs entries (commit ae394ae: the generator src/kc23_build_job_csvs.py and jobs/kc23_jobs_cpu.csv, diff exactly those two rows, and a test
+--rungs entries (commit ae394ae: the generator src/kc23/jobgen/kc23_build_job_csvs.py and jobs/kc23_jobs_cpu.csv, diff exactly those two rows, and a test
 that keeps the count and the rung list in step; 196 queue and job-table tests pass). The runner was restarted at about 19:52 to load the
 table (jobs adopted, none lost); c2_geometry_w400 is queued and takes the next free heavy CPU slot, and --resume runs only rung 4o. The
 residual window: between the last row being appended and the script rewriting the file with the removed-percent columns, a restart could
@@ -375,10 +375,10 @@ job: the SVM jobs hold only 0.07 to 0.45 GB hot (peak 1.17 GB while loading) but
 1.4 to 2.8 GB hot and promised 6.3 GB, 10 GB at its peak. About 7 GB of the working sets are desktop programs, among them the Claude
 app (1.7 GB), the Cowork virtual machine (vmmem, 2.1 GB hot, 4 GB commit), Edge webview (0.8 GB), Chrome, Dropbox, ChatGPT, Grammarly.
 A BELOW_NORMAL python took 2.6 to 8 s just to start on this loaded machine, so the extra slots run well below one full core.
-Change (commit f61852e): src/kc23_queue.py --cpu-slots takes 1 to 4; an extra slot opens only while available RAM is at least --min-free-gb,
+Change (commit f61852e): src/kc23/queue/kc23_queue.py --cpu-slots takes 1 to 4; an extra slot opens only while available RAM is at least --min-free-gb,
 commit headroom at least --min-commit-gb (3), the page-in rate under --max-pagein (1,500 pages/s, from typeperf), and one extra job
 starts at a time, --slot-ramp-min (30) apart; a reading that cannot be taken never blocks; the reason a job is held back is logged once.
-Task arguments now: `-u src/kc23_queue.py --redirect-output --cpu-slots 3 --min-free-gb 1.5` (the RAM figure lowered from 2.5 because the
+Task arguments now: `-u src/kc23/queue/kc23_queue.py --redirect-output --cpu-slots 3 --min-free-gb 1.5` (the RAM figure lowered from 2.5 because the
 paging and commit checks are the direct signals and available RAM idles at 1.5 to 1.8 GB with the desktop open). Runner restarted twice
 (PIDs 23264, 27332), jobs adopted, none lost. Memory trace: logs/kc23/memory_trace.csv, one row a minute (available, commit, pages in
 and out, job working sets, GPU), started 09:00, to compare against. Baselines before the third slot: SVM per subject 5.58 to 5.70 h per
@@ -386,7 +386,7 @@ subject, SVM global 5.87 h, D6 sfc rows 14,453 to 17,029 s. Revert: put `--cpu-s
 Stop-Process the runner, Start-ScheduledTask.
 Also seen on the first launch under the new setting: d6_advc_placeholder became runnable (all seven ADV marginal seed 42 rows are done) and failed
 in 5 s with exit 1, because its command is a comment ('#' is not a command); it is a marker for a manual step (run
-src/kc23_d6_advc_job_gen.py to append the ADV-C rows once ADV's collapse point is known, plan 6.2), not a fault in a job. The failure is
+src/kc23/jobgen/kc23_d6_advc_job_gen.py to append the ADV-C rows once ADV's collapse point is known, plan 6.2), not a fault in a job. The failure is
 recorded in queue_state.json; the runner will not retry it. Decision pending with Enam.
 
 Desktop programs closed, 8 November 2026 (Enam gave permission from his phone, session running on the laptop). Closed: Chrome (14 processes, one
@@ -399,7 +399,7 @@ CSV format (the first file, logs/kc23/memory_trace_first_try_bad_format.csv, has
 d6_advc_placeholder: Enam left the decision to me. Best course is to leave it. ADV-C's lambda_max is the ADV collapse point (plan,
 EXPERIMENT_PLAN_KC23_DEEP.md line 355: realization-mean F1 at least 2 pts below the ADV peak), a realization mean needs ADV at seeds 42, 7 and
 123, and seeds 7 and 123 only exist after the Stage 2 generator runs, which waits for d6_sfc_w1000_s42 and its gate. So the ADV-C generator
-(src/kc23_d6_advc_job_gen.py) runs after Stage 2, not now; the failed record of the marker is expected and harmless, and
+(src/kc23/jobgen/kc23_d6_advc_job_gen.py) runs after Stage 2, not now; the failed record of the marker is expected and harmless, and
 d6_stage2_placeholder will fail the same way when d6_sfc_w1000_s42 finishes. The Stage 2 generator, then the ADV-C generator, are mine to run
 at those points (each appends GPU rows to jobs/kc23_jobs_gpu.csv and needs a runner restart to be loaded).
 
@@ -425,10 +425,10 @@ failure, a halt, a disabled task, low disk, or D6 Stage 1 finishing (d6_advps_l1
 D6 Stage 2 generated, 26 November 2026, 13:00. Stage 1 finished at 12:52 (d6_advps_l1_s42 11,106 s after the resume, d6_advps_l10_s42
 13,059 s) and d6_manipulation_check wrote the gate: adv_marginal G-WEAK (domain probe fall 2.6 pts, subject probe trend significant), advps
 G-WEAK (fall 0.6 pts, subject trend significant; G-WEAK under Enam's ruling of 26 September that G-FAIL needs both meters to fail), sfc
-G-FAIL (no Stage 2). No arm diverged. src/kc23_d6_stage2_job_gen.py appended 20 GPU rows (seeds 7 and 123, each command equal to its seed-42
+G-FAIL (no Stage 2). No arm diverged. src/kc23/jobgen/kc23_d6_stage2_job_gen.py appended 20 GPU rows (seeds 7 and 123, each command equal to its seed-42
 row apart from the seed) and the light d6_outcome_check row (commit c929be9, before any Stage 2 data exists); runner restarted (35488), all
 four live jobs adopted. GPU order now: D3 (12), D1B (15), D6 Stage 2 (20). Do not regenerate the job CSVs with
-src/kc23_build_job_csvs.py: it would drop these appended rows. ADV-C (src/kc23_d6_advc_job_gen.py) follows d6_outcome_check; the watchdog
+src/kc23/jobgen/kc23_build_job_csvs.py: it would drop these appended rows. ADV-C (src/kc23/jobgen/kc23_d6_advc_job_gen.py) follows d6_outcome_check; the watchdog
 ends then. KC-D6 conclusions from both families are to be flagged as weak manipulation (plan 6.5).
 
 Memory exhaustion and recovery, 27 November 2026, about 05:00 to 05:15. d3_x2_s123 failed at 05:00 (CUDA out of memory with 4.2 GB of GPU
