@@ -26,7 +26,7 @@ The gap is positive and significant at every window and for both models. The the
 
 ## Decision rule applied
 
-Per EXPERIMENT_PLAN_WINDOW_LENGTH.md section 1.3, fixed before the runs:
+Per docs/plans/EXPERIMENT_PLAN_WINDOW_LENGTH.md section 1.3, fixed before the runs:
 
 - SVM: 400 ms vs 250 ms (per-subject) -> outcome B
 - ResNet-SE+CD: 400 ms vs 250 ms (per-subject) -> outcome B

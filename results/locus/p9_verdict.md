@@ -6,10 +6,10 @@ Scope: transfer only. Per-subject coupling retired as underpowered by design (P-
 
 ## Section 3.2 gate
 
-- results_p9_atten_resnet_noaug: alpha = 0 vs same-run occlusion max|diff| 0.00e+00 (PASS)
-- results_p9_atten_resnet_chandrop: alpha = 0 vs same-run occlusion max|diff| 0.00e+00 (PASS)
-- results_p9_atten_resnet_se_noaug: alpha = 0 vs same-run occlusion max|diff| 0.00e+00 (PASS)
-- results_p9_atten_resnet_se_chandrop: alpha = 0 vs same-run occlusion max|diff| 0.00e+00 (PASS)
+- results/p9_atten_resnet_noaug: alpha = 0 vs same-run occlusion max|diff| 0.00e+00 (PASS)
+- results/p9_atten_resnet_chandrop: alpha = 0 vs same-run occlusion max|diff| 0.00e+00 (PASS)
+- results/p9_atten_resnet_se_noaug: alpha = 0 vs same-run occlusion max|diff| 0.00e+00 (PASS)
+- results/p9_atten_resnet_se_chandrop: alpha = 0 vs same-run occlusion max|diff| 0.00e+00 (PASS)
 
 ## Section 3.5a reproduction check (A1, A2 only; Section 4.8.2 keeps 84.2 -> 15.0)
 

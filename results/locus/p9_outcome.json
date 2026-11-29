@@ -3,19 +3,19 @@
   "arms": 4,
   "scope": "transfer only; per-subject coupling retired (underpowered by design)",
   "section_3_2_gate": {
-    "results_p9_atten_resnet_noaug": {
+    "results/p9_atten_resnet_noaug": {
       "maxdiff": 0.0,
       "pass": true
     },
-    "results_p9_atten_resnet_chandrop": {
+    "results/p9_atten_resnet_chandrop": {
       "maxdiff": 0.0,
       "pass": true
     },
-    "results_p9_atten_resnet_se_noaug": {
+    "results/p9_atten_resnet_se_noaug": {
       "maxdiff": 0.0,
       "pass": true
     },
-    "results_p9_atten_resnet_se_chandrop": {
+    "results/p9_atten_resnet_se_chandrop": {
       "maxdiff": 0.0,
       "pass": true
     }
