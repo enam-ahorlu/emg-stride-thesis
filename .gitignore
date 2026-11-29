@@ -19,7 +19,7 @@ data/features_out_filter/windows_*.npz
 results/kc23_*/windows_*.npz
 results/kc23_*/checkpoints/
 
-# -- RAW EMG PLOTS (183 MB, regenerable from src/batch_save_plot.py) --------
+# -- RAW EMG PLOTS (183 MB, not part of the thesis pipeline; the generating script was removed) --
 figures/plots/
 
 # -- LOGS AND RUNTIME STATE -------------------------------------------------

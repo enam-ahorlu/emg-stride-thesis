@@ -49,6 +49,8 @@ src/stats/analyze_movement_errors.py          # confusion matrices + per-class m
 
 ## Number / table / figure → source
 
+> Section, table and figure numbers in the tables above follow an earlier structure of the thesis and will be re-synced once the thesis text is final. The file names, scripts and result files are current.
+
 Exhibit and section numbers below are the final ones, as of the 5 September renumbering: Chapter 4 runs
 4.1 to 4.16 in four movements and carries Tables 4.1 to 4.21 and Figures 4.1 to 4.13; the appendix carries
 Tables A.1 to A.7 and Figures A.1 to A.8. Fourteen appendix figures that duplicated body exhibits were
@@ -58,7 +60,7 @@ dropped in the same pass, and rows below say so where a script's figure output i
 |---|---|---|
 | LOSO F1 SVM 77.7 / RF 77.3 (Table 4.3, §4.2.1) | `src/train/train_classical_loso.py --norm-mode per_subject --feature_set freq72` | `results/loso_freq_persubj/…_summary.csv` |
 | LOSO F1 CNN 75.4 (§4.2.2) | `src/train/train_cnn_loso.py --norm-mode per_subject` | `results/cnn_loso_norm_persubj/cnn_loso_summary.csv` |
-| Ensemble 79.2, hard vote (Table 4.14, §4.10; the four-stage history is §A.2, Table A.1) | `src/experiments/run_ensemble_loso.py` | `figures/report_figs/ensemble_summary.csv`, `ensemble_3way_per_subject.csv` |
+| Ensemble 79.5, hard vote (Table 4.14, §4.10; the four-stage history is §A.2, Table A.1) | `src/experiments/run_ensemble_loso.py` | `figures/report_figs/ensemble_summary.csv`, `ensemble_3way_per_subject.csv` |
 | SD F1 87.4 / 84.3 / 90.4 (§4.1) | `src/train/train_classical_patched.py` (SD), `src/train/train_cnn_subjectdep.py` | `figures/report_figs/summary_mean_sd.csv` |
 | Per-class F1 (Table 4.5, §4.3) | `src/stats/analyze_movement_errors.py` | `figures/report_figs/freq72_error_analysis/*_per_class_metrics.csv`, `freq72_all_models_per_class_f1.png` |
 | Confusion matrices (Fig 4.5, §4.3; ResNet-SE+CD and the soft-vote ensemble) | `src/stats/analyze_movement_errors.py` + `figures/report_figs/stats_finalization` build | `freq72_error_analysis/{SVM,RF,CNN}_confusion_matrix.csv`, `confusion_matrices_loso_3model.png` |
@@ -243,6 +245,34 @@ alignment_ladder,distance_vs_f1,feature_space_by_subject,feature_space_by_class}
 within_subject_summary,crossover}.csv`, `figures/report_figs/new_experiments/within_subject_learning_curve.png`;
 `results/rf_calibrated/{calibration_metrics.csv,proba_isotonic/,proba_sigmoid/,isotonic/,sigmoid/}`,
 `figures/report_figs/new_experiments/reliability_diagrams.png`; `figures/report_figs/new_experiments/critique_stats_fdr.csv`.
+
+## Scripts that back thesis items but were missing from the tables above
+
+Each script writes outputs that are committed in this repository and whose topic the thesis reports. Only `plot_window_comparison` is matched to a thesis figure by exact file comparison; the others are listed by what they produce. Run from the repository root.
+
+| Script | Writes | Thesis topic |
+|---|---|---|
+| `src/figures/plot_window_comparison.py` | `figures/report_figs/window_comparison_bar.png`, `window_comparison_table.csv` | Window length, Figure A.2 (the PNG is byte-identical to the figure in the thesis) |
+| `src/compare/compare_feature_sets_4way.py` | `figures/report_figs/feature_4way_{comparison,wilcoxon,persubject}.csv`, `feature_4way_{bar,boxplot}.png` | Four-way feature-set comparison (Appendix A.2) |
+| `src/compare/compare_feature_sets_loso.py` | `figures/report_figs/{loso,combined}_feature_comparison.csv`, `feature_comparison_delta.csv`, `loso_feature_comparison_bar.png` | Feature-set comparison under LOSO |
+| `src/stats/analyze_subject_difficulty.py` and `src/figures/merge_plot_generalization.py` | `results/loso_light/generalization_gap.csv`, `results/loso_light/generalization_plots/{mean_gap_by_model.csv,mean_delta_f1_by_model.png}` | Generalization gap by model |
+| `src/figures/generate_gap_plots.py` | `figures/report_figs/baseline_all_models_generalization_gap.csv`, `freq72_generalization_gap{,_full}.csv` and the gap bar charts | Generalization gap, all models |
+| `src/figures/make_gap_figure.py` | `figures/report_figs/new_experiments/generalization_gap_comparison.png` | Gap comparison figure; gap values are computed from the result files |
+| `src/figures/generate_subject_line_plots.py` | `figures/report_figs/subject_lines_{all_models,cnn,svm_rf}.png`, `subject_improvement_heatmap.png`, `ensemble_3way_per_subject.csv` | Per-subject LOSO profiles |
+| `src/figures/make_alignment_ladder_fig.py` | `figures/report_figs/new_experiments/alignment_ladder.png` (from `results/alignment_ladder_loso/alignment_ladder_full.csv`) | Alignment ladder; the table values appear in the thesis text |
+| `src/figures/make_causal_ensemble_fig.py` | `figures/report_figs/new_experiments/causal_ensemble_retention.png` (from `results/causal_ensemble/report.csv`) | Causal ensemble retention |
+| `src/figures/make_deeptier_figs_cd.py` | `figures/report_figs/new_experiments/{model_comparison_loso,cnn_adaptation_loso,ensemble_combiner_loso}.png` | Deep-tier model, adaptation and combiner comparisons |
+| `src/stats/b8_consolidate.py` | `results/b8_sd/{b8_all_configs.csv,b8_outcome.json,b8_verdict.md}` | Movement-blocked evaluation |
+| `src/stats/d2e_analysis.py` | `results/deep_coral_align_d2e/{d2e_contrasts,d2e_descriptives}.csv` | Deep CORAL alignment contrasts |
+| `src/stats/investigate_e1_icc_finding.py` | `results/variance_decomposition/e1_icc_investigation.csv` | ICC investigation (E1) |
+| `src/stats/parity_finalize.py` | `results/parity/PARITY_REPORT.md` and the parity outcome JSONs | Data-centric parity report |
+| `src/data/report_dataset.py` | `results/reports/dataset_audit_WAK_UPS_DNS.{csv,md}` | Dataset audit (windows per class) |
+| `src/data/validate_npz.py` | checks the windowed `.npz` archive and its metadata; writes nothing | Integrity check of the window archive |
+| `src/checks/w5_inertness.py` | fingerprints the ResNet builders; `--save` before a change, compare after | W-5 inertness gate named in `EXPERIMENT_PLAN_CD_PARITY.md` |
+| `src/experiments/run_cnn_norm_ablation_loso.py` | `results/cnn_loso_norm_{none,persubj,robust}/` | Normalization ablation, CNN |
+| `src/experiments/run_cnn_aug_globnorm_loso.py` and `src/experiments/run_classical_featsel_globnorm_loso.py` | `results/cnn_loso_aug_{chandrop,gaussian,timemask}_globnorm/`, `results/loso_freq_{mi,rfe}{27,36}_globnorm/` | Global-normalization variants of the augmentation and feature-selection runs |
+
+`figures/report_figs/feature_set_comparison_bar.png` is in the thesis, but the code that drew it was removed from the repository in commit `c48d62f` (26 March 2026); the figure is kept as committed.
 
 ## Notes
 - `src/train/train_classical_loso.py` line 141/344 hardcode `random_state=42` (same as the default seed; `src/train/train_classical_patched.py` is the authoritative SD trainer).

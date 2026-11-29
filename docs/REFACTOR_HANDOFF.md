@@ -103,17 +103,7 @@ The refactor is finished and merged. On 29 November 2026 Enam ended the KC23 exp
 - The `KC23Queue` scheduled task stays Disabled. It was not reinstalled, because the queue is not to be run again; the job tables and `scripts/kc23_queue_task.ps1` are kept for the record.
 - Reviewed and left: the four `kc23_*_job_gen` `append_rows` variants, `rescore_streaming_buffer` v1/v2, the adabn and deep_coral CNN drivers and `train_fold`/`train_model`, the `*_inertness` fingerprints, and the pre-registered stats scripts. Reasons are in the log (R13).
 
-## Open decisions for Enam (not blocking the merge)
+## Open decisions for Enam
 
-- The journey figure `optimization_journey_815.png` and thesis text still show the hard-vote step as 0.792; the result file gives 0.7948.
-- `REPRODUCE.md`: whether to add the 26 kept "unreferenced" scripts (`docs/CODEBASE_MAP.md` section
-  6.3). Two of them feed the final thesis directly and are named nowhere: `plot_window_comparison.py`
-  writes Figure A.2, and `compare_feature_sets_4way.py` writes the table behind Appendix A.2's four-way
-  comparison.
-- Stale committed outputs whose text, not numbers, is out of date since the 30 September restructure:
-  `results/locus/p9_outcome.json` and `p9_verdict.md` (arm labels `results_p9_atten_...` against the
-  code's `results/p9_atten_...`) and `results/window_ablation/window_ablation_verdict.md` (plan path).
-  Refreshing them would be a change to recorded results.
-- Optional further speed-ups, not started: the resampling loops in `kc23_c1_nested_selection` and
-  `investigate_e1_icc_finding` (they do more per draw than take a mean, so each needs its own exactness
-  argument).
+- Thesis text, to be updated when the thesis is final: the hard-vote ensemble value (0.792 printed, result file 0.7948) and the journey figure (the thesis embeds the old one; the repository's `optimization_journey_815.png` is regenerated). Once the thesis says 0.795, remove `KNOWN_STALE` in `src/common/headline_results.py`. Then re-sync the section and table numbers in `REPRODUCE.md`.
+- Zenodo: a new deposit is needed, since the repository changed after the last one (layout, refactor, KC23 notes).

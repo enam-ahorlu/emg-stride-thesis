@@ -2,8 +2,9 @@
 src/common/deploy_utils.py
 
 Helpers the deployment scripts must share exactly: the file hash and the per-subject normalisation that the
-serving side applies. compute_ood_stats and prepare_deployment_artifacts both use these, so the OOD statistics
-cannot describe a different distribution from the one the deployed model sees.
+serving side applies. prepare_deployment_artifacts uses these, and so did the MyoLens OOD statistics script (kept
+outside the repository), so the OOD statistics could not describe a different distribution from the one the
+deployed model sees.
 """
 import hashlib
 from pathlib import Path
