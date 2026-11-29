@@ -1,0 +1,2 @@
+method,arch,coral_lambda,f1_macro_mean,n,domain_probe_bacc_mean,class_probe_tgt_bacc_mean,class_probe_src_bacc_mean,coral_rel_mean,coral_scaled_mean,mean_gap_rel_mean,mmd2_rbf_mean,feat_norm_src_mean,feat_norm_tgt_mean
+DeepCORAL+align,resnet_se,10.0,0.823987813082601,40,0.8262872074600107,0.9223395816827491,0.8989874999999999,0.5172280906316747,0.00216294093140367,0.3777997556388499,0.07607674848449802,9.339438329143439,8.796599387846186

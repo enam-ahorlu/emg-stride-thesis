@@ -1,0 +1,16 @@
+family,knob,realization,mean_best_val_loss,ratio_to_lambda0,nonfinite_loss,diverged,diverged_original,retried
+adv_marginal,0.0,42,0.36903177633913503,1.0,False,False,False,False
+adv_marginal,0.03,42,0.37778679423735073,1.023724292756215,False,False,False,False
+adv_marginal,0.1,42,0.3841913904020907,1.0410794273960413,False,False,False,False
+adv_marginal,0.3,42,0.4232939421253736,1.1470392775509184,False,False,False,False
+adv_marginal,1.0,42,0.5129656155114056,1.3900310173831683,False,False,False,False
+adv_marginal,3.0,42,0.595355842318126,1.6132915388050548,False,False,False,False
+adv_marginal,10.0,42,0.6927306755069356,1.8771572529036789,False,False,False,False
+sfc,0.1,42,0.3740682007358108,,False,False,False,False
+sfc,1.0,42,0.37940420905362,,False,False,False,False
+sfc,10.0,42,0.37364023967680476,,False,False,False,False
+sfc,100.0,42,0.3679569775748489,,False,False,False,False
+sfc,1000.0,42,0.37052394326509985,,False,False,False,False
+advps,0.1,42,0.27192448352214066,,False,False,False,False
+advps,1.0,42,0.378514612753372,,False,False,False,False
+advps,10.0,42,0.5557360562677987,,False,False,False,False

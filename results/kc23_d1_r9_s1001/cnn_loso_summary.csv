@@ -1,0 +1,2 @@
+model,xkey,norm_mode,mean_f1,std_f1,mean_balacc,std_balacc,subjects
+CNN,X_env,per_subject,0.7529156448806807,0.06836892194791948,0.7626770432161962,0.06791978249433044,40

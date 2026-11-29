@@ -1,0 +1,4 @@
+item,letter,norm_ok,domain_fall_pts,domain_moves,subject_moves,domain_p_raw,domain_p_holm,subject_p_raw,subject_p_holm,domain_falls,subject_falls,normalised_norm_dev_max,unit_norm_tol,raw_norm_by_weight
+manipulation_adv_marginal,G-WEAK,True,2.634300972355008,False,True,0.00017939386286425218,0.00017939386286425218,0.0,0.0,True,True,,,
+manipulation_sfc,G-FAIL,True,0.4372993042261797,False,False,0.1520360169584345,0.304072033916869,0.4247577461825174,0.4247577461825174,False,False,1.788139343261719e-07,1e-05,9.3888;9.3880;9.3394;9.3573;9.3795
+manipulation_advps,G-WEAK,True,0.6261016405444186,False,True,0.12021039318421767,0.12021039318421767,1.1102230246251565e-16,2.220446049250313e-16,False,True,,,

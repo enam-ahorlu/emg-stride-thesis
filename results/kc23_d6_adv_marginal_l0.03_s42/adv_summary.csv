@@ -1,0 +1,2 @@
+method,arch,adv_lambda,f1_macro_mean,f1_macro_sd,n
+ADV-marginal,resnet_se,0.03,0.8263,0.0636,40

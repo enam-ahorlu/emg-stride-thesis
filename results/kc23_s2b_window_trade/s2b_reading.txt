@@ -1,0 +1,8 @@
+Reading 2 (S2b, 400 ms against 250 ms; the locked SVM and ResNet-SE+CD, lead conditions):
+
+- transductive, SVM: 400 ms adds +75 ms paired median delay (727 transitions) for a +3.41 pt accuracy change (0.794 to 0.828): does not meet the reading
+- transductive, RESNET_SE_CD: 400 ms adds +75 ms paired median delay (862 transitions) for a +5.18 pt accuracy change (0.719 to 0.771): does not meet the reading
+- causal_balanced25, SVM: 400 ms adds +75 ms paired median delay (671 transitions) for a +4.22 pt accuracy change (0.756 to 0.798): does not meet the reading
+- causal_balanced25, RESNET_SE_CD: 400 ms adds +75 ms paired median delay (839 transitions) for a +7.26 pt accuracy change (0.675 to 0.748): does not meet the reading
+
+So: no lead cell shows at least 100 ms added median delay for less than a 2-point accuracy gain, so the trade is reported as measured.
