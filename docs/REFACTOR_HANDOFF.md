@@ -1,25 +1,21 @@
 # Refactor handoff
 
-Rewritten 13 November 2026, after block 10, so the work can continue in a new session. Every block the
-map planned is done; what remains is checking in the main Windows venv and merging back. Read this
-first, then `docs/CODEBASE_MAP.md` (ground rules in section 2, progress table at the end),
-`docs/REFACTOR_LOG.md` (every change, every check, every baseline finding) and `tests/regression/README.md`.
+Rewritten 13 November 2026, updated 29 November 2026. The refactor is finished and merged into `main`, which
+matches GitHub. Read `docs/CODEBASE_MAP.md` (ground rules in section 2), `docs/REFACTOR_LOG.md` (every change,
+every check, every baseline finding) and `tests/regression/README.md` for the detail.
 
 ## Where things are
 
 | What | Where |
 |---|---|
-| Refactor worktree (all work happens here) | `C:\dev\emg-stride-thesis-refactor`, branch `refactor`, last commit `27c56b0` (R12), plus the final-docs commit that follows it |
-| Live repository | `C:\dev\emg-stride-thesis`, branch `main`, at `134c2ec` on 13 November (six KC23 commits after `refactor-base`) |
-| Baseline tag | `refactor-base` = `008037b` |
-| Golden references (sandbox) | `_regress/golden/linux/` in the worktree (gitignored); manifest `tests/regression/golden_manifest.json` |
-| The thesis | `C:\Users\enama\OneDrive\Desktop\Documents\MSc CS\FInal Project\01_Thesis\MSc Thesis v2.docx` (27 September 2026, the latest version); a session needs folder access to `01_Thesis` to read it |
+| Repository | `C:\dev\emg-stride-thesis`, branch `main`, same commit as `origin/main` on GitHub. The `refactor` branch is merged and kept for reference; the refactor worktree was removed. |
+| Tags | `refactor-base` (`008037b`, the code before the refactor), `kc23-final` (KC23 as it stood when the experiments ended), `pre-prune-2026-11-29` (before five scripts were moved out of the repository) |
+| Golden references | gitignored, in `_regress/golden/<platform>/`; manifest `tests/regression/golden_manifest.json`. They lived in the refactor worktree and were deleted with it on 29 November 2026, so `run_regression.py check` reports "no golden reference" until they are recaptured from the `refactor-base` code (see `tests/regression/README.md`). The result that mattered was recorded first: full tier 40 of 40 identical (log R12, R13). |
+| Removed scripts | `C:\dev\_pruned_from_emg_stride_thesis` (outside the repository), see log R14 |
+| The thesis | `C:\Users\enama\OneDrive\Desktop\Documents\MSc CS\FInal Project\01_Thesis\MSc Thesis v2.docx` (being edited by Enam); a session needs folder access to `01_Thesis` to read it |
 
-KC23 queue state on 13 November: paused since 8 November at 22:12 on Enam's instruction. The
-`KC23Queue` scheduled task is Disabled, no project Python process is running, and commit charge is
-27.4 of 40.9 GB. The pause note in `docs/kc23/KC23_STATUS_NOTES.md` (commit `134c2ec`) says what was
-kept, what was lost, and how to resume (including raising the two SVM jobs to Normal by hand and
-restarting the memory logger). Resuming is Enam's decision, not the refactor's.
+KC23 was ended by Enam on 29 November 2026. The `KC23Queue` scheduled task is Disabled and no project Python
+process is running. The queue is not to be resumed.
 
 ## Blocks done
 
