@@ -4,18 +4,19 @@ This file maps every headline number, table, and figure in the thesis to the scr
 
 Paths below follow the repository layout on `main` since 30 September 2026 (`src/`, `results/`, `data/`, ...),
 and every command is run from the repository root. The archived releases, including the version of record
-v1.2.0, use the earlier flat layout; `docs/LAYOUT.md` maps one onto the other.
+v1.3.0, use the earlier flat layout; `docs/LAYOUT.md` maps one onto the other.
 
 ## Environment
 - Python 3.10, packages in `requirements.txt` (pin exact versions with `pip freeze`).
 - Fixed random seed **42** throughout (NumPy, scikit-learn, PyTorch - `torch.manual_seed` + `torch.cuda.manual_seed_all`). The CNN validation split is seeded per fold as `seed + held-out-subject id`.
 - Repository: https://github.com/enam-ahorlu/emg-stride-thesis (public, default branch `main`).
-- Archived releases: **v1.2.0** (https://doi.org/10.5281/zenodo.22801920) is the version of record and is
-  cut from the commit carrying the September remediation programme and the 229-test family. As with
-  v1.1.0, the DOI does not exist until the GitHub release is published, so the tagged commit itself
-  cannot cite it; this line is added on `main` immediately afterwards. v1.1.0 (10 September 2026,
+- Archived releases: **v1.3.0** (29 November 2026, https://doi.org/10.5281/zenodo.24649853) is the version of record
+  and is cut from the commit carrying the restructured layout, the KC23 results and the 271-test family. As with
+  earlier releases, the DOI does not exist until the GitHub release is published, so the tagged commit itself
+  cannot cite it; this line is added on `main` immediately afterwards. v1.2.0 (16 September 2026,
+  https://doi.org/10.5281/zenodo.22801920), v1.1.0 (10 September 2026,
   https://doi.org/10.5281/zenodo.22684107) and v1.0.0 (30 August 2026,
-  https://doi.org/10.5281/zenodo.22179743) both precede it.
+  https://doi.org/10.5281/zenodo.22179743) precede it.
   The concept identifier https://doi.org/10.5281/zenodo.22179742 always resolves to the most recent version.
   The earlier v1.0.0 snapshot (30 August 2026) remains at https://doi.org/10.5281/zenodo.22179743.
 - **Scope note.** The superseded v1.0.0 snapshot predates the September parity programme (P-1 to P-8), the ENABL3S movement-blocked
