@@ -98,7 +98,7 @@ costs the queue nothing. Its local disk does not persist between sessions: expec
 
 The refactor is finished and merged. On 29 November 2026 Enam ended the KC23 experiments (what had been completed is the KC23 scope of the thesis), so `refactor` was merged into `main` (fast-forward to `0b0d13a`) without waiting for the queue.
 
-- `kc23-final` tags `main` as KC23 left it: the last status notes, queue state and the C2 w400 verdict, in the old flat layout, before the merge. The KC23 result folders themselves were never tracked and stay on disk under `results/`.
+- `kc23-final` tags `main` as KC23 left it: the last status notes, queue state and the C2 w400 verdict, in the old flat layout, before the merge. The KC23 result folders are tracked: most were committed as the runs finished, and the last 88 folders (976 files, 68 MB) were committed on 29 November 2026, after this tag.
 - Final checks on the merged tree: KC23 pytest 649 passed, 7 skipped; `check_refs` 0 broken; `check_bootstrap` 0 flagged; full-tier regression 40 of 40 identical (run on the R12 tree, before the final merge, which added only status notes and job-table rows).
 - The `KC23Queue` scheduled task stays Disabled. It was not reinstalled, because the queue is not to be run again; the job tables and `scripts/kc23_queue_task.ps1` are kept for the record.
 - Reviewed and left: the four `kc23_*_job_gen` `append_rows` variants, `rescore_streaming_buffer` v1/v2, the adabn and deep_coral CNN drivers and `train_fold`/`train_model`, the `*_inertness` fingerprints, and the pre-registered stats scripts. Reasons are in the log (R13).
