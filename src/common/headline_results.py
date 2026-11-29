@@ -70,8 +70,9 @@ HEADLINE = {
     "aug_gaussian": (_sw("cnn_aug_resnet_se_gaussian/cnn_arch_subjectwise.csv"), 0.778, None),
     "aug_timemask": (_sw("cnn_aug_resnet_se_timemask/cnn_arch_subjectwise.csv"), 0.781, None),
     "aug_combined": (_sw("cnn_aug_resnet_se_combined/cnn_arch_subjectwise.csv"), 0.833, None),
-    # hard-vote ensemble step of the optimization journey (3-model hard vote of SVM, RF and the CNN)
-    "ens_hard_svm_rf_cnn": (_ens("ensemble_v2/ensemble_v2_summary.csv", "SVM+RF+CNN [hard]"), 0.792, None),
+    # hard-vote ensemble step of the optimization journey: the first ensemble run (run_ensemble_loso, Table A.8), not the
+    # regenerated v2 run (0.795, Table A.9); the thesis prints both and says they are different runs of the same vote
+    "ens_hard_svm_rf_cnn": (_row("../figures/report_figs/ensemble_summary.csv", {"ensemble": "SVM+RF+CNN"}, "f1_mean", "f1_sd"), 0.792, None),
     # subject-dependent F1 and the per-subject-normalization gap, Freq-72 40-subject LOSO (Table 4.5 inputs)
     **{f"sd_f1_{m}": (_row("../figures/report_figs/freq72_generalization_gap_summary.csv", {"model": name}, "f1_sd_mean"), v, None)
        for m, name, v in [("svm", "SVM", 0.874), ("rf", "RF", 0.843), ("cnn", "CNN", 0.904)]},
@@ -116,7 +117,7 @@ def headline(key):
 
 
 # Printed numbers known to disagree with the current result files; reported as STALE, not as failures, until the thesis text is checked.
-KNOWN_STALE = {"ens_hard_svm_rf_cnn"}  # thesis prints 0.792, ensemble_v2_summary.csv gives 0.7948 (0.795)
+KNOWN_STALE = set()  # none at present
 
 
 def verify():

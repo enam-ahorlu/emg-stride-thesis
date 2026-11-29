@@ -12,3 +12,5 @@ real balanced25 target (0.7472).
 Reason: wrong buffer (chronological calib25, not per-movement balanced25).
 Superseded by a re-run after run_scripted_supervised.py's L0 arm was fixed
 to use balanced_buffer_indices(). Left in place, not deleted.
+
+Superseded (25 September 2026): `s1_subjectwise.csv` in this folder is the valid re-run, with the balanced25 buffer (its SVM_decision arm at K = 25 reads 0.7472). This note describes the earlier run. `l0_svm_k25_subjectwise.csv` is left over from that earlier run and is not used by any statistic.

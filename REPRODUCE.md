@@ -60,7 +60,7 @@ dropped in the same pass, and rows below say so where a script's figure output i
 |---|---|---|
 | LOSO F1 SVM 77.7 / RF 77.3 (Table 4.3, §4.2.1) | `src/train/train_classical_loso.py --norm-mode per_subject --feature_set freq72` | `results/loso_freq_persubj/…_summary.csv` |
 | LOSO F1 CNN 75.4 (§4.2.2) | `src/train/train_cnn_loso.py --norm-mode per_subject` | `results/cnn_loso_norm_persubj/cnn_loso_summary.csv` |
-| Ensemble 79.5, hard vote (Table 4.14, §4.10; the four-stage history is §A.2, Table A.1) | `src/experiments/run_ensemble_loso.py` | `figures/report_figs/ensemble_summary.csv`, `ensemble_3way_per_subject.csv` |
+| Ensemble 79.2, hard vote, first run (Table 4.14, §4.10; the four-stage history is §A.2, Table A.1; the later regenerated v2 run reads 79.5, Table A.9) | `src/experiments/run_ensemble_loso.py` | `figures/report_figs/ensemble_summary.csv`, `ensemble_3way_per_subject.csv` |
 | SD F1 87.4 / 84.3 / 90.4 (§4.1) | `src/train/train_classical_patched.py` (SD), `src/train/train_cnn_subjectdep.py` | `figures/report_figs/summary_mean_sd.csv` |
 | Per-class F1 (Table 4.5, §4.3) | `src/stats/analyze_movement_errors.py` | `figures/report_figs/freq72_error_analysis/*_per_class_metrics.csv`, `freq72_all_models_per_class_f1.png` |
 | Confusion matrices (Fig 4.5, §4.3; ResNet-SE+CD and the soft-vote ensemble) | `src/stats/analyze_movement_errors.py` + `figures/report_figs/stats_finalization` build | `freq72_error_analysis/{SVM,RF,CNN}_confusion_matrix.csv`, `confusion_matrices_loso_3model.png` |
@@ -104,7 +104,8 @@ dropped in the same pass, and rows below say so where a script's figure output i
 | **Window-length ablation (W-1) - §3.7.1 protocol, §4.15 results, Table 4.20** | `src/stats/window_ablation_stats.py --out results/window_ablation` over the 150/250/400 ms SVM and ResNet-SE+CD arms (`results/win{150,250,400}_*`) | `results/window_ablation/window_ablation_tests.csv`, `_summary.csv`, `_verdict.md`, `_outcome.json`, `fig_window_ablation.png` |
 | **Alignment ladder re-run at 400 ms (W-1 Stage 4) - §4.15** | the Section 3.12.4 ladder harness on the 400 ms feature set; accuracy column measured fresh, discrepancy/probe/silhouette columns carried over from the 250 ms ladder and not recomputed | `results/win400_ladder/alignment_ladder_loso_summary.csv`, `_stats.csv`, `alignment_ladder_full.csv`, `ladder_loso_{0..4}_SVM_subjectwise.csv` |
 | **Whole-thesis multiple-comparison correction, superseded v4 (187 tests, 141 survive)** | `archive/scripts/recompute_unified_fdr_v4.py` (rebuilds v3's 172 rows from source, then adds the 15 tests the writing phase brought into the thesis) | `figures/report_figs/new_experiments/unified_fdr_family_v4_A_all_reported.csv`, `unified_fdr_family_v4_B_bearing.csv`, `unified_fdr_v4_run.log` |
-| **Whole-thesis multiple-comparison correction, VERSION OF RECORD (§4.16, §A.6: 189 tests, 143 survive; bearing-only scope 186 tests, 142 survive)** | `archive/scripts/recompute_unified_fdr_v5.py` (rebuilds v4's 187 rows from source, then adds the 2 alignment-ladder contrasts at 400 ms that §4.15 now reports) | `figures/report_figs/new_experiments/unified_fdr_family_v5_A_all_reported.csv`, `unified_fdr_family_v5_B_bearing.csv`, `unified_fdr_v5_run.log` |
+| **Whole-thesis multiple-comparison correction, superseded v5 (189 tests, 143 survive)** | `archive/scripts/recompute_unified_fdr_v5.py` | `figures/report_figs/new_experiments/unified_fdr_family_v5_A_all_reported.csv`, `unified_fdr_family_v5_B_bearing.csv`, `unified_fdr_v5_run.log` |
+| **Whole-thesis multiple-comparison correction, VERSION OF RECORD (Section 4.5, Appendix D: 271 tests, 185 survive; bearing-only scope 268 tests, 184 survive)** | `src/stats/recompute_unified_fdr_v10.py` (v9's 234 tests plus the 37 KC23 contrasts) | `figures/report_figs/new_experiments/unified_fdr_family_v10_A_all_reported.csv`, `unified_fdr_family_v10_B_bearing.csv` |
 
 ## External validation & deployment experiments - exact commands
 ENABL3S root `data/raw/5362627/` (Hu, Rouse & Hargrove 2018), 7 right-leg EMG ch @ 1000 Hz, mapped to WAK/UPS/DNS/STDUP.
@@ -192,7 +193,7 @@ the original SVM+RF+CNN hard vote); `results/ensemble_v2/ensemble_v2_subjectwise
 weighted-soft voting over SVM+RF+ResNet-SE, 0.8151 (95% BCa CI [0.7946, 0.8330]) vs the original hard-vote
 0.7917 (95% BCa CI [0.7725, 0.8098]); paired Wilcoxon p < 0.0001, Cohen's d = 1.08. Folded into the
 whole-thesis FDR family via `figures/report_figs/new_experiments/ensemble_v2_stats_fdr.csv` and `src/stats/stats_unified_fdr.py`
-(39 paired tests at the time; the family of record is now the 229 tests of `src/stats/recompute_unified_fdr_v8.py`).
+(39 paired tests at the time; the family of record is now the 271 tests of `src/stats/recompute_unified_fdr_v10.py`).
 
 ## Regenerating the new-experiment figures & tables (§§4.12-4.16, §A.4, §A.5)
 These five scripts read only the LOSO result CSVs above (no retraining) and write every figure and table CSV used in Sections 4.12–4.16 to `figures/report_figs/new_experiments/`. They are fast (seconds) and deterministic - the BCa confidence intervals are seeded from a hash of the input vector, so reruns give identical numbers. Run from the project root:
@@ -203,7 +204,7 @@ python src/compare/compare_causal_normalization.py       # Fig 4.18, Table 4.14
 python src/compare/compare_cnn_calibration_schedules.py  # Fig 4.19, Table 4.15
 python src/stats/stats_new_experiments.py              # Table 4.16 (synthesis), Table 4.17 (FDR family), all BCa CIs
 python src/stats/stats_july2_experiments.py            # July-2026 second-pass family (LDA, CNN arch, Deep CORAL, AdaBN, STDUP)
-python src/stats/recompute_unified_fdr_v8.py           # whole-thesis correction, version of record: 229 paired tests, 154 survive
+python src/stats/recompute_unified_fdr_v10.py          # whole-thesis correction, version of record: 271 tests, 185 survive
 ```
 Each script has an "Expects / Outputs" header naming its exact input dirs and output files. `figures/report_figs/new_experiments/README.md` lists every output and the thesis item it backs. The reported BCa CIs and the Holm/BH-FDR corrected p-values in the thesis are taken verbatim from `new_experiments_cis.csv` and `new_experiments_stats_fdr.csv`.
 
