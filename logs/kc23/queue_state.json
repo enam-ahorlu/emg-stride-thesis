@@ -1,4 +1,21 @@
 {
-  "failed": {},
+  "failed": {
+    "c3_rf_global": {
+      "at": "2026-11-27T05:10:00",
+      "reason": "held by Claude: random forest jobs exhaust system commit memory (c3_rf_per_subject reached 31 GB); not run until fixed"
+    },
+    "c3_rf_per_subject": {
+      "at": "2026-11-27T05:02:51.991958",
+      "reason": "stopped by Claude: reached 31 GB private memory and exhausted system commit (CUDA OOM in d3_x2_s123/d3_x3_s123); held until fixed"
+    },
+    "d6_advc_placeholder": {
+      "at": "2026-11-08T08:50:41.814844",
+      "reason": "non-zero exit"
+    },
+    "d6_stage2_placeholder": {
+      "at": "2026-11-26T06:09:38.210218",
+      "reason": "non-zero exit"
+    }
+  },
   "halted_stages": []
 }
