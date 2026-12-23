@@ -44,7 +44,8 @@ identical LOSO protocol:
 | 1 | Mean centering only | 42.4% | 0.043 | 0.019 | 0.748 |
 | 2 | Scale only | -26.7% | 0.909 | 0.008 | 0.719 |
 | 3 | **Mean and scale (per-subject z)** | 54.4% | **0.024** | **0.023** | **0.777** |
-| 4 | Full covariance whitening | 73.0% | 0.012 | -0.006 | 0.675 |
+| 4 | Full covariance whitening, as first run (fixed ridge) | 73.0% | 0.012 | -0.006 | 0.675 |
+| 4 | **Full covariance whitening, corrected (Ledoit-Wolf)** | - | - | - | **0.728** |
 
 Mean-centering alone drives the subject-identity probe from 0.777 to 0.043 against a chance floor of
 0.025, so the subject structure a **linear** probe can decode is overwhelmingly a difference in
@@ -52,9 +53,10 @@ Mean-centering alone drives the subject-identity probe from 0.777 to 0.043 again
 identify the subject at 0.9999, and a linear probe reaches 0.608 once restricted to a single
 movement, so what the operation removes is the component of the subject shift common across
 movements rather than subject identity itself. Full whitening
-removes more subject variance still, and is 10.1 pp **worse**, because it strips class-discriminative
+removes more subject variance still, and is 4.9 pp **worse**, because it strips class-discriminative
 structure along with the nuisance. The ordering replicates at a 400 ms window, where the
-over-alignment cost is 12.1 pp.
+over-alignment cost is 6.2 pp. The first run put these costs at 10.1 and 12.1 pp, but its fixed ridge
+was mis-scaled for features this different in size, which overstated them. The ordering is unchanged.
 
 ### 2. Channel dropout is what makes the deep model competitive
 
@@ -113,10 +115,9 @@ Two further results worth knowing before reading the code:
 Every comparison is a subject-paired Wilcoxon signed-rank test with a paired Cohen's d and a BCa
 confidence interval, at n = 40 (SIAT) or n = 10 (ENABL3S).
 
-Every paired comparison the thesis reports is pooled into **one Benjamini-Hochberg family of 229
-tests**, recomputed from source each time it grew rather than patched. 154 survive at a 5%
-false-discovery rate. The 75 that do not are, with two exceptions the thesis names, results already
-reported as null or as honest negatives. `src/recompute_unified_fdr_v8.py` builds the family of record;
+Every paired comparison the thesis reports is pooled into **one Benjamini-Hochberg family of 271
+tests**, recomputed from source each time it grew rather than patched. 185 survive at a 5%
+false-discovery rate. The other 86 do not. `src/stats/recompute_unified_fdr_v10.py` builds the family of record;
 every earlier version is kept so the growth of the family is inspectable, and the two contrasts that
 lost significance as it grew are reported rather than absorbed.
 
@@ -125,7 +126,7 @@ lost significance as it grew are reported rather than absorbed.
 ## Datasets
 
 **SIAT-LLMD** (primary). 40 healthy adults, 9 sEMG channels at 1920 Hz. The published feature
-matrices were extracted with `src/extract_features.py`'s 2000 Hz default left in place, which changes
+matrices were extracted with `src/data/extract_features.py`'s 2000 Hz default left in place, which changes
 nothing: the rate enters as one multiplicative constant on the two spectral features that both
 normalization schemes divide out, and a rebuild at 1920 Hz reproduces the SVM figure to every
 digit stored.
@@ -148,14 +149,14 @@ the raw recordings.
 ## Pipeline
 
 ```
-src/preprocess_emg.py         bandpass 20-450 Hz (4th-order Butterworth, zero-phase) -> rectify
-                              -> 50 ms moving-average envelope -> 250 ms windows at 50% overlap
-                              -> 60% label-purity rule -> windowed .npz
-src/extract_features.py       Base-36 / Extended-54 / Freq-72 / Combined-81 feature matrices
-                              Freq-72 (primary) = MAV, RMS, WL, ZC, WAMP, MNF, MDF, spectral power x 9 channels
-src/train_classical_loso.py   SVM / RF nested LOSO, inner 5-fold GroupKFold, GridSearchCV on macro-F1
-src/run_cnn_arch_loso.py      SimpleEMGCNN / ResNet-SE LOSO, --augmentation {none,gaussian,chandrop,timemask}
-src/ensemble_v2_combine.py    soft, weighted-soft, hard and stacked combiners from saved probabilities
+src/data/preprocess_emg.py                bandpass 20-450 Hz (4th-order Butterworth, zero-phase) -> rectify
+                                          -> 50 ms moving-average envelope -> 250 ms windows at 50% overlap
+                                          -> 60% label-purity rule -> windowed .npz
+src/data/extract_features.py              Base-36 / Extended-54 / Freq-72 / Combined-81 feature matrices
+                                          Freq-72 (primary) = MAV, RMS, WL, ZC, WAMP, MNF, MDF, spectral power x 9 channels
+src/train/train_classical_loso.py         SVM / RF nested LOSO, inner 5-fold GroupKFold, GridSearchCV on macro-F1
+src/experiments/run_cnn_arch_loso.py      SimpleEMGCNN / ResNet-SE LOSO, --augmentation {none,gaussian,chandrop,timemask}
+src/experiments/ensemble_v2_combine.py    soft, weighted-soft, hard and stacked combiners from saved probabilities
 ```
 
 Normalization is applied **inside** the LOSO loop and never uses held-out labels, which is what makes
@@ -194,12 +195,12 @@ Prerequisites: Python 3.10+, `numpy scipy pandas scikit-learn torch matplotlib s
 (see `requirements.txt`).
 
 ```bash
-python src/preprocess_emg.py            # raw recordings -> windowed .npz
-python src/extract_features.py          # windowed .npz -> feature matrices
-python src/train_classical_loso.py --norm-mode per_subject   # SVM / RF LOSO
-python src/run_cnn_arch_loso.py --arch resnet_se --augmentation chandrop --norm-mode per_subject
-python src/ensemble_v2_combine.py       # combiner comparison
-python src/recompute_unified_fdr_v8.py  # whole-thesis correction family
+python src/data/preprocess_emg.py       # raw recordings -> windowed .npz
+python src/data/extract_features.py     # windowed .npz -> feature matrices
+python src/train/train_classical_loso.py --norm-mode per_subject   # SVM / RF LOSO
+python src/experiments/run_cnn_arch_loso.py --arch resnet_se --augmentation chandrop --norm-mode per_subject
+python src/experiments/ensemble_v2_combine.py  # combiner comparison
+python src/stats/recompute_unified_fdr_v10.py  # whole-thesis correction family
 ```
 
 `REPRODUCE.md` is the authority and carries the exact invocation for every reported result,
@@ -212,11 +213,12 @@ programme. Start there rather than here.
 
 The repository is archived on Zenodo. The concept identifier
 https://doi.org/10.5281/zenodo.22179742 always resolves to the most recent version and is the
-stable thing to cite. The current version of record is **v1.2.0** (16 September 2026) at
-https://doi.org/10.5281/zenodo.22801920. Two snapshots precede it: v1.1.0 (10 September 2026)
-at https://doi.org/10.5281/zenodo.22684107 and v1.0.0 (30 August 2026) at
-https://doi.org/10.5281/zenodo.22179743. Both predate the September remediation programme and
-therefore carry an earlier correction family than the one the thesis reports.
+stable thing to cite. The current version of record is **v1.3.0** (29 November 2026) at
+https://doi.org/10.5281/zenodo.24649853. Earlier snapshots are v1.2.0 (16 September 2026,
+https://doi.org/10.5281/zenodo.22801920), v1.1.0 (10 September 2026,
+https://doi.org/10.5281/zenodo.22684107) and v1.0.0 (30 August 2026,
+https://doi.org/10.5281/zenodo.22179743). They carry earlier correction families than the 271-test
+family of record, and use the flat file layout that `docs/LAYOUT.md` maps onto this one.
 
 ```
 Ahorlu, E. (2026). Cross-subject generalization in surface electromyography-based
