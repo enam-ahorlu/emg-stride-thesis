@@ -44,7 +44,8 @@ identical LOSO protocol:
 | 1 | Mean centering only | 42.4% | 0.043 | 0.019 | 0.748 |
 | 2 | Scale only | -26.7% | 0.909 | 0.008 | 0.719 |
 | 3 | **Mean and scale (per-subject z)** | 54.4% | **0.024** | **0.023** | **0.777** |
-| 4 | Full covariance whitening | 73.0% | 0.012 | -0.006 | 0.675 |
+| 4 | Full covariance whitening, as first run (fixed ridge) | 73.0% | 0.012 | -0.006 | 0.675 |
+| 4 | **Full covariance whitening, corrected (Ledoit-Wolf)** | - | - | - | **0.728** |
 
 Mean-centering alone drives the subject-identity probe from 0.777 to 0.043 against a chance floor of
 0.025, so the subject structure a **linear** probe can decode is overwhelmingly a difference in
@@ -52,9 +53,10 @@ Mean-centering alone drives the subject-identity probe from 0.777 to 0.043 again
 identify the subject at 0.9999, and a linear probe reaches 0.608 once restricted to a single
 movement, so what the operation removes is the component of the subject shift common across
 movements rather than subject identity itself. Full whitening
-removes more subject variance still, and is 10.1 pp **worse**, because it strips class-discriminative
+removes more subject variance still, and is 4.9 pp **worse**, because it strips class-discriminative
 structure along with the nuisance. The ordering replicates at a 400 ms window, where the
-over-alignment cost is 12.1 pp.
+over-alignment cost is 6.2 pp. The first run put these costs at 10.1 and 12.1 pp, but its fixed ridge
+was mis-scaled for features this different in size, which overstated them. The ordering is unchanged.
 
 ### 2. Channel dropout is what makes the deep model competitive
 
